@@ -260,6 +260,7 @@
 	<string name="screen_settings_license_terms_label">Lizenztexte</string>
 	<string name="screen_settings_section_support">Support</string>
 	<string name="screen_settings_contact_label">Hilfe anfordern</string>
+	<string name="screen_settings_rate_app_label">App bewerten</string>
 	<string name="screen_settings_debug_mode_label">Debug-Modus</string>
 	<string name="screen_settings_error_report_label">Log-Datei senden</string>
 	<string name="screen_settings_error_report_failed">Senden fehlgeschlagen</string>
@@ -380,6 +381,7 @@
 	<string name="dialog_debug_mode_disclaimer_hint">In diesem Modus könnten sensible Daten in eine Log-Datei auf diesem Gerät geschrieben werden (z.B. Dateinamen und Pfade). Ausgeschlossen davon sind u.a. Passwörter und Cookies.\n\nDenke daran, den Debug-Modus so schnell wie möglich wieder zu deaktivieren.</string>
 	<string name="dialog_debug_mode_disclaimer_title">Achtung</string>
 	<string name="dialog_debug_mode_positive_button">Aktivieren</string>
+	<string name="dialog_microsoft_workaround_disclaimer_hint">Aufgrund eines Fehlers in Microsoft-Apps muss die zu bearbeitende Datei mit diesen Apps in einem öffentlichen Medienordner auf Ihrem Gerät geteilt werden. Nach der Wiederaufnahme von Cryptomator wird die öffentlich zugängliche Datei wieder gelöscht, aber Cryptomator kann nicht beeinflussen, was in der Zwischenzeit mit dieser Datei passiert ist. Wenn die Änderungen nicht im Tresor gespeichert werden können, bleibt die Datei dort, bis Cryptomator einige Stunden später wieder gestartet wird. Stellen Sie sicher, dass Sie sich dessen bei der Aktivierung dieser Option bewusst sind. Dies gilt nur für Microsoft-Dateitypen.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_hint">Dies ist eine Sicherheitsfunktion und verhindert, dass andere Apps Nutzer dazu bringen, Dinge zu tun, die sie nicht tun wollen.\n\nDurch die Deaktivierung bestätigst du, dass du dich <a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">der Risiken bewusst</a> bist.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_title">Achtung</string>
 	<string name="dialog_disable_app_obscured_positive_button">Deaktivieren</string>
