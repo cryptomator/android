@@ -85,6 +85,9 @@
 	<string name="screen_license_check_cancel_subscription_hint">Du har nu en livstidslicens. For at undgå fremtidige gebyrer, annullerer du dit årlige abonnement via %1$s -indstillingen i Indstillinger.</string>
 	<string name="screen_welcome_title">Velkommen</string>
 	<string name="screen_welcome_notifications_title">Hold dig underrettet</string>
+	<string name="screen_welcome_notifications_message">Tillad notifikationer, så Cryptomator kan informere dig om baggrundsaktivitet, auto uploads, eller andre vigtige begivenheder.</string>
+	<string name="screen_welcome_notifications_button">Tillad meddelelser</string>
+	<string name="screen_welcome_notifications_granted">Meddelelser aktiveret.</string>
 	<string name="screen_welcome_continue_button">Fortsæt</string>
 	<string name="screen_welcome_screen_lock_button">Konfigurér skærmlås</string>
 	<string name="next">Næste</string>
