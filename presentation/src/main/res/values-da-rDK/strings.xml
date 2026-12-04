@@ -7,6 +7,7 @@
 	<string name="error_authentication_failed">Godkendelse mislykkedes</string>
 	<string name="error_authentication_failed_re_authenticate">Godkendelse mislykkedes, log venligst ind med %1$s</string>
 	<string name="error_no_network_connection">Ingen netværksforbindelse</string>
+	<string name="error_purchase_not_available">Køb ikke tilgængelig. Prøv igen senere.</string>
 	<string name="error_invalid_passphrase">Forkert adgangskode</string>
 	<string name="error_file_or_folder_exists">Der findes allerede en fil eller mappe.</string>
 	<string name="error_vault_version_not_supported">Boks version %1$s er ikke understøttet. Denne boks er blevet oprettet med en ældre, eller nyere, version af Cryptomator.</string>
@@ -31,6 +32,7 @@
 	<string name="error_vault_version_mismatch">Versionen angivet i %1$s er forskellig fra %2$s</string>
 	<string name="error_vault_key_invalid">%1$s matcher ikke med denne %2$s</string>
 	<string name="error_vault_config_loading">Generel fejl under indlæsning af boksens konfiguration</string>
+	<string name="error_file_not_found_after_opening_using_3party">Den lokale fil findes ikke længere, efter vi skiftede tilbage til Cryptomator. Ændringer kan ikke tilbageføres til skyen.</string>
 	<string name="error_no_such_bucket">Bucket findes ikke</string>
 	<string name="error_masterkey_location_not_supported">Brugerdefineret hovednøgle-placering understøttes ikke endnu</string>
 	<string name="error_interact_with_fdroid_but_fdroid_missing">Kunne ikke kommunikere med F-Droid appen. Er den ikke installeret?</string>
@@ -42,9 +44,25 @@
 	<string name="error_hub_unlock_pre_31">Hub understøttes kun på Android 12 og derover.</string>
 	<string name="error_hub_not_trustworthy">Hub er ikke troværdig.</string>
 	<!-- # read-only & purchases -->
+	<string name="read_only_reason_hub_inactive">Opgrad\'er din Hublicens for at aktivere skrivning for denne boks.</string>
+	<string name="toast_purchase_revoked_refunded">Dit livstidskøb blev refunderet. Du har nu skrivebeskyttet adgang.</string>
+	<string name="toast_purchase_revoked_subscription_inactive">Dit abonnement er ikke længere aktivt. Du har nu skrivebeskyttet adgang.</string>
+	<string name="screen_license_check_locked_create_vault">Oplås den fulde version for at oprette bokse</string>
+	<string name="screen_license_check_locked_upload_files">Oplås den fulde version for at uploade filer</string>
+	<string name="screen_license_check_locked_create_folder">Oplås den fulde version for at oprette mapper</string>
+	<string name="screen_license_check_locked_create_text_file">Oplås den fulde version for at oprette tekstfiler</string>
+	<string name="screen_license_check_locked_share_node">Lås fuld version op for at dele filer eller mapper</string>
+	<string name="screen_license_check_locked_rename_node">Lås fuld version op for at omdøbe filer eller mapper</string>
+	<string name="screen_license_check_locked_move_node">Oplås den fulde version for at flytte filer eller mapper</string>
+	<string name="screen_license_check_locked_delete_node">Lås den fulde version op for at slette filer eller mapper</string>
+	<string name="screen_license_check_title">Lås skriveadgang op</string>
+	<string name="screen_license_check_benefit_title">Dine fordele</string>
 	<string name="screen_license_check_benefit_family_sharing">Familiedeling</string>
 	<string name="screen_license_check_benefit_write_access">Skriveadgang til dine bokse</string>
 	<string name="screen_license_check_benefit_support">Open source udvikling</string>
+	<string name="screen_license_check_button_purchase">Lås op via Google Play</string>
+	<string name="screen_license_check_button_enter_license">Indtast licensnøgle</string>
+	<string name="screen_license_check_enter_license_action">Åbn</string>
 	<string name="screen_license_check_title_full_version">Lås op for fuld version</string>
 	<string name="screen_license_check_trial_title">30-dages prøveperiode</string>
 	<string name="screen_license_check_trial_price">Gratis</string>
@@ -52,14 +70,24 @@
 	<string name="screen_license_check_subscription_title">Årligt abonnement</string>
 	<string name="screen_license_check_subscription_subtitle">årligt beløb</string>
 	<string name="screen_license_check_lifetime_title">Livstids-licens</string>
+	<string name="screen_license_check_lifetime_discount_badge_until">🔥 %1$d%% rabat indtil %2$s</string>
+	<string name="screen_license_check_lifetime_discount_badge_generic">🔥 Tidsbegrænset salg</string>
 	<string name="screen_license_check_lifetime_subtitle">engangsbeløb</string>
 	<string name="screen_license_check_restore_purchase">Gendan køb</string>
 	<string name="screen_license_check_terms">Brugsvilkår</string>
 	<string name="screen_license_check_privacy">Privatlivspolitik</string>
+	<string name="screen_license_check_trial_expiration">Udløbsdato: %s</string>
 	<string name="screen_license_check_trial_status_active">Aktiv</string>
 	<string name="screen_license_check_trial_status_expired">Udløbet</string>
+	<string name="screen_license_check_trial_active_info">Prøveperiode udløber: %s</string>
 	<string name="screen_license_check_trial_expired_info">Dit prøveperiode er udløbet.</string>
+	<string name="screen_license_check_subscription_upgrade_hint">Du har et aktivt abonnement. Køb livstidslicensen og annullér dit abonnement for at skifte.</string>
+	<string name="screen_license_check_cancel_subscription_hint">Du har nu en livstidslicens. For at undgå fremtidige gebyrer, annullerer du dit årlige abonnement via %1$s -indstillingen i Indstillinger.</string>
 	<string name="screen_welcome_title">Velkommen</string>
+	<string name="screen_welcome_notifications_title">Hold dig underrettet</string>
+	<string name="screen_welcome_notifications_message">Tillad notifikationer, så Cryptomator kan informere dig om baggrundsaktivitet, auto uploads, eller andre vigtige begivenheder.</string>
+	<string name="screen_welcome_notifications_button">Tillad meddelelser</string>
+	<string name="screen_welcome_notifications_granted">Meddelelser aktiveret.</string>
 	<string name="screen_welcome_continue_button">Fortsæt</string>
 	<string name="screen_welcome_screen_lock_button">Konfigurér skærmlås</string>
 	<string name="next">Næste</string>
@@ -271,6 +299,8 @@
 	<string name="dialog_change_password_msg_old_password_empty">Gammel adgangskode er obligatorisk.</string>
 	<string name="dialog_change_password_msg_new_password_empty">Ny adgangskode er obligatorisk.</string>
 	<string name="dialog_change_password_msg_password_mismatch">Adgangskoden matcher ikke den nye adgangskode.</string>
+	<string name="dialog_recovery_key_password_positive_button">Vis</string>
+	<string name="dialog_recovery_key_copy_button">Kopiér</string>
 	<!-- Vault not found -->
 	<string name="dialog_vault_not_found_title">Boks %1$s ikke fundet</string>
 	<string name="dialog_vault_not_found_message">Boksen er blevet omdøbt, flyttet eller slettet. Fjern denne boks fra listen og tilføj den igen for at fortsætte. Fjern nu?</string>

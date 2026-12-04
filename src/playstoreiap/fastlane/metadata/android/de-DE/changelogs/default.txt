@@ -1,7 +1,3 @@
-- Tresore erscheinen in der Dateien-App und Dateiauswahl, damit andere Apps darin direkt öffnen und speichern können
-- Unterstützung für Box hinzugefügt
-- Ordner und geöffnete Dateien bleiben bis zum Leeren des Caches gespeichert
-- Speichern lädt im Hintergrund hoch, bei Konflikten bleibt eine Kopie
-- Automatische Sperre zählt ab der letzten Nutzung und wartet auf Übertragungen
-- Hub-Entsperren aus der Dateien-App oder beim Teilen behoben
-- Übersetzungen und Abhängigkeiten aktualisiert
+- Geführte Einrichtung für WebDAV- und S3-Dienste (insgesamt 37) wie Nextcloud, MagentaCLOUD, HiDrive, Amazon S3, Backblaze B2 und Cloudflare R2 hinzugefügt
+- Anzeige des Wiederherstellungsschlüssels eines Tresors hinzugefügt
+- Workaround zum Bearbeiten von Dateien in Microsoft-Apps wieder hinzugefügt, aktivierbar in den Einstellungen

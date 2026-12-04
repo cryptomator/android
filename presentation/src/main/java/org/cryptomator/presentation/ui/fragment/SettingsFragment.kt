@@ -30,7 +30,9 @@ import org.cryptomator.presentation.ui.activity.SettingsActivity
 import org.cryptomator.presentation.ui.dialog.DebugModeDisclaimerDialog
 import org.cryptomator.presentation.ui.dialog.DisableAppWhenObscuredDisclaimerDialog
 import org.cryptomator.presentation.ui.dialog.DisableSecureScreenDisclaimerDialog
+import org.cryptomator.presentation.ui.dialog.MicrosoftWorkaroundDisclaimerDialog
 import org.cryptomator.presentation.ui.layout.PreferenceFragmentCompatLayout
+import org.cryptomator.presentation.util.ReviewRequester
 import org.cryptomator.util.FlavorConfig
 import org.cryptomator.util.SharedPreferencesHandler
 import org.cryptomator.util.SharedPreferencesHandler.Companion.CRYPTOMATOR_VARIANTS
@@ -54,6 +56,7 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 		setupAppVersion()
 		setupLicense()
 		setupCryptomatorVariants()
+		setupRateApp()
 	}
 
 	private val sendErrorReportClickListener = Preference.OnPreferenceClickListener {
@@ -107,6 +110,14 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 		AppCompatDelegate.setDefaultNightMode(sharedPreferencesHandler.screenStyleMode)
 		activity().delegate.localNightMode = sharedPreferencesHandler.screenStyleMode
 		true
+	}
+
+	private val microsoftWorkaroundChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
+		// it is only turned on once the disclaimer is accepted
+		if (TRUE == newValue) {
+			activity().showDialog(MicrosoftWorkaroundDisclaimerDialog.newInstance())
+		}
+		FALSE == newValue
 	}
 
 	private fun activity(): SettingsActivity = this.activity as SettingsActivity
@@ -303,6 +314,16 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 		}
 	}
 
+	private fun setupRateApp() {
+		val rateAppPref = findPreference(RATE_APP_ITEM_KEY) as Preference? ?: return
+		val storeListingIntent = ReviewRequester.storeListingIntent(requireContext())
+		if (storeListingIntent != null) {
+			rateAppPref.intent = storeListingIntent
+		} else {
+			rateAppPref.parent?.removePreference(rateAppPref)
+		}
+	}
+
 	override fun onResume() {
 		super.onResume()
 		(findPreference(SEND_ERROR_REPORT_ITEM_KEY) as Preference?)?.onPreferenceClickListener = sendErrorReportClickListener
@@ -314,6 +335,7 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 		(findPreference(SharedPreferencesHandler.DOCUMENTS_PROVIDER) as Preference?)?.onPreferenceChangeListener = documentsProviderChangedListener
 		(findPreference(SharedPreferencesHandler.SCREEN_STYLE_MODE) as Preference?)?.onPreferenceChangeListener = screenStyleModeChangedListener
 		(findPreference(SharedPreferencesHandler.PHOTO_UPLOAD) as Preference?)?.onPreferenceChangeListener = useAutoPhotoUploadChangedListener
+		(findPreference(SharedPreferencesHandler.MICROSOFT_WORKAROUND) as Preference?)?.onPreferenceChangeListener = microsoftWorkaroundChangeListener
 		if (FlavorConfig.isApkStoreFlavor) {
 			(findPreference(UPDATE_CHECK_ITEM_KEY) as Preference?)?.onPreferenceClickListener = updateCheckClickListener
 		}
@@ -389,6 +411,10 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 		onUseAutoPhotoUploadChanged(false)
 	}
 
+	fun activateMicrosoftWorkaround() {
+		(findPreference(SharedPreferencesHandler.MICROSOFT_WORKAROUND) as SwitchPreference?)?.isChecked = true
+	}
+
 	fun rootView(): View {
 		return activity().findViewById(R.id.activity_root_view)
 	}
@@ -397,6 +423,7 @@ class SettingsFragment : PreferenceFragmentCompatLayout() {
 
 		private const val APP_VERSION_ITEM_KEY = "appVersion"
 		private const val SEND_ERROR_REPORT_ITEM_KEY = "sendErrorReport"
+		private const val RATE_APP_ITEM_KEY = "rateApp"
 		private const val BIOMETRIC_AUTHENTICATION_ITEM_KEY = "biometricAuthentication"
 		private const val LICENSE_ITEM_KEY = "license"
 		private const val MANAGE_SUBSCRIPTION_KEY = "manageSubscription"

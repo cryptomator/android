@@ -64,8 +64,14 @@ class CloudConnectionListPresenter @Inject constructor( //
 	private val selectedCloudType = AtomicReference<CloudTypeModel>()
 	private var pendingSharepointDrives: List<SharepointCloud>? = null
 
+	private var includeProviderClouds = false
+
 	fun setSelectedCloudType(selectedCloudType: CloudTypeModel) {
 		this.selectedCloudType.set(selectedCloudType)
+	}
+
+	fun setIncludeProviderClouds(includeProviderClouds: Boolean) {
+		this.includeProviderClouds = includeProviderClouds
 	}
 
 	fun loadCloudList() {
@@ -73,7 +79,8 @@ class CloudConnectionListPresenter @Inject constructor( //
 			.withCloudType(CloudTypeModel.valueOf(selectedCloudType.get())) //
 			.run(object : DefaultResultHandler<List<Cloud>>() {
 				override fun onSuccess(clouds: List<Cloud>) {
-					view?.showCloudModels(clouds.map { cloud -> cloudModelMapper.toModel(cloud) })
+					val cloudModels = clouds.map { cloud -> cloudModelMapper.toModel(cloud) }
+					view?.showCloudModels(cloudModels.filter { includeProviderClouds || it.cloudType() == selectedCloudType.get() })
 				}
 			})
 	}
@@ -145,8 +152,16 @@ class CloudConnectionListPresenter @Inject constructor( //
 			CloudTypeModel.BOX -> requestActivityResult(ActivityResultCallbacks.boxAuthenticationFinished(), Intents.authenticateBoxIntent())
 			CloudTypeModel.S3 -> requestActivityResult(ActivityResultCallbacks.addChangeMultiCloud(), Intents.s3AddOrChangeIntent())
 			CloudTypeModel.LOCAL -> openDocumentTree()
-			else -> throw IllegalStateException("Cloud type is not supported")
+			else -> addProviderCloud()
 		}
+	}
+
+	private fun addProviderCloud() {
+		val cloudType = selectedCloudType.get()
+		val intent = cloudType.webDavProvider?.let { Intents.webDavAddOrChangeIntent().withWebDavProvider(it) } //
+			?: cloudType.s3Provider?.let { Intents.s3AddOrChangeIntent().withS3Provider(it) } //
+			?: throw IllegalStateException("Cloud type is not supported")
+		requestActivityResult(ActivityResultCallbacks.addChangeMultiCloud(), intent)
 	}
 
 	private fun addOnedriveCloud() {
@@ -268,18 +283,18 @@ class CloudConnectionListPresenter @Inject constructor( //
 
 	fun onChangeCloudClicked(cloudModel: CloudModel) {
 		when {
-			cloudModel.cloudType() == CloudTypeModel.WEBDAV -> {
+			cloudModel is WebDavCloudModel -> {
 				requestActivityResult(
 					ActivityResultCallbacks.addChangeMultiCloud(),  //
 					Intents.webDavAddOrChangeIntent() //
-						.withWebDavCloud(cloudModel as WebDavCloudModel)
+						.withWebDavCloud(cloudModel)
 				)
 			}
-			cloudModel.cloudType() == CloudTypeModel.S3 -> {
+			cloudModel is S3CloudModel -> {
 				requestActivityResult(
 					ActivityResultCallbacks.addChangeMultiCloud(),  //
 					Intents.s3AddOrChangeIntent() //
-						.withS3Cloud(cloudModel as S3CloudModel)
+						.withS3Cloud(cloudModel)
 				)
 			}
 			else -> {

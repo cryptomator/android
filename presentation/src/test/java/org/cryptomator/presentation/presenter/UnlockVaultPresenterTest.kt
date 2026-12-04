@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import com.google.common.base.Optional
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
 import net.openid.appauth.AuthorizationResponse
@@ -12,13 +13,21 @@ import net.openid.appauth.AuthorizationService
 import net.openid.appauth.TokenRequest
 import net.openid.appauth.TokenResponse
 import net.openid.appauth.browser.BrowserDescriptor
+import org.cryptomator.cryptolib.api.InvalidPassphraseException
+import org.cryptomator.data.cloud.crypto.CryptoCloud
+import org.cryptomator.domain.Cloud
+import org.cryptomator.domain.CloudType
 import org.cryptomator.domain.UnverifiedHubVaultConfig
+import org.cryptomator.domain.UnverifiedVaultConfig
 import org.cryptomator.domain.Vault
 import org.cryptomator.domain.exception.hub.HubAuthenticationFailedException
+import org.cryptomator.domain.exception.hub.HubVaultOperationNotSupportedException
+import org.cryptomator.domain.usecases.ResultHandler
 import org.cryptomator.domain.usecases.cloud.ResumeVaultUploadsUseCase
 import org.cryptomator.domain.usecases.vault.ChangePasswordUseCase
 import org.cryptomator.domain.usecases.vault.CreateHubDeviceUseCase
 import org.cryptomator.domain.usecases.vault.DeleteVaultUseCase
+import org.cryptomator.domain.usecases.vault.GetRecoveryKeyUseCase
 import org.cryptomator.domain.usecases.vault.GetUnverifiedVaultConfigUseCase
 import org.cryptomator.domain.usecases.vault.LockVaultUseCase
 import org.cryptomator.domain.usecases.vault.PrepareUnlockUseCase
@@ -29,6 +38,7 @@ import org.cryptomator.domain.usecases.vault.UnlockVaultUsingMasterkeyUseCase
 import org.cryptomator.domain.usecases.vault.UpdateVaultParameterIfChangedRemotelyUseCase
 import org.cryptomator.presentation.exception.ExceptionHandlers
 import org.cryptomator.presentation.intent.UnlockVaultIntent
+import org.cryptomator.presentation.model.CloudModel
 import org.cryptomator.presentation.model.VaultModel
 import org.cryptomator.presentation.ui.activity.view.UnlockVaultView
 import org.cryptomator.presentation.util.HubAuthRedirects
@@ -37,6 +47,7 @@ import org.cryptomator.presentation.workflow.AuthenticationExceptionHandler
 import org.cryptomator.util.SharedPreferencesHandler
 import org.json.JSONObject
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.MockedConstruction
@@ -45,6 +56,7 @@ import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -59,10 +71,16 @@ class UnlockVaultPresenterTest {
 	private val unlockHubVaultLauncher = mock<UnlockHubVaultUseCase.Launcher>(defaultAnswer = Mockito.RETURNS_SELF)
 	private val getUnverifiedVaultConfigUseCase = mock<GetUnverifiedVaultConfigUseCase>()
 	private val getUnverifiedVaultConfigLauncher = mock<GetUnverifiedVaultConfigUseCase.Launcher>(defaultAnswer = Mockito.RETURNS_SELF)
+	private val getRecoveryKeyUseCase = mock<GetRecoveryKeyUseCase>()
+	private val getRecoveryKeyLauncher = mock<GetRecoveryKeyUseCase.Launcher>(defaultAnswer = Mockito.RETURNS_SELF)
 	private val createHubDeviceUseCase = mock<CreateHubDeviceUseCase>()
 	private val createHubDeviceLauncher = mock<CreateHubDeviceUseCase.Launcher>(defaultAnswer = Mockito.RETURNS_SELF)
+	private val updateVaultParameterIfChangedRemotelyUseCase = mock<UpdateVaultParameterIfChangedRemotelyUseCase>()
+	private val updateVaultParameterIfChangedRemotelyLauncher = mock<UpdateVaultParameterIfChangedRemotelyUseCase.Launcher>(defaultAnswer = Mockito.RETURNS_SELF)
 	private val hubAuthRedirects = HubAuthRedirects()
 	private val exceptionMappings = mock<ExceptionHandlers>()
+	private val authenticationExceptionHandler = mock<AuthenticationExceptionHandler>()
+	private val masterkeyConfig = UnverifiedVaultConfig("jwt", URI("masterkeyfile:masterkey.cryptomator"), 8)
 	private val activity = mock<Activity>()
 	private val view = mock<UnlockVaultView>()
 	private val intent = mock<UnlockVaultIntent>()
@@ -93,8 +111,10 @@ class UnlockVaultPresenterTest {
 		whenever(intent.vaultModel()).thenReturn(vaultModel)
 		whenever(vaultModel.toVault()).thenReturn(vault)
 		whenever(getUnverifiedVaultConfigUseCase.withVault(any())).thenReturn(getUnverifiedVaultConfigLauncher)
+		whenever(getRecoveryKeyUseCase.withVault(any())).thenReturn(getRecoveryKeyLauncher)
 		whenever(unlockHubVaultUseCase.withVault(any())).thenReturn(unlockHubVaultLauncher)
 		whenever(createHubDeviceUseCase.withAccessToken(any())).thenReturn(createHubDeviceLauncher)
+		whenever(updateVaultParameterIfChangedRemotelyUseCase.withVault(any())).thenReturn(updateVaultParameterIfChangedRemotelyLauncher)
 		whenever(hubConfig.authEndpoint).thenReturn(URI("https://hub.example.org/auth"))
 		whenever(hubConfig.tokenEndpoint).thenReturn(URI("https://hub.example.org/token"))
 		whenever(hubConfig.clientId).thenReturn("cryptomator")
@@ -151,6 +171,25 @@ class UnlockVaultPresenterTest {
 		verify(unlockHubVaultLauncher).andAccessToken("access-token")
 		verify(unlockHubVaultLauncher).run(any())
 		verify(view, never()).finish()
+	}
+
+	@Test
+	fun testUnlockedHubVaultIsStoredAsItWasUnlockedAndNotAsTheVaultListKnewIt() {
+		val unlocked = mock<Vault>()
+		val unlockedCloud = mock<CryptoCloud> { on { vault } doReturn unlocked }
+		inTest.allowedHubHosts(hubConfig, vault)
+		val requestCode = argumentCaptor<Int>()
+		verify(activity).startActivityForResult(any(), requestCode.capture())
+		receiveRedirect("expected-state")
+		inTest.onActivityResult(requestCode.firstValue, Activity.RESULT_CANCELED, null)
+		completeTokenRequest(accessToken("access-token"))
+		val vaultUnlocked = argumentCaptor<ResultHandler<Cloud>>()
+		verify(unlockHubVaultLauncher).run(vaultUnlocked.capture())
+
+		vaultUnlocked.firstValue.onSuccess(unlockedCloud)
+
+		verify(updateVaultParameterIfChangedRemotelyUseCase).withVault(unlocked)
+		verify(updateVaultParameterIfChangedRemotelyLauncher).run(any())
 	}
 
 	@Test
@@ -296,6 +335,139 @@ class UnlockVaultPresenterTest {
 		verify(createHubDeviceLauncher).run(any())
 	}
 
+	@Test
+	fun testShowRecoveryKeyAsksForThePasswordOfAMasterkeyVaultOnce() {
+		retrieveVaultConfigToShowRecoveryKey().onSuccess(Optional.of(masterkeyConfig))
+
+		verify(view).showRecoveryKeyPasswordDialog(vaultModel, masterkeyConfig)
+
+		inTest.pause()
+		inTest.resume()
+
+		verify(view, times(1)).showRecoveryKeyPasswordDialog(vaultModel, masterkeyConfig)
+	}
+
+	@Test
+	fun testShowRecoveryKeyAsksForThePasswordOfALegacyVault() {
+		retrieveVaultConfigToShowRecoveryKey().onSuccess(Optional.absent())
+
+		verify(view).showRecoveryKeyPasswordDialog(vaultModel, null)
+	}
+
+	@Test
+	fun testVaultConfigRetrievedWhilePausedAsksForThePasswordOnResume() {
+		val vaultConfigRetrieved = retrieveVaultConfigToShowRecoveryKey()
+
+		inTest.pause()
+		vaultConfigRetrieved.onSuccess(Optional.of(masterkeyConfig))
+
+		verify(view, never()).showRecoveryKeyPasswordDialog(any(), anyOrNull())
+
+		inTest.resume()
+		inTest.pause()
+		inTest.resume()
+
+		verify(view, times(1)).showRecoveryKeyPasswordDialog(vaultModel, masterkeyConfig)
+	}
+
+	@Test
+	fun testShowRecoveryKeyIsNotSupportedForAHubVault() {
+		whenever(intent.vaultAction()).thenReturn(UnlockVaultIntent.VaultAction.SHOW_RECOVERY_KEY)
+
+		inTest.allowedHubHosts(hubConfig, vault)
+
+		verify(exceptionMappings).handle(eq(view), any<HubVaultOperationNotSupportedException>())
+		verify(view).finish()
+	}
+
+	@Test
+	fun testCorrectPasswordShowsTheRecoveryKeyOnce() {
+		requestRecoveryKey(masterkeyConfig, "password").onSuccess("recovery key")
+
+		verify(getRecoveryKeyLauncher).andUnverifiedVaultConfig(Optional.of(masterkeyConfig))
+		verify(getRecoveryKeyLauncher).andPassword("password")
+		verify(view).showRecoveryKeyDialog(vaultModel, "recovery key")
+
+		inTest.pause()
+		inTest.resume()
+
+		verify(view, times(1)).showRecoveryKeyDialog(vaultModel, "recovery key")
+	}
+
+	@Test
+	fun testRecoveryKeyRetrievedWhilePausedIsShownOnResume() {
+		val recoveryKeyRetrieved = requestRecoveryKey(null, "password")
+
+		inTest.pause()
+		recoveryKeyRetrieved.onSuccess("recovery key")
+
+		verify(view, never()).showRecoveryKeyDialog(any(), any())
+
+		inTest.resume()
+		inTest.pause()
+		inTest.resume()
+
+		verify(view, times(1)).showRecoveryKeyDialog(vaultModel, "recovery key")
+	}
+
+	@Test
+	fun testExpiredCloudAuthenticationIsLeftToTheAuthenticationHandler() {
+		whenever(authenticationExceptionHandler.handleAuthenticationException(any(), any(), any())).thenReturn(true)
+		val authenticationExpired = RuntimeException("authentication expired")
+
+		requestRecoveryKey(null, "password").onError(authenticationExpired)
+
+		verify(authenticationExceptionHandler).handleAuthenticationException(eq(inTest), eq(authenticationExpired), any())
+		verify(exceptionMappings, never()).handle(any(), any())
+	}
+
+	@Test
+	fun testWrongPasswordShowsTheErrorAndKeepsAskingForThePassword() {
+		val wrongPassword = InvalidPassphraseException()
+
+		requestRecoveryKey(null, "wrong").onError(wrongPassword)
+
+		verify(exceptionMappings).handle(view, wrongPassword)
+		verify(view, never()).showRecoveryKeyDialog(any(), any())
+		verify(view, never()).finish()
+	}
+
+	@Test
+	fun testRecoveryKeyIsRequestedAgainWithTheReauthenticatedCloud() {
+		val cloud = mock<Cloud>()
+		whenever(cloud.type()).thenReturn(CloudType.WEBDAV)
+		val cloudModel = mock<CloudModel>()
+		whenever(cloudModel.toCloud()).thenReturn(cloud)
+		val authenticated = mock<ActivityResult>()
+		whenever(authenticated.isResultOk).thenReturn(true)
+		whenever(authenticated.getSingleResult(CloudModel::class.java)).thenReturn(cloudModel)
+		val storedVault = Vault.aVault().withId(1L).withName("vault").withPath("/vault").withCloudType(CloudType.WEBDAV).withPosition(0).build()
+
+		inTest.showRecoveryKeyAfterAuthentication(authenticated, storedVault, masterkeyConfig, "password")
+
+		val requestedFor = argumentCaptor<Vault>()
+		verify(getRecoveryKeyUseCase).withVault(requestedFor.capture())
+		assertSame(cloud, requestedFor.firstValue.cloud)
+		verify(getRecoveryKeyLauncher).andUnverifiedVaultConfig(Optional.of(masterkeyConfig))
+		verify(getRecoveryKeyLauncher).andPassword("password")
+		verify(getRecoveryKeyLauncher).run(any())
+	}
+
+	@Test
+	fun testFailedReauthenticationEndsShowingTheRecoveryKey() {
+		val failure = RuntimeException("authentication failed")
+		val notAuthenticated = mock<ActivityResult>()
+		whenever(notAuthenticated.isResultOk).thenReturn(false)
+		whenever(notAuthenticated.getSingleResult(Throwable::class.java)).thenReturn(failure)
+
+		inTest.showRecoveryKeyAfterAuthentication(notAuthenticated, vault, null, "password")
+
+		verify(view).closeDialog()
+		verify(exceptionMappings).handle(view, failure)
+		verify(view).finish()
+		verify(getRecoveryKeyUseCase, never()).withVault(any())
+	}
+
 	private fun receiveRedirect(state: String) {
 		whenever(redirectUri.getQueryParameter("state")).thenReturn(state)
 		hubAuthRedirects.receiveRedirect(redirectUri)
@@ -336,10 +508,26 @@ class UnlockVaultPresenterTest {
 		return presenter().also { InstanceStates.restore(it, state) }
 	}
 
+	private fun retrieveVaultConfigToShowRecoveryKey(): ResultHandler<Optional<UnverifiedVaultConfig>> {
+		whenever(intent.vaultAction()).thenReturn(UnlockVaultIntent.VaultAction.SHOW_RECOVERY_KEY)
+		inTest.setup()
+		val vaultConfigRetrieved = argumentCaptor<ResultHandler<Optional<UnverifiedVaultConfig>>>()
+		verify(getUnverifiedVaultConfigLauncher).run(vaultConfigRetrieved.capture())
+		return vaultConfigRetrieved.firstValue
+	}
+
+	private fun requestRecoveryKey(unverifiedVaultConfig: UnverifiedVaultConfig?, password: String): ResultHandler<String> {
+		inTest.onShowRecoveryKeyClick(vaultModel, unverifiedVaultConfig, password)
+		val recoveryKeyRetrieved = argumentCaptor<ResultHandler<String>>()
+		verify(getRecoveryKeyLauncher).run(recoveryKeyRetrieved.capture())
+		return recoveryKeyRetrieved.firstValue
+	}
+
 	private fun presenter(): UnlockVaultPresenter {
 		return UnlockVaultPresenter(
 			mock<ChangePasswordUseCase>(),
 			mock<DeleteVaultUseCase>(),
+			getRecoveryKeyUseCase,
 			getUnverifiedVaultConfigUseCase,
 			mock<LockVaultUseCase>(),
 			mock<UnlockVaultUsingMasterkeyUseCase>(),
@@ -348,9 +536,9 @@ class UnlockVaultPresenterTest {
 			createHubDeviceUseCase,
 			mock<RemoveStoredVaultPasswordsAndDisableBiometricAuthUseCase>(),
 			mock<SaveVaultUseCase>(),
-			mock<UpdateVaultParameterIfChangedRemotelyUseCase>(),
+			updateVaultParameterIfChangedRemotelyUseCase,
 			mock<ResumeVaultUploadsUseCase>(),
-			mock<AuthenticationExceptionHandler>(),
+			authenticationExceptionHandler,
 			mock<SharedPreferencesHandler>(),
 			hubAuthRedirects,
 			exceptionMappings

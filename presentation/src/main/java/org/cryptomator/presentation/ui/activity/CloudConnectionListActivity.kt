@@ -44,6 +44,7 @@ class CloudConnectionListActivity : BaseActivity<ActivityLayoutBinding>(Activity
 
 	override fun setupPresenter() {
 		presenter.setSelectedCloudType(cloudConnectionListIntent.cloudType())
+		presenter.setIncludeProviderClouds(cloudConnectionListIntent.includeProviderClouds() == true)
 	}
 
 	override fun onStart() {

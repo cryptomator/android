@@ -1,9 +1,16 @@
 package org.cryptomator.presentation.presenter
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import org.cryptomator.domain.Cloud
 import org.cryptomator.domain.CloudType
+import org.cryptomator.domain.S3Cloud
+import org.cryptomator.domain.S3Provider
 import org.cryptomator.domain.SharepointCloud
+import org.cryptomator.domain.WebDavCloud
+import org.cryptomator.domain.WebDavProvider
 import org.cryptomator.domain.exception.NetworkConnectionException
 import org.cryptomator.domain.exception.NoSuchCloudFileException
 import org.cryptomator.domain.usecases.ResultHandler
@@ -17,8 +24,10 @@ import org.cryptomator.domain.usecases.vault.DeleteVaultsUseCase
 import org.cryptomator.domain.usecases.vault.GetVaultListUseCase
 import org.cryptomator.presentation.R
 import org.cryptomator.presentation.exception.ExceptionHandlers
+import org.cryptomator.presentation.model.CloudModel
 import org.cryptomator.presentation.model.CloudTypeModel
 import org.cryptomator.presentation.model.ProgressModel
+import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.mappers.CloudModelMapper
 import org.cryptomator.presentation.ui.activity.view.CloudConnectionListView
 import org.cryptomator.presentation.ui.dialog.ChooseSharepointDriveDialog
@@ -63,6 +72,13 @@ class CloudConnectionListPresenterTest {
 		.withDriveName("Documents") //
 		.build()
 
+	private val genericWebDavCloud = webDavCloud(1L, null)
+	private val koofrCloud = webDavCloud(2L, WebDavProvider.KOOFR)
+	private val nextcloudCloud = webDavCloud(3L, WebDavProvider.NEXTCLOUD)
+	private val genericS3Cloud = s3Cloud(4L, null)
+	private val wasabiCloud = s3Cloud(5L, S3Provider.WASABI)
+	private val hetznerCloud = s3Cloud(6L, S3Provider.HETZNER)
+
 	private lateinit var inTest: CloudConnectionListPresenter
 
 	@BeforeEach
@@ -80,7 +96,7 @@ class CloudConnectionListPresenterTest {
 			addOrChangeCloudConnectionUseCase,
 			mock<GetVaultListUseCase>(),
 			mock<DeleteVaultsUseCase>(),
-			mock<CloudModelMapper>(),
+			CloudModelMapper(),
 			exceptionHandlers
 		)
 		inTest.view = view
@@ -178,6 +194,117 @@ class CloudConnectionListPresenterTest {
 
 		verify(view).showProgress(ProgressModel.COMPLETED)
 		verify(exceptionHandlers).handle(view, error)
+	}
+
+	@Test
+	fun testProviderListShowsOnlyConnectionsOfThatProvider() {
+		inTest.setSelectedCloudType(CloudTypeModel.KOOFR)
+
+		assertThat(shownCloudsAfterLoading(), `is`(listOf<Cloud>(koofrCloud)))
+		verify(getCloudsUseCase).withCloudType(CloudType.WEBDAV)
+	}
+
+	@Test
+	fun testWebDavListShowsOnlyConnectionsWithoutProvider() {
+		inTest.setSelectedCloudType(CloudTypeModel.WEBDAV)
+
+		assertThat(shownCloudsAfterLoading(), `is`(listOf<Cloud>(genericWebDavCloud)))
+	}
+
+	@Test
+	fun testWebDavListIncludingProviderCloudsShowsEveryWebDavConnection() {
+		inTest.setSelectedCloudType(CloudTypeModel.WEBDAV)
+		inTest.setIncludeProviderClouds(true)
+
+		assertThat(shownCloudsAfterLoading(), `is`(listOf<Cloud>(genericWebDavCloud, koofrCloud, nextcloudCloud)))
+	}
+
+	@Test
+	fun testS3ProviderListShowsOnlyConnectionsOfThatProvider() {
+		inTest.setSelectedCloudType(CloudTypeModel.WASABI)
+
+		assertThat(shownCloudsAfterLoading(listOf(genericS3Cloud, wasabiCloud, hetznerCloud)), `is`(listOf<Cloud>(wasabiCloud)))
+		verify(getCloudsUseCase).withCloudType(CloudType.S3)
+	}
+
+	@Test
+	fun testS3ListShowsOnlyConnectionsWithoutProvider() {
+		inTest.setSelectedCloudType(CloudTypeModel.S3)
+
+		assertThat(shownCloudsAfterLoading(listOf(genericS3Cloud, wasabiCloud, hetznerCloud)), `is`(listOf<Cloud>(genericS3Cloud)))
+	}
+
+	@Test
+	fun testAddingToAnS3ProviderListOpensTheSetupOfThatProvider() {
+		val activity = activityOfView()
+		inTest.setSelectedCloudType(CloudTypeModel.WASABI)
+
+		Mockito.mockConstruction(Intent::class.java).use { intents ->
+			inTest.onAddConnectionClicked()
+
+			val s3Setup = intents.constructed().single()
+			verify(s3Setup).putExtra("s3Provider", S3Provider.WASABI as Serializable)
+			verify(activity).startActivityForResult(eq(s3Setup), any())
+		}
+	}
+
+	@Test
+	fun testChangingAnS3ProviderConnectionOpensItsSetup() {
+		val activity = activityOfView()
+		val wasabiCloudModel = S3CloudModel(wasabiCloud)
+
+		Mockito.mockConstruction(Intent::class.java).use { intents ->
+			inTest.onChangeCloudClicked(wasabiCloudModel)
+
+			val s3Setup = intents.constructed().single()
+			verify(s3Setup).putExtra("s3Cloud", wasabiCloudModel as Serializable)
+			verify(activity).startActivityForResult(eq(s3Setup), any())
+		}
+	}
+
+	@Test
+	fun testListOfAnotherCloudTypeShowsItsConnections() {
+		assertThat(shownCloudsAfterLoading(listOf(storedCloud)), `is`(listOf<Cloud>(storedCloud)))
+	}
+
+	private fun shownCloudsAfterLoading(storedClouds: List<Cloud> = listOf(genericWebDavCloud, koofrCloud, nextcloudCloud)): List<Cloud> {
+		inTest.loadCloudList()
+
+		val cloudsHandler = argumentCaptor<ResultHandler<List<Cloud>>>()
+		verify(getCloudsLauncher).run(cloudsHandler.capture())
+		cloudsHandler.firstValue.onSuccess(storedClouds)
+
+		val shown = argumentCaptor<List<CloudModel>>()
+		verify(view).showCloudModels(shown.capture())
+		return shown.firstValue.map { it.toCloud() }
+	}
+
+	private fun activityOfView(): Activity {
+		val activity = mock<Activity>()
+		whenever(view.activity()).thenReturn(activity)
+		whenever(view.context()).thenReturn(mock<Context>())
+		return activity
+	}
+
+	private fun s3Cloud(id: Long, provider: S3Provider?): S3Cloud {
+		return S3Cloud.aS3Cloud() //
+			.withId(id) //
+			.withS3Endpoint("https://s3.example.org") //
+			.withS3Region("region") //
+			.withS3Bucket("bucket-$id") //
+			.withDisplayName("alice") //
+			.withProvider(provider) //
+			.build()
+	}
+
+	private fun webDavCloud(id: Long, provider: WebDavProvider?): WebDavCloud {
+		return WebDavCloud.aWebDavCloudCloud() //
+			.withId(id) //
+			.withUrl("https://example.org/webdav/$id") //
+			.withUsername("alice") //
+			.withPassword("encryptedSecret") //
+			.withProvider(provider) //
+			.build()
 	}
 
 	private fun pickerDrivesOf(bundles: MockedConstruction<Bundle>): Serializable {

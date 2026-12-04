@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import org.cryptomator.domain.Vault
 import org.cryptomator.generator.Activity
@@ -30,6 +31,7 @@ import org.cryptomator.presentation.ui.dialog.AskForLockScreenDialog
 import org.cryptomator.presentation.ui.dialog.BetaConfirmationDialog
 import org.cryptomator.presentation.ui.dialog.CBCPasswordVaultsMigrationDialog
 import org.cryptomator.presentation.ui.dialog.LicenseLostDialog
+import org.cryptomator.presentation.ui.dialog.RecoveryKeyDialog
 import org.cryptomator.presentation.ui.dialog.TrialExpiredDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppAvailableDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppDialog
@@ -38,6 +40,7 @@ import org.cryptomator.presentation.ui.dialog.VaultRenameDialog
 import org.cryptomator.presentation.ui.fragment.VaultListFragment
 import org.cryptomator.presentation.ui.layout.ObscuredAwareCoordinatorLayout.Listener
 import org.cryptomator.presentation.util.BiometricAuthenticationMigration
+import org.cryptomator.presentation.util.ReviewRequester
 import javax.inject.Inject
 
 @Activity
@@ -182,6 +185,16 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 		vaultListPresenter.startIntent(browseFilesIntent().withTitle(vault.name).withFolder(decryptedRoot))
 	}
 
+	override fun hasOpenDialog(): Boolean {
+		// A dialog shown earlier in this pass of the main thread is only added once its transaction has run.
+		supportFragmentManager.executePendingTransactions()
+		return supportFragmentManager.fragments.any { it is DialogFragment }
+	}
+
+	override fun requestReview() {
+		ReviewRequester.request(this, vaultListPresenter::onReviewFlowReady)
+	}
+
 	override fun renameVault(vaultModel: VaultModel) {
 		vaultListFragment().addOrUpdateVault(vaultModel)
 	}
@@ -212,6 +225,18 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 
 	override fun onChangePasswordClick(vaultModel: VaultModel) {
 		vaultListPresenter.onChangePasswordClicked(vaultModel)
+	}
+
+	override fun showRecoveryKeyDialog(vaultModel: VaultModel, recoveryKey: String) {
+		showDialog(RecoveryKeyDialog.newInstance(vaultModel.name, recoveryKey))
+	}
+
+	override fun onShowRecoveryKeyClick(vaultModel: VaultModel) {
+		vaultListPresenter.onShowRecoveryKeyClicked(vaultModel)
+	}
+
+	override fun onRecoveryKeyDialogFinished() {
+		// the dialog closes itself and the vault list stays open
 	}
 
 	override fun onRenameClick(vaultModel: VaultModel, newVaultName: String) {
