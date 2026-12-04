@@ -26,6 +26,7 @@ class LicenseContentViewBinder(
 
 	/** Sets the initial visibility state and button defaults for IAP mode. */
 	fun bindInitialIapLayout() {
+		binding.rowBenefitFamilySharing.visibility = View.GONE
 		binding.licenseEntryGroup.visibility = View.GONE
 		binding.btnPurchase.visibility = View.GONE
 		binding.tvLicenseLink.visibility = View.GONE
