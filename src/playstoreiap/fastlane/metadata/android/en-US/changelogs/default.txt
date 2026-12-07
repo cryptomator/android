@@ -1,7 +1,3 @@
-- Vaults now appear in the Files app and system file picker, so other apps can open and save files in them directly
-- Added support for Box
-- Folders and opened files are cached until you clear the cache
-- Saves upload in the background, conflicting changes are kept as a copy
-- Auto-lock counts from the last use and waits for running transfers
-- Fixed Hub unlock from the Files app or a share
-- Updated translations and dependencies
+- Added guided setup for WebDAV and S3 services (37 in total) such as Nextcloud, MagentaCLOUD, HiDrive, Amazon S3, Backblaze B2 and Cloudflare R2
+- Added showing the recovery key of a vault
+- Re-added the workaround for editing files in Microsoft apps, can be enabled in the settings
