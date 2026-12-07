@@ -200,7 +200,7 @@
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Поле імені користувача не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Пароль не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_server_must_not_be_empty">Адреса сервера не може бути порожньою.</string>
-	<string name="screen_webdav_settings_msg_server_is_invalid">Адреса сервера некоректна.</string>
+	<string name="screen_webdav_settings_msg_server_is_invalid">Адреса сервера недійсна.</string>
 	<string name="screen_webdav_settings_msg_space_id_must_not_be_empty">Поле «ID простору» не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Виберіть один із варіантів.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Якщо увімкнено двофакторну автентифікацію, створіть пароль додатку й використовуйте його замість пароля облікового запису.</string>
