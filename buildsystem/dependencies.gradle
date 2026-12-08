@@ -69,6 +69,8 @@ ext {
 	okHttpVersion = '5.5.1'
 	okHttpDigestVersion = '3.1.1'
 
+	conscryptVersion = '2.10.0'
+
 	velocityVersion = '2.4.1'
 
 	timberVersion = '5.0.1'
@@ -153,6 +155,7 @@ ext {
 			androidxTestCore               : "androidx.test:core:${androidxTestCoreVersion}",
 			androidxTestJunitKtln          : "androidx.test.ext:junit-ktx:${androidxTestJunitKtlnVersion}",
 			commonsCodec                   : "commons-codec:commons-codec:${commonsCodecVersion}",
+			conscrypt                      : "org.conscrypt:conscrypt-android:${conscryptVersion}",
 			cryptolib                      : "org.cryptomator:cryptolib:${cryptolibVersion}",
 			dagger                         : "com.google.dagger:dagger:${daggerVersion}",
 			daggerCompiler                 : "com.google.dagger:dagger-compiler:${daggerVersion}",

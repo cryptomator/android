@@ -23,6 +23,13 @@
 				android:data="https://github.com/JakeWharton/butterknife" />
 		</Preference>
 		<Preference
+			android:summary="Apache License v2"
+			android:title="Conscrypt (Google, Inc.)">
+			<intent
+				android:action="android.intent.action.VIEW"
+				android:data="https://github.com/google/conscrypt" />
+		</Preference>
+		<Preference
 			android:summary="AGPLv3"
 			android:title="CryptoLib (Skymatic)">
 			<intent
