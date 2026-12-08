@@ -578,7 +578,7 @@
 	<string name="screen_settings_check_updates">Перевірити наявність оновлень</string>
 	<string name="screen_settings_last_check_updates">Востаннє перевірено %1$s</string>
 	<!-- lock timeout names -->
-	<string name="lock_timeout_1m">1 хвилина</string>
+	<string name="lock_timeout_1m">1 хвилину</string>
 	<string name="lock_timeout_2m">2 хвилини</string>
 	<string name="lock_timeout_5m">5 хвилин</string>
 	<string name="lock_timeout_10m">10 хвилин</string>
