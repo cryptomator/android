@@ -220,7 +220,7 @@ dependencies {
 	testImplementation dependencies.junitParams
 	testRuntimeOnly dependencies.junit4Engine
 	testRuntimeOnly dependencies.junitPlatformLauncher
-	implementation dependencies.androidxTestJunitKtln
+	androidTestImplementation dependencies.androidxTestJunitKtln
 
 	testImplementation dependencies.mockito
 	testImplementation dependencies.mockWebServer
