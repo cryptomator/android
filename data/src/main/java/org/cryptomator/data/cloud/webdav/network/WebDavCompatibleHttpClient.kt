@@ -12,6 +12,7 @@ import org.cryptomator.data.cloud.okhttplogging.HttpLoggingInterceptor
 import org.cryptomator.data.util.LocalNetworkAccess
 import org.cryptomator.data.util.NetworkTimeout
 import org.cryptomator.domain.WebDavCloud
+import org.cryptomator.domain.exception.FatalBackendException
 import org.cryptomator.domain.exception.UnableToDecryptWebdavPasswordException
 import org.cryptomator.util.crypto.CredentialCryptor
 import org.cryptomator.util.crypto.FatalCryptoException
@@ -19,6 +20,8 @@ import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
 import okhttp3.Authenticator
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -70,13 +73,18 @@ internal class WebDavCompatibleHttpClient(cloud: WebDavCloud, context: Context) 
 
 		private fun httpAuthenticator(context: Context, webDavCloud: WebDavCloud, authCache: Map<String, CachingAuthenticator>): Authenticator {
 			val credentials = Credentials(webDavCloud.username(), decryptPassword(context, webDavCloud.password()))
+			val configuredUrl = webDavCloud.url().toHttpUrlOrNull() ?: throw FatalBackendException("Cloud url shouldn't be null")
+			return httpAuthenticator(configuredUrl, credentials, authCache)
+		}
+
+		fun httpAuthenticator(configuredUrl: HttpUrl, credentials: Credentials, authCache: Map<String, CachingAuthenticator>): Authenticator {
 			val basicAuthenticator = BasicAuthenticator(credentials, StandardCharsets.UTF_8)
 			val digestAuthenticator = DigestAuthenticator(credentials, StandardCharsets.UTF_8)
 			val authenticator = DispatchingAuthenticator.Builder() //
 				.with("digest", digestAuthenticator) //
 				.with("basic", basicAuthenticator) //
 				.build()
-			return CachingAuthenticatorDecorator(authenticator, authCache)
+			return ConfiguredHostAuthenticator(configuredUrl, CachingAuthenticatorDecorator(authenticator, authCache))
 		}
 
 		@Throws(UnableToDecryptWebdavPasswordException::class)
