@@ -191,7 +191,7 @@
 	<string name="screen_webdav_settings_url_port_label">URL-адреса</string>
 	<string name="screen_webdav_settings_username_label">Ім’я користувача</string>
 	<string name="screen_webdav_settings_server_label">Адреса сервера</string>
-	<string name="screen_webdav_settings_space_id_label">ID простору</string>
+	<string name="screen_webdav_settings_space_id_label">Індифікатор простору</string>
 	<string name="screen_webdav_settings_one_and_one_variant_label">Договір</string>
 	<string name="screen_webdav_settings_password_label">Пароль</string>
 	<string name="screen_webdav_settings_done_button_text">Підключитися</string>
@@ -200,8 +200,8 @@
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Поле імені користувача не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Пароль не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_server_must_not_be_empty">Адреса сервера не може бути порожньою.</string>
-	<string name="screen_webdav_settings_msg_server_is_invalid">Адреса сервера некоректна.</string>
-	<string name="screen_webdav_settings_msg_space_id_must_not_be_empty">Поле «ID простору» не може бути порожнім.</string>
+	<string name="screen_webdav_settings_msg_server_is_invalid">Адреса сервера недійсна.</string>
+	<string name="screen_webdav_settings_msg_space_id_must_not_be_empty">Поле «Ідентифікатор простору» не може бути порожнім.</string>
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Виберіть один із варіантів.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Якщо увімкнено двофакторну автентифікацію, створіть пароль додатку й використовуйте його замість пароля облікового запису.</string>
 	<string name="screen_webdav_settings_disroot_hint">Використовуйте своє ім’я користувача Disroot або адресу електронної пошти, якщо у вас власний домен. Якщо увімкнено двофакторну автентифікацію, створіть пароль додатку й використовуйте його замість пароля облікового запису.</string>
@@ -222,7 +222,7 @@
 	<string name="screen_s3_settings_other_choice">Інші…</string>
 	<string name="screen_s3_settings_example">наприклад, %1$s</string>
 	<string name="screen_s3_settings_server_label">Адреса сервера</string>
-	<string name="screen_s3_settings_account_id_label">ID облікового запису</string>
+	<string name="screen_s3_settings_account_id_label">Ідентифікатор облікового запису</string>
 	<string name="screen_s3_settings_endpoint_name_label">Назва кінцевої точки (endpoint)</string>
 	<string name="screen_s3_settings_msg_display_name_not_empty">Поле «Відображуване ім’я» не може бути порожнім</string>
 	<string name="screen_s3_settings_msg_access_key_not_empty">Поле «Ключ доступу» не може бути порожнім</string>
@@ -234,7 +234,7 @@
 	<string name="screen_s3_settings_msg_region_not_empty">Поле «Регіон» не може бути порожнім</string>
 	<string name="screen_s3_settings_msg_region_is_invalid">Регіон недійсний</string>
 	<string name="screen_s3_settings_msg_account_id_not_empty">Поле «ID облікового запису» не може бути порожнім</string>
-	<string name="screen_s3_settings_msg_account_id_is_invalid">ID облікового запису недійсний</string>
+	<string name="screen_s3_settings_msg_account_id_is_invalid">Ідентифікатор облікового запису недійсний</string>
 	<string name="screen_s3_settings_msg_endpoint_name_not_empty">Поле «Назва кінцевої точки» не може бути порожнім</string>
 	<string name="screen_s3_settings_msg_endpoint_name_is_invalid">Назва кінцевої точки недійсна</string>
 	<string name="screen_s3_settings_akamai_hint">Назву кінцевої точки (endpoint) можна знайти в параметрах вашого сховища (bucket) — це частина адреси перед «.linodeobjects.com».</string>
@@ -578,7 +578,7 @@
 	<string name="screen_settings_check_updates">Перевірити наявність оновлень</string>
 	<string name="screen_settings_last_check_updates">Востаннє перевірено %1$s</string>
 	<!-- lock timeout names -->
-	<string name="lock_timeout_1m">1 хвилина</string>
+	<string name="lock_timeout_1m">1 хвилину</string>
 	<string name="lock_timeout_2m">2 хвилини</string>
 	<string name="lock_timeout_5m">5 хвилин</string>
 	<string name="lock_timeout_10m">10 хвилин</string>
