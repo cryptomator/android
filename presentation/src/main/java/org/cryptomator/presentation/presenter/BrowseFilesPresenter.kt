@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.StrictMode
 import android.provider.DocumentsContract
 import android.widget.Toast
@@ -196,6 +197,8 @@ class BrowseFilesPresenter @Inject constructor( //
 	@JvmField
 	@InstanceState
 	var finishWhenEditingEnds = false
+
+	internal var sdkInt = Build.VERSION.SDK_INT
 
 	@JvmField
 	var openWritableFileNotification: OpenWritableFileNotification? = null
@@ -755,7 +758,18 @@ class BrowseFilesPresenter @Inject constructor( //
 	}
 
 	private fun isPreviewImage(cloudFile: CloudFileModel): Boolean {
-		return !cloudFile.name.lowercase().endsWith(".gif") && mimeTypes.isImage(cloudFile.name)
+		val lowerFileName = cloudFile.name.lowercase()
+		return mimeTypes.isImage(cloudFile.name) //
+				&& !lowerFileName.endsWith(".gif") //
+				&& (canPreviewAvif() || !lowerFileName.endsWith(".avif"))
+	}
+
+	/**
+	 * The image preview decodes an image in regions, which Android supports for AVIF since version 17. Before that the
+	 * preview stays black, see https://github.com/cryptomator/android/issues/692
+	 */
+	private fun canPreviewAvif(): Boolean {
+		return sdkInt >= Build.VERSION_CODES.CINNAMON_BUN
 	}
 
 	/**
