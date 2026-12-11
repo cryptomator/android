@@ -1,6 +1,7 @@
 package org.cryptomator.presentation.presenter
 
 import android.app.Activity
+import android.content.Intent
 import android.content.res.Resources
 import android.net.Uri
 import android.os.StrictMode
@@ -32,6 +33,7 @@ import org.cryptomator.presentation.exception.ExceptionHandlers
 import org.cryptomator.presentation.licensing.LicenseEnforcer
 import org.cryptomator.presentation.model.CloudFileModel
 import org.cryptomator.presentation.model.CloudFolderModel
+import org.cryptomator.presentation.model.ImagePreviewFilesStore
 import org.cryptomator.presentation.model.ProgressStateModel
 import org.cryptomator.presentation.model.mappers.CloudFolderModelMapper
 import org.cryptomator.presentation.model.mappers.ProgressStateModelMapper
@@ -40,6 +42,7 @@ import org.cryptomator.presentation.ui.activity.view.BrowseFilesView
 import org.cryptomator.presentation.util.ExternalEditingSteps
 import org.cryptomator.presentation.util.FileUtil
 import org.cryptomator.util.SharedPreferencesHandler
+import org.cryptomator.util.file.MimeTypes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -95,6 +98,7 @@ class BrowseFilesPresenterTest {
 	private val fileUtil: FileUtil = mock()
 	private val sharedPreferencesHandler: SharedPreferencesHandler = mock()
 	private val licenseEnforcer: LicenseEnforcer = mock()
+	private val mimeTypes: MimeTypes = mock()
 
 	@TempDir
 	lateinit var directory: File
@@ -159,7 +163,7 @@ class BrowseFilesPresenterTest {
 		cloudNodeModelMapper = mock(),
 		cloudFileModelMapper = mock(),
 		cloudFolderModelMapper = CloudFolderModelMapper(),
-		mimeTypes = mock(),
+		mimeTypes = mimeTypes,
 		progressStateModelMapper = progressStateModelMapper,
 		progressModelMapper = mock(),
 		shareFileHelper = mock(),
@@ -399,6 +403,56 @@ class BrowseFilesPresenterTest {
 		}
 	}
 
+	@Test
+	fun `an AVIF opens in another app before Android 17, whose image preview can't decode it`() {
+		whenever(mimeTypes.isImage(any())).thenReturn(true)
+		whenever(startExternalEditingUseCase.withDocumentId(any())).thenReturn(mock())
+		inTest.sdkInt = 36
+
+		open(file("Photo.AVIF"))
+
+		verify(startExternalEditingUseCase).withDocumentId("1:4")
+		verify(fileUtil, never()).storeImagePreviewFiles(anyOrNull())
+	}
+
+	@Test
+	fun `an AVIF opens in the image preview since Android 17`() {
+		whenever(mimeTypes.isImage(any())).thenReturn(true)
+		val avif = file("Photo.avif")
+		whenever(view.renderedCloudNodes()).thenReturn(listOf(avif))
+		inTest.sdkInt = 37
+
+		withImagePreview { open(avif) }
+
+		assertEquals(ImagePreviewFilesStore(arrayListOf(avif), 0), previewedFiles())
+		verify(startExternalEditingUseCase, never()).withDocumentId(any())
+	}
+
+	@Test
+	fun `the image preview leaves out AVIFs before Android 17, so that swiping doesn't reach one`() {
+		whenever(mimeTypes.isImage(any())).thenReturn(true)
+		val avif = file("Photo.avif")
+		val jpeg = file("Photo.jpg")
+		whenever(view.renderedCloudNodes()).thenReturn(listOf(avif, jpeg))
+		inTest.sdkInt = 36
+
+		withImagePreview { open(jpeg) }
+
+		assertEquals(ImagePreviewFilesStore(arrayListOf(jpeg), 0), previewedFiles())
+	}
+
+	/**
+	 * Lets the image preview be started.
+	 */
+	private fun withImagePreview(block: () -> Unit) {
+		whenever(fileUtil.storeImagePreviewFiles(any())).thenReturn("stored")
+		Mockito.mockConstruction(Intent::class.java).use { block() }
+	}
+
+	private fun previewedFiles(): ImagePreviewFilesStore {
+		return argumentCaptor<ImagePreviewFilesStore>().apply { verify(fileUtil).storeImagePreviewFiles(capture()) }.firstValue
+	}
+
 	private fun useMicrosoftWorkaround(copy: File) {
 		val resources: Resources = mock {
 			on { getStringArray(R.array.microsoft_extensions) } doReturn arrayOf("xlsx")
@@ -464,10 +518,20 @@ class BrowseFilesPresenterTest {
 	 * Clicks the file called [name] in [browser] and lets its download finish.
 	 */
 	private fun openInEditor(name: String, browser: BrowseFilesPresenter = inTest) {
-		val file: CloudFileModel = mock {
+		open(file(name), browser)
+	}
+
+	private fun file(name: String): CloudFileModel {
+		return mock {
 			on { this.name } doReturn name
 			on { toCloudNode() } doReturn mock<CloudFile>()
 		}
+	}
+
+	/**
+	 * Clicks [file] in [browser] and lets its download finish.
+	 */
+	private fun open(file: CloudFileModel, browser: BrowseFilesPresenter = inTest) {
 		val downloads = Mockito.mockingDetails(openVaultFiles).invocations.size
 		browser.onFileClicked(file)
 		val download = argumentCaptor<ProgressAwareResultHandler<List<String>, DownloadState>>().apply { verify(openVaultFiles, Mockito.atLeastOnce()).run(capture()) }.lastValue
