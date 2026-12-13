@@ -2,11 +2,14 @@ package org.cryptomator.presentation.licensing
 
 import android.app.Activity
 import org.cryptomator.presentation.model.VaultModel
+import org.cryptomator.util.FlavorConfig
 import org.cryptomator.util.SharedPreferencesHandler
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentCaptor
@@ -44,7 +47,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(true)
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(0L)
 
-		assertTrue(licenseEnforcer.hasWriteAccess())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccess())
 	}
 
 	@Test
@@ -64,7 +67,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(System.currentTimeMillis() - 1000L)
 		`when`(sharedPreferencesHandler.isTrialExpired()).thenReturn(false)
 
-		assertTrue(licenseEnforcer.hasWriteAccess())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccess())
 	}
 
 	@Test
@@ -73,7 +76,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(false)
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(0L)
 
-		assertTrue(licenseEnforcer.hasWriteAccess())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccess())
 	}
 
 	// -- hasWriteAccessForVault --
@@ -97,7 +100,7 @@ class LicenseEnforcerTest {
 		val vault: VaultModel = mock()
 		`when`(vault.isHubVault).thenReturn(false)
 
-		assertTrue(licenseEnforcer.hasWriteAccessForVault(vault))
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccessForVault(vault))
 	}
 
 	@Test
@@ -118,7 +121,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(false)
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(0L)
 
-		assertTrue(licenseEnforcer.hasWriteAccessForVault(vault))
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccessForVault(vault))
 	}
 
 	@Test
@@ -174,7 +177,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(false)
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(0L)
 
-		assertTrue(licenseEnforcer.hasWriteAccessForVault(null))
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasWriteAccessForVault(null))
 	}
 
 	// -- ensureWriteAccessForVault --
@@ -191,6 +194,7 @@ class LicenseEnforcerTest {
 
 	@Test
 	fun `ensureWriteAccessForVault returns true for hub vault without paid license and no local license`() {
+		assumeTrue(!FlavorConfig.isAccrescentFlavor, "Accrescent requires a license for write access")
 		val activity: Activity = mock()
 		val vault: VaultModel = mock()
 		`when`(vault.isHubVault).thenReturn(true)
@@ -217,7 +221,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.licenseToken()).thenReturn("")
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(true)
 
-		assertTrue(licenseEnforcer.hasPaidLicense())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasPaidLicense())
 	}
 
 	@Test
@@ -226,7 +230,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(false)
 		`when`(sharedPreferencesHandler.trialExpirationDate()).thenReturn(System.currentTimeMillis() + 86400000L)
 
-		assertTrue(licenseEnforcer.hasPaidLicense())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasPaidLicense())
 	}
 
 	@Test
@@ -234,7 +238,7 @@ class LicenseEnforcerTest {
 		`when`(sharedPreferencesHandler.licenseToken()).thenReturn("")
 		`when`(sharedPreferencesHandler.hasRunningSubscription()).thenReturn(false)
 
-		assertTrue(licenseEnforcer.hasPaidLicense())
+		assertEquals(!FlavorConfig.isAccrescentFlavor, licenseEnforcer.hasPaidLicense())
 	}
 
 	// -- hasActiveTrial --
@@ -426,7 +430,7 @@ class LicenseEnforcerTest {
 		val uiState = licenseEnforcer.evaluateUiState()
 
 		assertTrue(uiState.hasWriteAccess)
-		assertTrue(uiState.hasPaidLicense)
+		assertEquals(!FlavorConfig.isAccrescentFlavor, uiState.hasPaidLicense)
 		assertTrue(uiState.trialState.isActive)
 		assertNotNull(uiState.trialState.formattedExpirationDate)
 	}
@@ -440,8 +444,8 @@ class LicenseEnforcerTest {
 
 		val uiState = licenseEnforcer.evaluateUiState()
 
-		assertTrue(uiState.hasWriteAccess)
-		assertTrue(uiState.hasPaidLicense)
+		assertEquals(!FlavorConfig.isAccrescentFlavor, uiState.hasWriteAccess)
+		assertEquals(!FlavorConfig.isAccrescentFlavor, uiState.hasPaidLicense)
 		assertTrue(uiState.trialState.isExpired)
 		assertNotNull(uiState.trialState.formattedExpirationDate)
 	}
@@ -454,8 +458,8 @@ class LicenseEnforcerTest {
 
 		val uiState = licenseEnforcer.evaluateUiState()
 
-		assertTrue(uiState.hasWriteAccess)
-		assertTrue(uiState.hasPaidLicense)
+		assertEquals(!FlavorConfig.isAccrescentFlavor, uiState.hasWriteAccess)
+		assertEquals(!FlavorConfig.isAccrescentFlavor, uiState.hasPaidLicense)
 		assertFalse(uiState.trialState.isActive)
 		assertFalse(uiState.trialState.isExpired)
 		assertNull(uiState.trialState.formattedExpirationDate)
