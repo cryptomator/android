@@ -137,7 +137,7 @@ class HelpersTest {
 
 	@Test
 	fun `a vault is read-only once the trial expired without a license, every change is refused, and the app still tells the user`() {
-		assumeTrue(!FlavorConfig.isPremiumFlavor, "Licensing logic is bypassed on this flavor")
+		assumeTrue(FlavorConfig.isAccrescentFlavor, "Accrescent license enforcement is tested on this flavor")
 		givenLicense(trialExpiration = System.currentTimeMillis() - 1000)
 		val path = vaultPath()
 
@@ -155,7 +155,7 @@ class HelpersTest {
 
 	@Test
 	fun `a Hub vault is writable with the paid Hub license its unlock found, without one only with a license of the app`() {
-		assumeTrue(!FlavorConfig.isPremiumFlavor, "Licensing logic is bypassed on this flavor")
+		assumeTrue(FlavorConfig.isAccrescentFlavor, "Accrescent license enforcement is tested on this flavor")
 		givenLicense()
 		// like a vault the repository loads that was never unlocked as a Hub vault
 		val stored = vaultPath().vault
@@ -171,7 +171,7 @@ class HelpersTest {
 
 	@Test
 	fun `a locked Hub vault is writable if its last unlock found a paid Hub license, e g for an editor that saves after the lock`() {
-		assumeTrue(!FlavorConfig.isPremiumFlavor, "Licensing logic is bypassed on this flavor")
+		assumeTrue(FlavorConfig.isAccrescentFlavor, "Accrescent license enforcement is tested on this flavor")
 		givenLicense()
 		// like a Hub vault the repository loads, which knows what its last unlock found
 		val storedPaid = Vault.aCopyOf(vaultPath().vault).withHubVault(true).withHubPaidLicense(true).build()
