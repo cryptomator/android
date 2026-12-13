@@ -3,9 +3,9 @@ package org.cryptomator.presentation.util
 import android.annotation.SuppressLint
 import android.content.Context
 import android.security.keystore.KeyPermanentlyInvalidatedException
-import androidx.biometric.BiometricFragment
 import androidx.biometric.BiometricPrompt
-import androidx.biometric.FingerprintDialogFragment
+import androidx.biometric.internal.BiometricFragment
+import androidx.biometric.internal.FingerprintDialogFragment
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import org.cryptomator.domain.Vault

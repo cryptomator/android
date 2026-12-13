@@ -13,24 +13,18 @@ class MicrosoftWorkaroundDisclaimerDialog : BaseDialog<MicrosoftWorkaroundDiscla
 	interface Callback {
 
 		fun onMicrosoftDisclaimerAccepted()
-		fun onMicrosoftDisclaimerRejected()
 	}
 
 	public override fun setupDialog(builder: AlertDialog.Builder): android.app.Dialog {
 		builder //
 			.setTitle(R.string.dialog_microsoft_workaround_disclaimer_title) //
 			.setPositiveButton(getString(R.string.dialog_microsoft_workaround_positive_button)) { _: DialogInterface, _: Int -> callback?.onMicrosoftDisclaimerAccepted() } //
-			.setNegativeButton(getString(R.string.dialog_microsoft_workaround_negative_button)) { _: DialogInterface, _: Int -> callback?.onMicrosoftDisclaimerRejected() }
+			.setNegativeButton(getString(R.string.dialog_microsoft_workaround_negative_button)) { _: DialogInterface, _: Int -> }
 		return builder.create()
 	}
 
 	public override fun setupView() {
 		// empty
-	}
-
-	override fun onCancel(dialog: DialogInterface) {
-		super.onCancel(dialog)
-		callback?.onMicrosoftDisclaimerRejected()
 	}
 
 	companion object {

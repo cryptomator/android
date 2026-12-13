@@ -2,6 +2,9 @@
 <resources>
 	<!-- # app -->
 	<!-- # error messages -->
+	<!-- # read-only & purchases -->
+	<string name="next">Neste</string>
+	<string name="back">Tilbake</string>
 	<!-- # clouds -->
 	<!-- ## cloud names -->
 	<!-- # permission -->
@@ -33,9 +36,12 @@
 	<!-- # dialogs -->
 	<string name="dialog_button_cancel">Avbryt</string>
 	<string name="dialog_enter_password_positive_button">Låse opp</string>
+	<string name="dialog_recovery_key_password_positive_button">Vis</string>
+	<string name="dialog_recovery_key_copy_button">Kopiera</string>
 	<!-- Vault not found -->
 	<string name="dialog_lock_vault">Lås</string>
 	<string name="dialog_app_is_obscured_info_neutral_button">Lukk</string>
+	<string name="dialog_enter_license_decline_button">Avbryt</string>
 	<string name="dialog_sym_link_back_button">Tilbake</string>
 	<!-- # error reports -->
 	<!-- # misc -->
@@ -44,7 +50,6 @@
 	<!-- ## biometric authentication -->
 	<!-- notification -->
 	<!-- lock timeout names -->
-	<!-- cache size names -->
 	<!-- screen scheme mode names -->
 	<string name="light">Lys</string>
 	<string name="dark">Mørk</string>

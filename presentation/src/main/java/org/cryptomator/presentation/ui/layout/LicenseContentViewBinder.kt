@@ -1,7 +1,7 @@
 package org.cryptomator.presentation.ui.layout
 
-import android.app.Activity
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.view.View
 import org.cryptomator.presentation.CryptomatorApp
@@ -9,7 +9,11 @@ import org.cryptomator.presentation.R
 import org.cryptomator.presentation.databinding.ViewLicenseCheckContentBinding
 import org.cryptomator.presentation.licensing.LicenseEnforcer
 import org.cryptomator.presentation.service.ProductInfo
-import org.cryptomator.presentation.service.resolveProductPrices
+import org.cryptomator.presentation.service.ProductPrices
+import org.cryptomator.presentation.service.RestoreOutcome
+import org.cryptomator.presentation.service.formatDiscountEndDate
+import org.cryptomator.presentation.service.toDialogFragment
+import org.cryptomator.presentation.ui.activity.BaseActivity
 import java.lang.ref.WeakReference
 
 /** Shared visibility-toggling logic for the license check content included layout. */
@@ -22,6 +26,7 @@ class LicenseContentViewBinder(
 
 	/** Sets the initial visibility state and button defaults for IAP mode. */
 	fun bindInitialIapLayout() {
+		binding.rowBenefitFamilySharing.visibility = View.GONE
 		binding.licenseEntryGroup.visibility = View.GONE
 		binding.btnPurchase.visibility = View.GONE
 		binding.tvLicenseLink.visibility = View.GONE
@@ -78,7 +83,7 @@ class LicenseContentViewBinder(
 
 	/** Wires trial, subscription, lifetime, and restore button click listeners. */
 	fun bindPurchaseButtons(
-		activity: Activity,
+		activity: BaseActivity<*>,
 		app: CryptomatorApp,
 		onTrialClicked: () -> Unit
 	) {
@@ -90,32 +95,51 @@ class LicenseContentViewBinder(
 			app.launchPurchaseFlow(WeakReference(activity), ProductInfo.PRODUCT_FULL_VERSION)
 		}
 		binding.tvRestorePurchase.setOnClickListener {
-			app.restorePurchasesAndStore()
-		}
-	}
-
-	/** Queries product details and updates price buttons on the UI thread. */
-	fun loadAndBindPrices(app: CryptomatorApp) {
-		app.queryProductDetails { products ->
-			val prices = products.resolveProductPrices()
-			binding.root.post {
-				bindProductPrices(prices.subscriptionPrice, prices.lifetimePrice)
+			binding.tvRestorePurchase.isEnabled = false
+			app.restorePurchases { outcome ->
+				binding.root.post {
+					binding.tvRestorePurchase.isEnabled = true
+					showRestoreOutcome(activity, outcome)
+				}
 			}
 		}
 	}
 
+	private fun showRestoreOutcome(activity: BaseActivity<*>, outcome: RestoreOutcome) {
+		activity.showDialog(outcome.toDialogFragment())
+	}
+
 	/** Updates subscription and lifetime button text and enabled state from resolved prices. */
-	fun bindProductPrices(subscriptionPrice: String?, lifetimePrice: String?) {
-		if (!subscriptionPrice.isNullOrEmpty()) {
-			binding.btnSubscription.text = subscriptionPrice
+	fun bindProductPrices(prices: ProductPrices) {
+		if (!prices.subscriptionPrice.isNullOrEmpty()) {
+			binding.btnSubscription.text = prices.subscriptionPrice
 			binding.rowSubscription.isEnabled = true
 			binding.btnSubscription.isEnabled = true
 		}
-		if (!lifetimePrice.isNullOrEmpty()) {
-			binding.btnLifetime.text = lifetimePrice
+		if (!prices.lifetimePrice.isNullOrEmpty()) {
+			binding.btnLifetime.text = prices.lifetimeDiscountPrice ?: prices.lifetimePrice
 			binding.rowLifetime.isEnabled = true
 			binding.btnLifetime.isEnabled = true
 		}
+		if (prices.lifetimeDiscountPrice != null) {
+			binding.tvLifetimePrice.text = prices.lifetimePrice
+			binding.tvLifetimePrice.paintFlags = binding.tvLifetimePrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+			binding.tvLifetimePrice.visibility = View.VISIBLE
+			binding.tvLifetimeDiscountSubline.text = lifetimeDiscountSubline(prices)
+			binding.tvLifetimeDiscountSubline.visibility = View.VISIBLE
+		} else {
+			binding.tvLifetimePrice.visibility = View.GONE
+			binding.tvLifetimeDiscountSubline.visibility = View.GONE
+		}
+	}
+
+	private fun lifetimeDiscountSubline(prices: ProductPrices): String {
+		val percent = prices.lifetimeDiscountPercent
+		val endTimeMillis = prices.lifetimeDiscountEndTimeMillis
+		if (percent == null || endTimeMillis == null) {
+			return context.getString(R.string.screen_license_check_lifetime_discount_badge_generic)
+		}
+		return context.getString(R.string.screen_license_check_lifetime_discount_badge_until, percent, formatDiscountEndDate(endTimeMillis))
 	}
 
 	/** Refreshes purchase/trial visibility and the header info text from the current license state. */
@@ -180,6 +204,7 @@ class LicenseContentViewBinder(
 		val text: String? = when {
 			lockedAction != null -> context.getString(lockedAction.headerMessageRes)
 			uiState.hasSubscriptionUpgradeHint -> context.getString(R.string.screen_license_check_subscription_upgrade_hint)
+			uiState.hasCancelSubscriptionHint -> context.getString(R.string.screen_license_check_cancel_subscription_hint, context.getString(R.string.screen_settings_manage_subscription))
 			uiState.trialState.isExpired && !uiState.hasPaidLicense -> context.getString(R.string.screen_license_check_trial_expired_info)
 			else -> null
 		}
@@ -190,3 +215,6 @@ class LicenseContentViewBinder(
 
 private val LicenseEnforcer.LicenseUiState.hasSubscriptionUpgradeHint: Boolean
 	get() = hasRunningSubscription && !hasLifetimeLicense
+
+private val LicenseEnforcer.LicenseUiState.hasCancelSubscriptionHint: Boolean
+	get() = hasRunningSubscription && hasLifetimeLicense

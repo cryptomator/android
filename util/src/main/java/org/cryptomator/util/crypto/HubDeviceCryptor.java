@@ -124,7 +124,7 @@ public class HubDeviceCryptor {
 		Preconditions.checkArgument(jwe.getState() == JWEObject.State.DECRYPTED);
 		var fields = jwe.getPayload().toJSONObject();
 		if (fields == null) {
-			Timber.tag("HubDeviceCryptor").e("Expected JWE payload to be JSON: " + jwe.getPayload());
+			Timber.tag("HubDeviceCryptor").e("Expected JWE payload to be JSON, but was not. JWE header: " + jwe.getHeader());
 			throw new MasterkeyLoadingFailedException("Expected JWE payload to be JSON");
 		}
 		var keyBytes = new byte[0];
@@ -136,7 +136,7 @@ public class HubDeviceCryptor {
 				throw new IllegalArgumentException("JWE payload doesn't contain field " + keyField);
 			}
 		} catch (IllegalArgumentException | KeyDecodeFailedException e) {
-			Timber.tag("HubDeviceCryptor").e("Unexpected JWE payload: " + jwe.getPayload());
+			Timber.tag("HubDeviceCryptor").e("Unexpected JWE payload. JWE header: " + jwe.getHeader() + ", payload field count: " + fields.size());
 			throw new MasterkeyLoadingFailedException("Unexpected JWE payload", e);
 		} finally {
 			Arrays.fill(keyBytes, (byte) 0x00);

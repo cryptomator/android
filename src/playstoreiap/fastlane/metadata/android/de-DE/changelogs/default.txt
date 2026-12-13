@@ -1,0 +1,3 @@
+- Geführte Einrichtung für WebDAV- und S3-Dienste (insgesamt 37) wie Nextcloud, MagentaCLOUD, HiDrive, Amazon S3, Backblaze B2 und Cloudflare R2 hinzugefügt
+- Anzeige des Wiederherstellungsschlüssels eines Tresors hinzugefügt
+- Workaround zum Bearbeiten von Dateien in Microsoft-Apps wieder hinzugefügt, aktivierbar in den Einstellungen

@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import org.cryptomator.domain.Vault
 import org.cryptomator.generator.Activity
@@ -12,7 +13,6 @@ import org.cryptomator.generator.InjectIntent
 import org.cryptomator.presentation.CryptomatorApp
 import org.cryptomator.presentation.R
 import org.cryptomator.presentation.databinding.ActivityLayoutObscureAwareBinding
-import org.cryptomator.presentation.intent.Intents
 import org.cryptomator.presentation.intent.Intents.browseFilesIntent
 import org.cryptomator.presentation.intent.Intents.settingsIntent
 import org.cryptomator.presentation.intent.VaultListIntent
@@ -22,6 +22,7 @@ import org.cryptomator.presentation.model.ProgressModel
 import org.cryptomator.presentation.model.VaultModel
 import org.cryptomator.presentation.presenter.VaultListPresenter
 import org.cryptomator.presentation.service.OpenWritableFileNotification
+import org.cryptomator.presentation.service.SalePromo
 import org.cryptomator.presentation.ui.activity.view.VaultListView
 import org.cryptomator.presentation.ui.bottomsheet.AddVaultBottomSheet
 import org.cryptomator.presentation.ui.bottomsheet.SettingsVaultBottomSheet
@@ -29,6 +30,8 @@ import org.cryptomator.presentation.ui.callback.VaultListCallback
 import org.cryptomator.presentation.ui.dialog.AskForLockScreenDialog
 import org.cryptomator.presentation.ui.dialog.BetaConfirmationDialog
 import org.cryptomator.presentation.ui.dialog.CBCPasswordVaultsMigrationDialog
+import org.cryptomator.presentation.ui.dialog.LicenseLostDialog
+import org.cryptomator.presentation.ui.dialog.RecoveryKeyDialog
 import org.cryptomator.presentation.ui.dialog.TrialExpiredDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppAvailableDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppDialog
@@ -37,6 +40,7 @@ import org.cryptomator.presentation.ui.dialog.VaultRenameDialog
 import org.cryptomator.presentation.ui.fragment.VaultListFragment
 import org.cryptomator.presentation.ui.layout.ObscuredAwareCoordinatorLayout.Listener
 import org.cryptomator.presentation.util.BiometricAuthenticationMigration
+import org.cryptomator.presentation.util.ReviewRequester
 import javax.inject.Inject
 
 @Activity
@@ -49,7 +53,8 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 	BetaConfirmationDialog.Callback, //
 	CBCPasswordVaultsMigrationDialog.Callback, //
 	BiometricAuthenticationMigration.Callback, //
-	TrialExpiredDialog.Callback {
+	TrialExpiredDialog.Callback, //
+	LicenseLostDialog.Callback {
 
 	@Inject
 	lateinit var vaultListPresenter: VaultListPresenter
@@ -90,7 +95,7 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 	}
 
 	private fun hideNotification() {
-		OpenWritableFileNotification(context(), Uri.EMPTY).hide()
+		OpenWritableFileNotification(context()).hide()
 	}
 
 	private fun unSuspendLock() {
@@ -160,6 +165,14 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 		vaultListFragment().hideVaultCreationHint()
 	}
 
+	override fun showSalePromoBanner(salePromo: SalePromo) {
+		vaultListFragment().showSalePromoBanner(salePromo)
+	}
+
+	override fun hideSalePromoBanner() {
+		vaultListFragment().hideSalePromoBanner()
+	}
+
 	override fun deleteVaultFromAdapter(vaultId: Long) {
 		vaultListFragment().deleteVaultFromAdapter(vaultId)
 	}
@@ -170,6 +183,16 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 
 	override fun navigateToVaultContent(vault: VaultModel, decryptedRoot: CloudFolderModel) {
 		vaultListPresenter.startIntent(browseFilesIntent().withTitle(vault.name).withFolder(decryptedRoot))
+	}
+
+	override fun hasOpenDialog(): Boolean {
+		// A dialog shown earlier in this pass of the main thread is only added once its transaction has run.
+		supportFragmentManager.executePendingTransactions()
+		return supportFragmentManager.fragments.any { it is DialogFragment }
+	}
+
+	override fun requestReview() {
+		ReviewRequester.request(this, vaultListPresenter::onReviewFlowReady)
 	}
 
 	override fun renameVault(vaultModel: VaultModel) {
@@ -204,6 +227,18 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 		vaultListPresenter.onChangePasswordClicked(vaultModel)
 	}
 
+	override fun showRecoveryKeyDialog(vaultModel: VaultModel, recoveryKey: String) {
+		showDialog(RecoveryKeyDialog.newInstance(vaultModel.name, recoveryKey))
+	}
+
+	override fun onShowRecoveryKeyClick(vaultModel: VaultModel) {
+		vaultListPresenter.onShowRecoveryKeyClicked(vaultModel)
+	}
+
+	override fun onRecoveryKeyDialogFinished() {
+		// the dialog closes itself and the vault list stays open
+	}
+
 	override fun onRenameClick(vaultModel: VaultModel, newVaultName: String) {
 		vaultListPresenter.renameVault(vaultModel, newVaultName)
 	}
@@ -217,7 +252,11 @@ class VaultListActivity : BaseActivity<ActivityLayoutObscureAwareBinding>(Activi
 	}
 
 	override fun onUnlockFullVersionClicked() {
-		Intents.licenseCheckIntent().startActivity(this)
+		vaultListPresenter.onUnlockFullVersionClicked()
+	}
+
+	override fun onReenterLicenseClicked() {
+		vaultListPresenter.onUnlockFullVersionClicked()
 	}
 
 	private fun vaultListFragment(): VaultListFragment = //

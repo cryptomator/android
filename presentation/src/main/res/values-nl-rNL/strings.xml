@@ -7,6 +7,7 @@
 	<string name="error_authentication_failed">Authenticatie mislukt</string>
 	<string name="error_authentication_failed_re_authenticate">Authenticatie mislukt, log in met %1$s</string>
 	<string name="error_no_network_connection">Geen netwerkverbinding</string>
+	<string name="error_purchase_not_available">Aankoop niet beschikbaar. Probeer het later opnieuw.</string>
 	<string name="error_invalid_passphrase">Fout wachtwoord</string>
 	<string name="error_file_or_folder_exists">Een bestand of map bestaat reeds.</string>
 	<string name="error_vault_version_not_supported">Kluisversie %1$s wordt niet ondersteund. Deze kluis is gemaakt met een oudere of nieuwere versie van Cryptomator.</string>
@@ -31,7 +32,7 @@
 	<string name="error_vault_version_mismatch">Versie gespecificeerd in %1$s is anders dan %2$s</string>
 	<string name="error_vault_key_invalid">%1$s komt niet overeen met deze %2$s</string>
 	<string name="error_vault_config_loading">Algemene fout tijdens het laden van de kluisconfiguratie</string>
-	<string name="error_file_not_found_after_opening_using_3party">Lokaal bestand is niet meer aanwezig na het terugschakelen naar Cryptomator. Mogelijke wijzigingen kunnen niet worden verzonden naar de cloud.</string>
+	<string name="error_file_not_found_after_opening_using_3party">Het lokale bestand is niet meer aanwezig na het terugschakelen naar Cryptomator. Mogelijke wijzigingen kunnen niet teruggestuurd worden naar de cloud.</string>
 	<string name="error_no_such_bucket">Deze bucket is niet gevonden</string>
 	<string name="error_masterkey_location_not_supported">Aangepaste Masterkey locatie nog niet ondersteund</string>
 	<string name="error_interact_with_fdroid_but_fdroid_missing">Kan niet communiceren met de F-Droid app. Niet geïnstalleerd?</string>
@@ -41,6 +42,58 @@
 	<string name="error_hub_invalid_setup_code">De Account Keyl is ongeldig.</string>
 	<string name="error_hub_invalid_version">Niet-ondersteunde Hub versie.</string>
 	<string name="error_hub_unlock_pre_31">Hub wordt alleen ondersteund op Android 12 en hoger.</string>
+	<string name="error_hub_not_trustworthy">De hub is niet betrouwbaar.</string>
+	<!-- # read-only & purchases -->
+	<string name="read_only_reason_hub_inactive">Upgrade je Hub-licentie om schrijfrechten voor deze kluis in te schakelen.</string>
+	<string name="toast_purchase_revoked_refunded">Je aankoop voor het leven is terugbetaald. Je hebt nu alleen-lezen toegang.</string>
+	<string name="toast_purchase_revoked_subscription_inactive">Je abonnement is niet langer actief. Je hebt nu alleen-lezen toegang.</string>
+	<string name="screen_license_check_locked_create_vault">Ontgrendel volledige versie om kluizen te maken</string>
+	<string name="screen_license_check_locked_upload_files">Ontgrendel volledige versie om bestanden te uploaden</string>
+	<string name="screen_license_check_locked_create_folder">Ontgrendel volledige versie om mappen te maken</string>
+	<string name="screen_license_check_locked_create_text_file">Ontgrendel volledige versie om tekstbestanden te maken</string>
+	<string name="screen_license_check_locked_share_node">Ontgrendel volledige versie om bestanden of mappen te delen</string>
+	<string name="screen_license_check_locked_rename_node">Ontgrendel volledige versie om bestanden of mappen te hernoemen</string>
+	<string name="screen_license_check_locked_move_node">Ontgrendel volledige versie om bestanden of mappen te verplaatsen</string>
+	<string name="screen_license_check_locked_delete_node">Ontgrendel volledige versie om bestanden of mappen te verwijderen</string>
+	<string name="screen_license_check_title">Schrijftoegang ontgrendelen</string>
+	<string name="screen_license_check_benefit_title">Je voordelen</string>
+	<string name="screen_license_check_benefit_family_sharing">Delen met familie</string>
+	<string name="screen_license_check_benefit_write_access">Schrijftoegang tot je kluizen</string>
+	<string name="screen_license_check_benefit_support">Opensource ontwikkeling</string>
+	<string name="screen_license_check_button_purchase">Ontgrendel via Google Play</string>
+	<string name="screen_license_check_button_enter_license">Voer licentiesleutel in</string>
+	<string name="screen_license_check_enter_license_action">Invoeren</string>
+	<string name="screen_license_check_title_full_version">Volledige versie ontgrendelen</string>
+	<string name="screen_license_check_trial_title">30 dagen proefperiode</string>
+	<string name="screen_license_check_trial_price">Gratis</string>
+	<string name="screen_license_check_trial_subtitle">voor 30 dagen</string>
+	<string name="screen_license_check_subscription_title">Jaarabonnement</string>
+	<string name="screen_license_check_subscription_subtitle">jaarlijks</string>
+	<string name="screen_license_check_lifetime_title">Levenslange licentie</string>
+	<string name="screen_license_check_lifetime_discount_badge_until">🔥 %1$d%% korting tot %2$s</string>
+	<string name="screen_license_check_lifetime_discount_badge_generic">Tijdelijke aanbieding</string>
+	<string name="screen_license_check_lifetime_subtitle">eenmalig</string>
+	<string name="screen_license_check_restore_purchase">Aankoop herstellen</string>
+	<string name="screen_license_check_terms">Gebruiksvoorwaarden</string>
+	<string name="screen_license_check_privacy">Privacybeleid</string>
+	<string name="screen_license_check_trial_expiration">Vervaldatum: %s</string>
+	<string name="screen_license_check_trial_status_active">Actief</string>
+	<string name="screen_license_check_trial_status_expired">Verlopen</string>
+	<string name="screen_license_check_trial_active_info">Proefperiode verloopt: %s</string>
+	<string name="screen_license_check_trial_expired_info">Je proefperiode is verlopen.</string>
+	<string name="screen_license_check_subscription_upgrade_hint">Je hebt een actief abonnement. Koop de levenslange licentie en annuleer je abonnement om te wisselen.</string>
+	<string name="screen_license_check_cancel_subscription_hint">Je hebt nu een levenslange licentie. Om toekomstige kosten te voorkomen, moet je je jaarlijkse abonnement annuleren via de %1$s optie in Instellingen.</string>
+	<string name="screen_welcome_title">Welkom</string>
+	<string name="screen_welcome_notifications_title">Blijf op de hoogte</string>
+	<string name="screen_welcome_notifications_message">Sta meldingen toe, zodat Cryptomator je kan informeren over activiteiten op de achtergrond, automatische uploads f andere belangrijke gebeurtenissen.</string>
+	<string name="screen_welcome_notifications_button">Sta meldingen toe</string>
+	<string name="screen_welcome_notifications_granted">Meldingen zijn ingeschakeld.</string>
+	<string name="screen_welcome_continue_button">Doorgaan</string>
+	<string name="screen_welcome_screen_lock_button">Schermvergrendeling instellen</string>
+	<string name="screen_welcome_screen_lock_already_set">Schermvergrendeling is al ingesteld.</string>
+	<string name="screen_welcome_intro_body">Dank voor het kiezen van Cryptomator om uw bestanden te beschermen.\n\nMet Cryptomator ligt de sleutel tot uw gegevens in uw handen.\n\nCryptomator versleutelt uw gegevens snel en gemakkelijk.</string>
+	<string name="next">Volgende</string>
+	<string name="back">Terug</string>
 	<!-- # clouds -->
 	<!-- ## cloud names -->
 	<string name="cloud_names_local_storage">Lokale opslag</string>
@@ -69,8 +122,11 @@
 	<string name="screen_vault_list_action_create_new_vault">Nieuwe kluis aanmaken</string>
 	<string name="screen_vault_list_action_add_existing_vault">Bestaande kluis toevoegen</string>
 	<string name="screen_vault_list_vault_action_delete">Verwijderen</string>
+	<string name="screen_vault_list_vault_action_show_recovery_key">Toon herstelsleutel</string>
 	<string name="screen_vault_list_vault_creation_hint">Klik hier om een nieuwe kluis aan te maken</string>
 	<string name="screen_vault_list_change_password_successful">Wachtwoord succesvol gewijzigd</string>
+	<string name="screen_vault_list_sale_promo_banner">🔥 Levenslange licentie geeft nu %1$d%% korting tot %2$s</string>
+	<string name="screen_vault_list_sale_promo_banner_dismiss">Wijs af</string>
 	<!-- # screen: file browser -->
 	<string name="screen_file_browser_default_title">Kluis</string>
 	<string name="screen_file_browser_add_existing_vault_extra_text">Selecteer de hoofdsleutel of het kluisbestand</string>
@@ -125,17 +181,35 @@
 	<!-- ## screen: cloud connections -->
 	<string name="screen_cloud_connections_title">Kies een locatie</string>
 	<string name="screen_cloud_connections_no_connections">Klik hier om locaties toe te voegen</string>
+	<string name="screen_cloud_connections_msg_no_sharepoint_drives">Geen schijven beschikbaar.</string>
+	<string name="screen_cloud_connections_msg_sharepoint_site_not_found">De SharePoint site kon niet worden gevonden. Controleer de URL.</string>
 	<string name="screen_cloud_error_webdav_not_supported">Server lijkt niet WebDAV compatibel te zijn</string>
 	<string name="screen_cloud_local_error_no_content_provider">Geen bestandsbeheerder gevonden die het openen van mappen ondersteunt</string>
 	<!-- ## screen: webdav settings -->
 	<string name="screen_webdav_settings_url_port_label">URL</string>
 	<string name="screen_webdav_settings_username_label">Gebruikersnaam</string>
+	<string name="screen_webdav_settings_server_label">Serveradres</string>
+	<string name="screen_webdav_settings_space_id_label">Space ID</string>
+	<string name="screen_webdav_settings_one_and_one_variant_label">Contract</string>
 	<string name="screen_webdav_settings_password_label">Wachtwoord</string>
 	<string name="screen_webdav_settings_done_button_text">Verbinden</string>
 	<string name="screen_webdav_settings_msg_url_must_not_be_empty">URL mag niet leeg zijn.</string>
 	<string name="screen_webdav_settings_msg_url_is_invalid">URL is ongeldig.</string>
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Gebruikersnaam mag niet leeg zijn.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Wachtwoord mag niet leeg zijn.</string>
+	<string name="screen_webdav_settings_msg_server_must_not_be_empty">Het serveradresveld kan niet leeg zijn.</string>
+	<string name="screen_webdav_settings_msg_server_is_invalid">Serveradres is ongeldig.</string>
+	<string name="screen_webdav_settings_msg_space_id_must_not_be_empty">Het Space ID-veld kan niet leeg zijn.</string>
+	<string name="screen_webdav_settings_msg_variant_must_be_selected">Selecteer een van de opties.</string>
+	<string name="screen_webdav_settings_app_password_with_2fa_hint">Als tweestapsverificatie is ingeschakeld, maak dan een app-wachtwoord aan en gebruik het in plaats van je accountwachtwoord.</string>
+	<string name="screen_webdav_settings_disroot_hint">Gebruik je Disroot gebruikersnaam of je e-mailadres als je je eigen domein gebruikt. Als tweestapsverificatie is ingeschakeld, maak dan een app-wachtwoord aan en gebruik het in plaats van je accountwachtwoord.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Als tweestapsverificatie is ingeschakeld, voeg dan de huidige eenmalige code toe aan je wachtwoord. De code is 30 minuten geldig.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Als tweestapsverificatie is ingeschakeld, voeg dan de huidige eenmalige code toe aan je wachtwoord. De code is 60 minuten geldig.</string>
+	<string name="screen_webdav_settings_icedrive_hint">WebDAV vereist een betaald abonnement. Gebruik de WebDAV toegangssleutel van uw Icedrive account als wachtwoord.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV is niet beschikbaar bij het gratis abonnement.</string>
+	<string name="screen_webdav_settings_koofr_hint">Maak een app-wachtwoord in uw Koofr account en gebruik het in plaats van uw accountwachtwoord.</string>
+	<string name="screen_webdav_settings_magentacloud_hint">Maak een WebDAV protocol wachtwoord in uw MagentaCLOUD instellingen en gebruik het in plaats van uw account wachtwoord.</string>
+	<string name="screen_webdav_settings_opencloud_hint">Maak een app-token aan onder Instellingen &gt; App Tokens en gebruik het als wachtwoord. U vindt de space-ID in het info-paneel van de space.</string>
 	<!-- ## screen: s3 settings -->
 	<string name="screen_s3_settings_display_name_label">Weergavenaam</string>
 	<string name="screen_s3_settings_access_key_label">Toegangs code</string>
@@ -143,11 +217,30 @@
 	<string name="screen_s3_settings_bucket_label">Bestaande Bucket</string>
 	<string name="screen_s3_settings_endpoint_label">Endpoint</string>
 	<string name="screen_s3_settings_region_label">Regio</string>
+	<string name="screen_s3_settings_other_choice">Anders…</string>
+	<string name="screen_s3_settings_example">bijv. %1$s</string>
+	<string name="screen_s3_settings_server_label">Server Adres</string>
+	<string name="screen_s3_settings_account_id_label">Account-ID</string>
+	<string name="screen_s3_settings_endpoint_name_label">Eindpunt naam</string>
 	<string name="screen_s3_settings_msg_display_name_not_empty">Weergavenaam mag niet leeg zijn</string>
 	<string name="screen_s3_settings_msg_access_key_not_empty">Toegangs code mag niet leeg zijn</string>
 	<string name="screen_s3_settings_msg_secret_key_not_empty">Geheime code mag niet leeg zijn</string>
 	<string name="screen_s3_settings_msg_bucket_not_empty">Bucketveld mag niet leeg zijn</string>
 	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Eindpunt of regio kan niet leeg zijn</string>
+	<string name="screen_s3_settings_msg_server_not_empty">Het serveradres tekstveld kan niet leeg zijn</string>
+	<string name="screen_s3_settings_msg_server_is_invalid">Serveradres is ongeldig</string>
+	<string name="screen_s3_settings_msg_region_not_empty">Het Regio tekstveld kan niet leeg zijn</string>
+	<string name="screen_s3_settings_msg_region_is_invalid">De regio is ongeldig</string>
+	<string name="screen_s3_settings_msg_account_id_not_empty">Account-ID tekstveld kan niet leeg zijn</string>
+	<string name="screen_s3_settings_msg_account_id_is_invalid">Account-ID is ongeldig</string>
+	<string name="screen_s3_settings_msg_endpoint_name_not_empty">Eindpuntnaam tekstveld kan niet leeg zijn</string>
+	<string name="screen_s3_settings_msg_endpoint_name_is_invalid">De eindpunt naam is ongeldig</string>
+	<string name="screen_s3_settings_akamai_hint">Je vindt de eindpuntnaam in de details van je bucket, vóór .linodeobjects.com.</string>
+	<string name="screen_s3_settings_backblaze_b2_hint">Maak een applicatiesleutel aan en gebruik de keyID als toegangssleutel en de applicationKey als geheime sleutel. De masterapplicatiesleutel werkt niet.</string>
+	<string name="screen_s3_settings_cloudflare_r2_hint">Maak een R2 API-token aan om de toegangssleutel en geheime sleutel te krijgen. Buckets met een jurisdictie hebben in plaats daarvan een S3-verbinding nodig.</string>
+	<string name="screen_s3_settings_google_cloud_storage_hint">Maak een HMAC-sleutel aan onder Cloud opslag &gt; Instellingen &gt; Interoperabiliteit en gebruik de toegangs-ID als toegangssleutel.</string>
+	<string name="screen_s3_settings_storj_hint">Maak S3-inloggegevens aan in de Storj-console om de toegangssleutel en geheime sleutel te verkrijgen.</string>
+	<string name="screen_s3_settings_vultr_hint">U vindt de eindpuntnaam in de hostnaam van uw objectopslag, vóór .vultrobjects.com.</string>
 	<!-- ## screen: enter vault name -->
 	<string name="screen_enter_vault_name_msg_name_empty">Kluis naam mag niet leeg zijn.</string>
 	<string name="screen_enter_vault_name_vault_label">Kluis naam</string>
@@ -173,14 +266,19 @@
 	<string name="screen_settings_block_app_when_obscured_summary">Blokkeer het onderscheppen van de invoer en het weergeven van een valse gebruikersinterface</string>
 	<string name="screen_settings_secure_screen">Schermafbeeldingen blokkeren</string>
 	<string name="screen_settings_secure_screen_summary">Blokkeer het maken van schermafbeeldingen in de app als in de lijst van recent gebruikte apps</string>
+	<string name="screen_settings_documents_provider">Toon kluizen in de Bestanden app</string>
+	<string name="screen_settings_documents_provider_summary">Laat andere apps bestanden openen en opslaan in uw kluis via de systeembestandskiezer. Vergrendelde kluizen worden ontgrendeld wanneer ze worden geopend. Dit uitschakelen verbergt de kluizen en verwijdert de toegang die andere apps hadden gekregen.</string>
 	<string name="screen_settings_section_search">Zoeken</string>
 	<string name="screen_settings_live_search">Live zoeken</string>
 	<string name="screen_settings_live_search_summary">Zoekresultaten bijwerken tijdens het invoeren</string>
 	<string name="screen_settings_glob_search">Zoek met behulp van glob patroon</string>
 	<string name="screen_settings_glob_search_summary">Gebruik glob patroon overeenkomsten zoals alice.*.jpg</string>
+	<string name="screen_hub_reset_unknown_hub_hosts_title">Reset Onbekende Hub Hosts</string>
 	<string name="screen_settings_section_auto_lock">Automatisch vergrendelen</string>
 	<string name="screen_settings_auto_lock_timeout">Vergrendel na</string>
 	<string name="screen_settings_auto_lock_on_screen_lock">Wanneer scherm is uitgeschakeld</string>
+	<string name="screen_settings_auto_lock_gracefully">Wacht op overdrachten</string>
+	<string name="screen_settings_auto_lock_gracefully_summary">Automatisch vergrendelen wacht tot het uploaden en downloaden voltooid is</string>
 	<string name="screen_settings_section_auto_photo_upload">Foto\'s automatisch uploaden</string>
 	<string name="screen_settings_section_auto_photo_upload_vault">Kies kluis voor uploaden</string>
 	<string name="screen_settings_section_auto_photo_upload_toggle">Activeren</string>
@@ -198,22 +296,26 @@
 	<string name="screen_settings_license_terms_label">Licentievoorwaarden</string>
 	<string name="screen_settings_section_support">Ondersteuning</string>
 	<string name="screen_settings_contact_label">Hulp vragen</string>
+	<string name="screen_settings_rate_app_label">Beoordeel app</string>
 	<string name="screen_settings_debug_mode_label">Foutopsporingsmodus</string>
 	<string name="screen_settings_error_report_label">Logbestand versturen</string>
 	<string name="screen_settings_error_report_failed">Verzenden mislukt</string>
 	<string name="screen_settings_security_label">Beveiligingstips</string>
 	<string name="screen_settings_section_version">Versie</string>
 	<string name="screen_settings_advanced_settings">Geavanceerde opties</string>
-	<string name="screen_settings_microsoft_apps_workaround_label">Workaround voor het openen van Microsoft-bestanden</string>
-	<string name="screen_settings_microsoft_apps_workaround_summary">Open bestanden in Microsoft apps met schrijfrechten</string>
+	<string name="screen_settings_microsoft_apps_workaround_label">Een oplossing om Microsoft-bestanden te openen</string>
+	<string name="screen_settings_microsoft_apps_workaround_summary">Open bestanden in Microsoft-apps met schrijfrechten</string>
 	<string name="screen_settings_background_unlock_preparation_label">Ontgrendelen versnellen</string>
 	<string name="screen_settings_background_unlock_preparation_label_summary">Download kluisconfiguratie op de achtergrond wanneer gevraagd wordt om het wachtwoord of biometrische authenticatie in te voeren</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files">Ontgrendeld houden</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files_summary">Houd kluizen ontgrendeld tijdens het bewerken van bestanden</string>
 	<!-- ## screen: cloud settings -->
 	<string name="screen_cloud_settings_onedrive_connections">OneDrive verbindingen</string>
+	<string name="screen_cloud_settings_sharepoint_connections">SharePoint Verbindingen</string>
 	<string name="screen_cloud_settings_webdav_connections">WebDAV verbindingen</string>
+	<string name="screen_cloud_settings_provider_connections">%1$s connecties</string>
 	<string name="screen_cloud_settings_pcloud_connections">pCloud verbindingen</string>
+	<string name="screen_cloud_settings_box_connections">Box verbindingen</string>
 	<string name="screen_cloud_settings_s3_connections">S3 verbindingen</string>
 	<string name="screen_cloud_settings_local_storage_locations">Lokale opslaglocaties</string>
 	<string name="screen_cloud_settings_log_in_to">Inloggen bij</string>
@@ -244,6 +346,13 @@
 	<string name="dialog_change_password_msg_old_password_empty">Het oude wachtwoord kan niet leeg zijn.</string>
 	<string name="dialog_change_password_msg_new_password_empty">Nieuw wachtwoord kan niet leeg zijn.</string>
 	<string name="dialog_change_password_msg_password_mismatch">Nieuw wachtwoord komt niet overeen met het opnieuw ingevoerde wachtwoord.</string>
+	<string name="dialog_recovery_key_password_hint">Voer het wachtwoord voor \"%1$s\" in om de herstelsleutel te tonen.</string>
+	<string name="dialog_recovery_key_password_positive_button">Toon</string>
+	<string name="dialog_recovery_key_title">Herstelsleutel</string>
+	<string name="dialog_recovery_key_description">De herstelsleutel is je enige manier om toegang tot \"%1$s\" te herstellen als je jouw wachtwoord verliest:</string>
+	<string name="dialog_recovery_key_storage_hint">Bewaar het ergens heel veilig, bijvoorbeeld in een wachtwoordmanager of geprint op een vel papier.</string>
+	<string name="dialog_recovery_key_copy_button">Kopieer</string>
+	<string name="dialog_recovery_key_copied">Herstelsleutel gekopieerd</string>
 	<!-- Vault not found -->
 	<string name="dialog_vault_not_found_title">Kluis %1$s niet gevonden</string>
 	<string name="dialog_vault_not_found_message">De kluis is hernoemd, verplaatst of verwijderd. Verwijder deze kluis uit de lijst en voeg opnieuw toe om verder te gaan. Nu verwijderen?</string>
@@ -293,6 +402,9 @@
 	<string name="dialog_progress_encryption">Versleutelen&#8230;</string>
 	<string name="dialog_progress_decryption">Decoderen&#8230;</string>
 	<string name="action_progress_moving">Verplaatsen&#8230;</string>
+	<string name="screen_file_browser_upload_failed">Upload mislukt. Tik om opnieuw te proberen.</string>
+	<string name="documents_provider_upload_failed">Upload mislukt. Trek omlaag om opnieuw te proberen.</string>
+	<string name="documents_provider_upload_failed_in_folder">Een upload in deze map is mislukt. Trek omlaag om het opnieuw te proberen.</string>
 	<string name="dialog_lock_vault">Vergrendel</string>
 	<string name="dialog_accept_ssl_certificate_title">Ongeldig SSL-certificaat</string>
 	<string name="dialog_accept_ssl_certificate_hint">Het SSL-certificaat is ongeldig. Wilt u het toch vertrouwen?</string>
@@ -312,7 +424,7 @@
 	<string name="dialog_debug_mode_disclaimer_hint">In deze modus kunnen gevoelige gegevens naar een logbestand op je apparaat geschreven worden (bijv. bestandsnamen en paden). Wachtwoorden, cookies, etc. worden expliciet uitgesloten.\n\nVergeet niet om de foutopsporingsmodus zo snel mogelijk uit te schakelen.</string>
 	<string name="dialog_debug_mode_disclaimer_title">Aandacht</string>
 	<string name="dialog_debug_mode_positive_button">Inschakelen</string>
-	<string name="dialog_microsoft_workaround_disclaimer_hint">Door een bug in Microsoft apps moet het te bewerken bestand gedeeld worden met deze apps in een publieke mediamap op je apparaat. Nadat Cryptomator is hervat, wordt het publiek toegankelijke bestand weer verwijderd, maar Cryptomator kan niet controleren wat er in de tussentijd met dit bestand is gebeurd. Zorg ervoor dat u zich bewust bent van dit effect wanneer u deze optie activeert. Dit geldt alleen voor Microsoft bestandstypen.\n\nCryptomator zal herstarten na activering.</string>
+	<string name="dialog_microsoft_workaround_disclaimer_hint">Vanwege een bug in Microsoft-apps moet het te bewerken bestand met deze apps worden gedeeld in een openbare mediamap op uw apparaat. Nadat Cryptomator is hervat, wordt het openbaar toegankelijke bestand opnieuw verwijderd, maar Cryptomator kan intussen geen invloed uitoefenen op wat er met dit bestand is gebeurd. Als de wijzigingen niet in de kluis kunnen worden opgeslagen, blijft het bestand daar totdat Cryptomator een paar uur later opnieuw wordt gestart. Zorg ervoor dat je op de hoogte bent van dit gedrag wanneer je deze optie activeert. Dit geldt alleen voor Microsoft-bestandstypen.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_hint">Deze instelling is een beveiligingsfunctie en voorkomt dat andere apps gebruikers misleiden en hen dingen laten doen die ze niet willen doen.\n\nDoor deze instelling uit te schakelen, bevestigt u dat u <a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">op de hoogte bent van de risico\'s</a>.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_title">Aandacht</string>
 	<string name="dialog_disable_app_obscured_positive_button">Uitschakelen</string>
@@ -355,6 +467,12 @@
 	<string name="dialog_no_more_images_to_display">Geen afbeeldingen meer om weer te geven&#8230;</string>
 	<string name="dialog_pcloud_credentials_updated_title">Gebruiksgegevens van \'%1$s\' bijgewerkt</string>
 	<string name="dialog_pcloud_credentials_updated">Als je een nieuwe pCloud account probeerde toe te voegen, klik dan op deze url <a href="https://www.pcloud.com">www.pcloud. om</a>, log de huidige account uit en klik opnieuw op de \'+\' in deze app om een nieuwe cloud verbinding te maken.</string>
+	<string name="dialog_enter_sharepoint_url_title">Voer SharePoint URL in</string>
+	<string name="dialog_enter_sharepoint_url_hint">URL SharePoint site</string>
+	<string name="dialog_enter_sharepoint_url_format">Vul het adres in van je SharePoint site, bijvoorbeeld https://{…}.sharepoint.com/sites/{…}.</string>
+	<string name="dialog_enter_sharepoint_url_invalid">Dit is niet het adres van een SharePoint site. Voer er een in zoals https://{…}.sharepoint.com/sites/{…}.</string>
+	<string name="dialog_choose_sharepoint_drive_title">Selecteer schijf</string>
+	<string name="dialog_choose_sharepoint_drive_hint">Selecteer de SharePoint schijf waarmee u wilt werken.</string>
 	<string name="dialog_cbc_password_vaults_migration_title">Migratie van kluis wachtwoord is vereist</string>
 	<string name="dialog_cbc_password_vaults_migration_hint">Als gevolg van verbeteringen in veiligheid vragen we u per kluis tweemaal om uw biometrische authenticatie om deze te versleutelen. Dit is nodig om je wachtwoorden met de nieuwste technologie te blijven beschermen. Indien je dit niet wilt, worden de opgeslagen wachtwoorden verwijderd.</string>
 	<string name="dialog_cbc_password_vaults_migration_action">Migreren</string>
@@ -372,12 +490,21 @@
 	<string name="dialog_hub_license_upgrade_required_hint">Uw Cryptomator Hub-exemplaar heeft een ongeldige licentie. Informeer een Hub-beheerder om de licentie te upgraden of te verlengen.\"</string>
 	<string name="dialog_hub_vault_archived_title">Kluis gearchiveerd</string>
 	<string name="dialog_hub_vault_archived_hint">Deze kluis is gearchiveerd en kan niet worden ontgrendeld. Om het te ontgrendelen, moet een kluiseigenaar het archief uit het archief halen.</string>
+	<string name="dialog_restore_successful_title">Herstellen geslaagd</string>
+	<string name="dialog_restore_successful_message">Uw aankoop is hersteld en is nu actief op dit apparaat.</string>
+	<string name="dialog_no_full_version_title">Geen volledige versie</string>
+	<string name="dialog_no_full_version_message">We konden geen bestaande aankoop op dit Google-account vinden.</string>
+	<string name="dialog_restore_failed_title">Herstel mislukt</string>
+	<string name="dialog_restore_failed_message">We konden de Play Store niet bereiken. Controleer de verbinding en probeer opnieuw.</string>
+	<string name="dialog_change_failed_title">Omzetten naar %1$s mislukt</string>
 	<string name="dialog_hub_user_setup_required_title">Instellen van gebruiker vereist</string>
 	<string name="dialog_hub_user_setup_required_hint">Om verder te gaan, gelieve de stappen te voltooien in uw Hub-gebruikersprofiel.</string>
 	<string name="dialog_hub_user_setup_required_neutral_button">Ga naar Profiel</string>
+	<string name="dialog_hub_check_host_authenticity_title">Deze hosts vertrouwen?</string>
 	<string name="permission_snackbar_auth_local_vault">Cryptomator heeft toegang tot opslag nodig om lokale kluizen te kunnen gebruiken</string>
 	<string name="permission_snackbar_auth_auto_upload">Cryptomator heeft toegang tot opslag nodig om automatisch uploaden van foto\'s te kunnen gebruiken</string>
 	<string name="permission_snackbar_notifications">Cryptomator heeft notificatie toegang nodig om een voorbeeld van de kluis status weer te geven</string>
+	<string name="permission_snackbar_local_network">Cryptomator heeft toegang tot het lokale netwerk nodig om verbinding te maken met servers in je lokale netwerk</string>
 	<!-- # error reports -->
 	<!-- # misc -->
 	<!-- ## file size helper -->
@@ -426,31 +553,34 @@
 	<string name="notification_open_writable_file_message">Kluis blijft ontgrendeld tot het bewerken voltooid is</string>
 	<string name="notification_update_check_finished_latest">Laatste versie geïnstalleerd</string>
 	<string name="notification_authenticating">Verifiëren&#8230;</string>
+	<string name="notification_cleared_trusted_hosts">Vertrouwde hosts vrijgegeven</string>
 	<string name="screen_settings_lru_cache">Cache</string>
-	<string name="screen_settings_lru_cache_toggle_summary">Bewaar recent geopende bestanden versleuteld en lokaal op het apparaat voor later hergebruik</string>
-	<string name="screen_settings_lru_cache_size">Totale cache grootte</string>
 	<string name="screen_settings_clear_lru_cache_size">Cache leegmaken</string>
-	<string name="screen_settings_lru_cache_changed__restart_toast">Wijzigingen worden toegepast bij het opnieuw opstarten van de app</string>
-	<string name="screen_settings_license">Geregistreerd voor</string>
+	<string name="screen_settings_license_title_unlock">Volledige versie ontgrendelen</string>
+	<string name="screen_settings_license_title_unlocked">Volledige Versie</string>
 	<string name="screen_settings_license_mail">%1$s</string>
+	<string name="screen_settings_license_summary_write_access">Schrijftoegang ontgrendeld!</string>
+	<string name="screen_settings_license_summary_tap_to_unlock">Tik om schrijftoegang te ontgrendelen</string>
+	<string name="screen_settings_license_summary_write_access_mail">Schrijf toegang voor %1$s</string>
+	<string name="screen_settings_manage_subscription">Abonnement beheren</string>
+	<string name="screen_settings_upgrade_to_lifetime">Upgrade naar Levenslang</string>
+	<string name="dialog_trial_expired_title">Proefperiode verlopen</string>
+	<string name="dialog_trial_expired_message">Je gratis proefperiode is beëindigd. Je kunt doorgaan in alleen-lezen modus of de volledige versie ontgrendelen.</string>
+	<string name="dialog_trial_expired_unlock">Volledige versie ontgrendelen</string>
+	<string name="dialog_trial_expired_continue_read_only">Ga verder in alleen-lezen modus</string>
+	<string name="dialog_license_lost_title">Voer licentiesleutel opnieuw in</string>
+	<string name="dialog_license_lost_message">Een eerdere update verwijderde de licentiesleutel die op %1$s van dit apparaat is geregistreerd. Voer deze opnieuw in om schrijftoegang te herstellen. Tot die tijd zijn je kluizen alleen-lezen.</string>
+	<string name="dialog_license_lost_reenter">Voer licentiesleutel opnieuw in</string>
+	<string name="dialog_license_lost_later">Later</string>
 	<string name="dialog_settings_update_check_interval_title">Update interval</string>
 	<string name="screen_settings_check_updates">Controleren op updates</string>
 	<string name="screen_settings_last_check_updates">Laatst uitgevoerd %1$s</string>
-	<string name="dialog_cache_size_title">Cachegrootte per Cloud</string>
 	<!-- lock timeout names -->
-	<string name="lock_timeout_instant">Onmiddellijk</string>
 	<string name="lock_timeout_1m">1 minuut</string>
 	<string name="lock_timeout_2m">2 minuten</string>
 	<string name="lock_timeout_5m">5 minuten</string>
 	<string name="lock_timeout_10m">10 minuten</string>
 	<string name="lock_timeout_never">Nooit</string>
-	<!-- cache size names -->
-	<string name="cache_size_50m">50 MB</string>
-	<string name="cache_size_100m">100 MB</string>
-	<string name="cache_size_250m">250 MB</string>
-	<string name="cache_size_500m">500 MB</string>
-	<string name="cache_size_1000m">1 GB</string>
-	<string name="cache_size_5000m">5 GB</string>
 	<!-- screen scheme mode names -->
 	<string name="screen_settings_style_mode">Stijl</string>
 	<string name="follow_system">Automatisch (systeemthema)</string>

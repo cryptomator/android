@@ -32,6 +32,11 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 	private lateinit var purchaseRefreshCoordinator: PurchaseRefreshCoordinator
 
 	private val productDetailsMap = ConcurrentHashMap<String, ProductDetails>()
+
+	// Gates billing requests until the first setup callback. Product detail requests wait in this queue, and purchase
+	// queries fail fast. BillingClient.isReady cannot serve as the gate because it is always true with
+	// enableAutoServiceReconnection(). A request issued while the initial connection is in flight triggers
+	// reconnection attempts that arrive as onBillingSetupFinished with DEVELOPER_ERROR.
 	private val pendingProductDetailsCallbacks = PendingCallbackQueue<List<ProductInfo>>()
 
 	private fun initBillingClient(context: Context) {
@@ -49,15 +54,16 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 			.build()
 		billingClient.startConnection(object : BillingClientStateListener {
 			override fun onBillingSetupFinished(billingResult: BillingResult) {
+				val pendingCallbacks = pendingProductDetailsCallbacks.markReadyAndDrain()
 				if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
 					Timber.tag("IapBillingService").d("Billing setup successful")
 					queryExistingPurchases()
-					pendingProductDetailsCallbacks.drainSnapshot()?.let { callbacks ->
+					pendingCallbacks?.let { callbacks ->
 						queryProductDetails { products -> callbacks.forEach { it(products) } }
 					}
 				} else {
 					Timber.tag("IapBillingService").e("Billing setup not successful, error: %d", billingResult.responseCode)
-					pendingProductDetailsCallbacks.drainSnapshot()?.forEach { it(emptyList()) }
+					pendingCallbacks?.forEach { it(emptyList()) }
 				}
 			}
 
@@ -73,6 +79,11 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 	}
 
 	fun queryExistingPurchases(onComplete: (RestoreOutcome) -> Unit = {}) {
+		if (!pendingProductDetailsCallbacks.isReady) {
+			Timber.tag("IapBillingService").w("Billing setup not finished for refresh")
+			onComplete(RestoreOutcome.FAILED())
+			return
+		}
 		purchaseRefreshCoordinator.refresh(
 			billingClient = billingClient,
 			purchaseManager = purchaseManager,
@@ -107,9 +118,16 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 		}
 	}
 
+	private fun findPromotionalInappOffer(offerDetails: List<ProductDetails.OneTimePurchaseOfferDetails>?): ProductDetails.OneTimePurchaseOfferDetails? {
+		return offerDetails?.firstOrNull { it.offerId != null }
+	}
+
+	private fun selectSubscriptionOffer(offerDetails: List<ProductDetails.SubscriptionOfferDetails>?): ProductDetails.SubscriptionOfferDetails? {
+		return offerDetails?.firstOrNull()
+	}
+
 	fun queryProductDetails(callback: (List<ProductInfo>) -> Unit) {
-		if (!billingClient.isReady) {
-			pendingProductDetailsCallbacks.enqueue(callback)
+		if (pendingProductDetailsCallbacks.enqueueUnlessReady(callback)) {
 			return
 		}
 		val lock = Any()
@@ -126,13 +144,13 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 			readyResults?.let { callback(it) }
 		}
 
-		fun doQuery(params: QueryProductDetailsParams, getPrice: (ProductDetails) -> String) {
+		fun doQuery(params: QueryProductDetailsParams, buildProductInfo: (ProductDetails) -> ProductInfo?) {
 			billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsResult ->
 				if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
 					synchronized(lock) {
 						for (productDetails in productDetailsResult.productDetailsList) {
 							productDetailsMap[productDetails.productId] = productDetails
-							results.add(ProductInfo(productDetails.productId, getPrice(productDetails)))
+							buildProductInfo(productDetails)?.let { results.add(it) }
 						}
 					}
 				}
@@ -149,7 +167,19 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 						.build()
 				)
 			).build()
-		) { it.oneTimePurchaseOfferDetails?.formattedPrice ?: "" }
+		) { details ->
+			val baseOffer = details.oneTimePurchaseOfferDetailsList?.firstOrNull { it.offerId == null }
+			val promoOffer = findPromotionalInappOffer(details.oneTimePurchaseOfferDetailsList)
+			if (baseOffer != null && promoOffer != null) {
+				val discountPercent = promoOffer.discountDisplayInfo?.percentageDiscount
+					?: calculateDiscountPercent(baseOffer.priceAmountMicros, promoOffer.priceAmountMicros)
+				val discountEndTimeMillis = promoOffer.validTimeWindow?.endTimeMillis
+				ProductInfo(details.productId, baseOffer.formattedPrice, promoOffer.formattedPrice, discountPercent, discountEndTimeMillis)
+			} else {
+				val price = baseOffer?.formattedPrice ?: promoOffer?.formattedPrice
+				price?.let { ProductInfo(details.productId, it) }
+			}
+		}
 
 		// Query SUBS products (must be separate — Billing Library requires same product type per query)
 		doQuery(
@@ -161,7 +191,12 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 						.build()
 				)
 			).build()
-		) { it.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice ?: "" }
+		) { details ->
+			val offer = selectSubscriptionOffer(details.subscriptionOfferDetails)
+			val recurringPhase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull { it.recurrenceMode == ProductDetails.RecurrenceMode.INFINITE_RECURRING }
+				?: offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
+			recurringPhase?.formattedPrice?.let { ProductInfo(details.productId, it) }
+		}
 	}
 
 	fun launchPurchaseFlow(activity: WeakReference<Activity>, productId: String) {
@@ -173,9 +208,11 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 		}
 		val paramsBuilder = ProductDetailsParams.newBuilder().setProductDetails(details)
 		if (details.productType == BillingClient.ProductType.SUBS) {
-			details.subscriptionOfferDetails?.firstOrNull()?.offerToken?.let {
-				paramsBuilder.setOfferToken(it)
-			}
+			selectSubscriptionOffer(details.subscriptionOfferDetails)?.offerToken?.let { paramsBuilder.setOfferToken(it) }
+		} else if (details.productType == BillingClient.ProductType.INAPP) {
+			val promoOffer = findPromotionalInappOffer(details.oneTimePurchaseOfferDetailsList)
+				?: details.oneTimePurchaseOfferDetailsList?.firstOrNull()
+			promoOffer?.offerToken?.let { paramsBuilder.setOfferToken(it) }
 		}
 		val billingFlowParams = BillingFlowParams.newBuilder()
 			.setProductDetailsParamsList(listOf(paramsBuilder.build()))
@@ -187,6 +224,9 @@ class IapBillingService : Service(), PurchasesUpdatedListener {
 		if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
 			purchaseManager.handlePurchases(PurchaseManager.Kind.LIFETIME, purchases) { token -> acknowledgePurchase(token) }
 			purchaseManager.handlePurchases(PurchaseManager.Kind.SUBSCRIPTION, purchases) { token -> acknowledgePurchase(token) }
+			if (purchaseManager.hasCompletedPurchase(purchases)) {
+				sharedPreferencesHandler.setReviewRequestPending(true)
+			}
 		} else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
 			Timber.tag("IapBillingService").i("User canceled purchase flow")
 		} else {

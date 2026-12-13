@@ -81,6 +81,8 @@
 	<string name="screen_license_check_subscription_title">Yearly Subscription</string>
 	<string name="screen_license_check_subscription_subtitle">yearly</string>
 	<string name="screen_license_check_lifetime_title">Lifetime License</string>
+	<string name="screen_license_check_lifetime_discount_badge_until">🔥 %1$d%% off until %2$s</string>
+	<string name="screen_license_check_lifetime_discount_badge_generic">🔥 Limited time sale</string>
 	<string name="screen_license_check_lifetime_subtitle">one-time</string>
 	<string name="screen_license_check_restore_purchase">Restore Purchase</string>
 	<string name="screen_license_check_terms">Terms of Use</string>
@@ -91,6 +93,7 @@
 	<string name="screen_license_check_trial_active_info">Trial expires: %s</string>
 	<string name="screen_license_check_trial_expired_info">Your trial has expired.</string>
 	<string name="screen_license_check_subscription_upgrade_hint">You have an active subscription. Buy the lifetime license and cancel your subscription to switch.</string>
+	<string name="screen_license_check_cancel_subscription_hint">You now have a lifetime license. To avoid future charges, cancel your yearly subscription via the %1$s option in Settings.</string>
 	<string name="screen_welcome_title">Welcome</string>
 	<string name="screen_welcome_notifications_title">Stay notified</string>
 	<string name="screen_welcome_notifications_message">Allow notifications so Cryptomator can inform you about background activity, auto uploads, or other important events.</string>
@@ -111,10 +114,49 @@
 	<string name="cloud_names_dropbox" translatable="false">Dropbox</string>
 	<string name="cloud_names_google_drive" translatable="false">Google Drive</string>
 	<string name="cloud_names_onedrive" translatable="false">OneDrive</string>
+	<string name="cloud_names_sharepoint" translatable="false">SharePoint</string>
 	<string name="cloud_names_pcloud" translatable="false">pCloud</string>
+	<string name="cloud_names_box" translatable="false">Box</string>
 	<string name="cloud_names_webdav" translatable="false">WebDAV</string>
 	<string name="cloud_names_s3" translatable="false">S3</string>
 	<string name="cloud_names_local_storage">Local storage</string>
+	<string name="cloud_names_one_and_one" translatable="false">1&amp;1 Online-Speicher</string>
+	<string name="cloud_names_disroot" translatable="false">Disroot</string>
+	<string name="cloud_names_freenetcloud" translatable="false">freenetcloud</string>
+	<string name="cloud_names_gmx" translatable="false">GMX MediaCenter</string>
+	<string name="cloud_names_hidrive_ionos" translatable="false">HiDrive IONOS</string>
+	<string name="cloud_names_hidrive_strato" translatable="false">HiDrive Strato</string>
+	<string name="cloud_names_icedrive" translatable="false">Icedrive</string>
+	<string name="cloud_names_kdrive" translatable="false">kDrive</string>
+	<string name="cloud_names_koofr" translatable="false">Koofr</string>
+	<string name="cloud_names_magentacloud" translatable="false">MagentaCLOUD</string>
+	<string name="cloud_names_mailbox_org" translatable="false">mailbox.org</string>
+	<string name="cloud_names_mail_ru" translatable="false">Mail.Ru</string>
+	<string name="cloud_names_nextcloud" translatable="false">Nextcloud</string>
+	<string name="cloud_names_opencloud" translatable="false">OpenCloud</string>
+	<string name="cloud_names_owncloud" translatable="false">ownCloud</string>
+	<string name="cloud_names_seafile" translatable="false">Seafile</string>
+	<string name="cloud_names_stack" translatable="false">STACK</string>
+	<string name="cloud_names_switchdrive" translatable="false">SWITCHdrive</string>
+	<string name="cloud_names_syncwerk" translatable="false">Syncwerk</string>
+	<string name="cloud_names_web_de" translatable="false">WEB.DE Online-Speicher</string>
+	<string name="cloud_names_woelkli" translatable="false">wölkli</string>
+	<string name="cloud_names_yandex_disk" translatable="false">Yandex Disk</string>
+	<string name="cloud_names_akamai" translatable="false">Akamai Object Storage</string>
+	<string name="cloud_names_amazon_s3" translatable="false">Amazon S3</string>
+	<string name="cloud_names_backblaze_b2" translatable="false">Backblaze B2</string>
+	<string name="cloud_names_cloudflare_r2" translatable="false">Cloudflare R2</string>
+	<string name="cloud_names_digitalocean_spaces" translatable="false">DigitalOcean Spaces</string>
+	<string name="cloud_names_exoscale" translatable="false">Exoscale Object Storage</string>
+	<string name="cloud_names_google_cloud_storage" translatable="false">Google Cloud Storage</string>
+	<string name="cloud_names_hetzner" translatable="false">Hetzner Object Storage</string>
+	<string name="cloud_names_ionos" translatable="false">IONOS Object Storage</string>
+	<string name="cloud_names_minio" translatable="false">MinIO</string>
+	<string name="cloud_names_ovhcloud" translatable="false">OVHcloud Object Storage</string>
+	<string name="cloud_names_scaleway" translatable="false">Scaleway Object Storage</string>
+	<string name="cloud_names_storj" translatable="false">Storj</string>
+	<string name="cloud_names_vultr" translatable="false">Vultr Object Storage</string>
+	<string name="cloud_names_wasabi" translatable="false">Wasabi</string>
 
 	<!-- # permission -->
 
@@ -151,8 +193,11 @@
 	<string name="screen_vault_list_action_add_existing_vault">Add existing vault</string>
 	<string name="screen_vault_list_vault_action_rename" translatable="false">@string/screen_file_browser_node_action_rename</string>
 	<string name="screen_vault_list_vault_action_delete">Remove</string>
+	<string name="screen_vault_list_vault_action_show_recovery_key">Show recovery key</string>
 	<string name="screen_vault_list_vault_creation_hint">Tap here to create a new vault</string>
 	<string name="screen_vault_list_change_password_successful">Password successfully changed</string>
+	<string name="screen_vault_list_sale_promo_banner">🔥 Lifetime License is %1$d%% off until %2$s</string>
+	<string name="screen_vault_list_sale_promo_banner_dismiss">Dismiss</string>
 
 	<!-- # screen: file browser -->
 	<string name="screen_file_browser_default_title">Vault</string>
@@ -234,6 +279,8 @@
 	<string name="screen_cloud_settings_option_edit" translatable="false">@string/screen_file_browser_node_action_edit_text</string>
 	<string name="screen_cloud_settings_option_delete" translatable="false">@string/screen_vault_list_vault_action_delete</string>
 	<string name="screen_cloud_connections_no_connections">Tap here to add locations</string>
+	<string name="screen_cloud_connections_msg_no_sharepoint_drives">No drives available.</string>
+	<string name="screen_cloud_connections_msg_sharepoint_site_not_found">The SharePoint site could not be found. Please check the URL.</string>
 	<string name="screen_cloud_error_webdav_not_supported">Server doesn\'t seem to be WebDAV compatible</string>
 	<string name="screen_cloud_local_error_no_content_provider">No file manager found that supports opening directories</string>
 
@@ -241,12 +288,30 @@
 	<string name="screen_webdav_settings_title" translatable="false">@string/cloud_names_webdav</string>
 	<string name="screen_webdav_settings_url_port_label">URL</string>
 	<string name="screen_webdav_settings_username_label">Username</string>
+	<string name="screen_webdav_settings_server_label">Server address</string>
+	<string name="screen_webdav_settings_space_id_label">Space ID</string>
+	<string name="screen_webdav_settings_one_and_one_variant_label">Contract</string>
+	<string name="screen_webdav_settings_one_and_one_dsl" translatable="false">DSL</string>
+	<string name="screen_webdav_settings_one_and_one_webhosting" translatable="false">Webhosting</string>
 	<string name="screen_webdav_settings_password_label">Password</string>
 	<string name="screen_webdav_settings_done_button_text">Connect</string>
 	<string name="screen_webdav_settings_msg_url_must_not_be_empty">URL can\'t be empty.</string>
 	<string name="screen_webdav_settings_msg_url_is_invalid">URL is invalid.</string>
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Username can\'t be empty.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Password can\'t be empty.</string>
+	<string name="screen_webdav_settings_msg_server_must_not_be_empty">Server address can\'t be empty.</string>
+	<string name="screen_webdav_settings_msg_server_is_invalid">Server address is invalid.</string>
+	<string name="screen_webdav_settings_msg_space_id_must_not_be_empty">Space ID can\'t be empty.</string>
+	<string name="screen_webdav_settings_msg_variant_must_be_selected">Select one of the options.</string>
+	<string name="screen_webdav_settings_app_password_with_2fa_hint">If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
+	<string name="screen_webdav_settings_disroot_hint">Use your Disroot username, or your email address if you use your own domain. If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">If two-factor authentication is enabled, append the current one-time code to your password. The code is valid for 30 minutes.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">If two-factor authentication is enabled, append the current one-time code to your password. The code is valid for 60 minutes.</string>
+	<string name="screen_webdav_settings_icedrive_hint">WebDAV requires a paid plan. Use the WebDAV access key from your Icedrive account as password.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV isn\'t available on the free plan.</string>
+	<string name="screen_webdav_settings_koofr_hint">Create an app password in your Koofr account and use it instead of your account password.</string>
+	<string name="screen_webdav_settings_magentacloud_hint">Create a WebDAV protocol password in your MagentaCLOUD settings and use it instead of your account password.</string>
+	<string name="screen_webdav_settings_opencloud_hint">Create an app token under Settings &gt; App Tokens and use it as password. You find the space ID in the info panel of the space.</string>
 
 	<!-- ## screen: s3 settings -->
 	<string name="screen_s3_settings_title" translatable="false">@string/cloud_names_s3</string>
@@ -256,6 +321,11 @@
 	<string name="screen_s3_settings_bucket_label">Existing Bucket</string>
 	<string name="screen_s3_settings_endpoint_label">Endpoint</string>
 	<string name="screen_s3_settings_region_label">Region</string>
+	<string name="screen_s3_settings_other_choice">Other…</string>
+	<string name="screen_s3_settings_example">e.g. %1$s</string>
+	<string name="screen_s3_settings_server_label">Server Address</string>
+	<string name="screen_s3_settings_account_id_label">Account ID</string>
+	<string name="screen_s3_settings_endpoint_name_label">Endpoint Name</string>
 	<string name="screen_s3_settings_amazon_s3_text" translatable="false">Amazon S3</string>
 
 	<string name="screen_s3_settings_msg_display_name_not_empty">Display Name can\'t be empty</string>
@@ -263,6 +333,20 @@
 	<string name="screen_s3_settings_msg_secret_key_not_empty">Secret Key can\'t be empty</string>
 	<string name="screen_s3_settings_msg_bucket_not_empty">Bucket can\'t be empty</string>
 	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Endpoint or Region can\'t be empty</string>
+	<string name="screen_s3_settings_msg_server_not_empty">Server Address can\'t be empty</string>
+	<string name="screen_s3_settings_msg_server_is_invalid">Server Address is invalid</string>
+	<string name="screen_s3_settings_msg_region_not_empty">Region can\'t be empty</string>
+	<string name="screen_s3_settings_msg_region_is_invalid">Region is invalid</string>
+	<string name="screen_s3_settings_msg_account_id_not_empty">Account ID can\'t be empty</string>
+	<string name="screen_s3_settings_msg_account_id_is_invalid">Account ID is invalid</string>
+	<string name="screen_s3_settings_msg_endpoint_name_not_empty">Endpoint Name can\'t be empty</string>
+	<string name="screen_s3_settings_msg_endpoint_name_is_invalid">Endpoint Name is invalid</string>
+	<string name="screen_s3_settings_akamai_hint">You find the endpoint name in the details of your bucket, in front of .linodeobjects.com.</string>
+	<string name="screen_s3_settings_backblaze_b2_hint">Create an application key and use its keyID as access key and its applicationKey as secret key. The master application key doesn\'t work.</string>
+	<string name="screen_s3_settings_cloudflare_r2_hint">Create an R2 API token to get the access key and secret key. Buckets with a jurisdiction need an S3 connection instead.</string>
+	<string name="screen_s3_settings_google_cloud_storage_hint">Create an HMAC key under Cloud Storage &gt; Settings &gt; Interoperability and use its access ID as access key.</string>
+	<string name="screen_s3_settings_storj_hint">Create S3 credentials in the Storj console to get the access key and secret key.</string>
+	<string name="screen_s3_settings_vultr_hint">You find the endpoint name in the hostname of your Object Storage, in front of .vultrobjects.com.</string>
 
 	<!-- ## screen: enter vault name -->
 	<string name="screen_enter_vault_name_title" translatable="false">@string/screen_vault_list_action_create_new_vault</string>
@@ -297,6 +381,8 @@
 	<string name="screen_settings_block_app_when_obscured_summary">Block intercepting the input and displaying a false user interface</string>
 	<string name="screen_settings_secure_screen">Block screenshots</string>
 	<string name="screen_settings_secure_screen_summary">Block screenshots in the recents list and inside the app</string>
+	<string name="screen_settings_documents_provider">Show vaults in the Files app</string>
+	<string name="screen_settings_documents_provider_summary">Lets other apps open and save files in your vaults through the system file picker. Locked vaults are unlocked when opened. Turning this off hides the vaults and removes the access other apps were given.</string>
 	<string name="screen_settings_section_search">Search</string>
 	<string name="screen_settings_live_search">Live search</string>
 	<string name="screen_settings_live_search_summary">Update search results while entering the query</string>
@@ -307,6 +393,8 @@
 	<string name="screen_settings_section_auto_lock">Automatic locking</string>
 	<string name="screen_settings_auto_lock_timeout">Lock after</string>
 	<string name="screen_settings_auto_lock_on_screen_lock">When screen is disabled</string>
+	<string name="screen_settings_auto_lock_gracefully">Wait for transfers</string>
+	<string name="screen_settings_auto_lock_gracefully_summary">Automatic locking waits until running uploads and downloads have finished</string>
 
 	<string name="screen_settings_section_auto_photo_upload">Automatic photo upload</string>
 	<string name="screen_settings_section_auto_photo_upload_vault">Choose vault for upload</string>
@@ -334,6 +422,7 @@
 	<string name="screen_settings_section_support">Support</string>
 	<string name="screen_settings_contact_label">Request help</string>
 	<string name="screen_settings_support_uri" translatable="false">https://cryptomator.org/contact/</string>
+	<string name="screen_settings_rate_app_label">Rate app</string>
 	<string name="screen_settings_debug_mode_label">Debug mode</string>
 	<string name="screen_settings_error_report_label">Send log file</string>
 	<string name="screen_settings_error_report_failed">Sending failed</string>
@@ -356,8 +445,11 @@
 	<!-- ## screen: cloud settings -->
 	<string name="screen_cloud_settings_title" translatable="false">@string/screen_settings_cloud_settings_label</string>
 	<string name="screen_cloud_settings_onedrive_connections">OneDrive connections</string>
+	<string name="screen_cloud_settings_sharepoint_connections">SharePoint connections</string>
 	<string name="screen_cloud_settings_webdav_connections">WebDAV connections</string>
+	<string name="screen_cloud_settings_provider_connections">%1$s connections</string>
 	<string name="screen_cloud_settings_pcloud_connections">pCloud connections</string>
+	<string name="screen_cloud_settings_box_connections">Box connections</string>
 	<string name="screen_cloud_settings_s3_connections">S3 connections</string>
 	<string name="screen_cloud_settings_local_storage_locations">Local storage locations</string>
 	<string name="screen_cloud_settings_log_in_to">Log in to</string>
@@ -402,6 +494,17 @@
 	<string name="dialog_change_password_msg_old_password_empty">Old password can\'t be empty.</string>
 	<string name="dialog_change_password_msg_new_password_empty">New password can\'t be empty.</string>
 	<string name="dialog_change_password_msg_password_mismatch">New password doesn\'t match retyped password.</string>
+
+	<string name="dialog_recovery_key_password_title" translatable="false">@string/screen_vault_list_vault_action_show_recovery_key</string>
+	<string name="dialog_recovery_key_password_hint">Enter the password for \"%1$s\" to show its recovery key.</string>
+	<string name="dialog_recovery_key_password_positive_button">Show</string>
+
+	<string name="dialog_recovery_key_title">Recovery key</string>
+	<string name="dialog_recovery_key_description">The recovery key is your only means to restore access to \"%1$s\" if you lose your password:</string>
+	<string name="dialog_recovery_key_storage_hint">Keep it somewhere very secure, e.g. in a password manager or printed on paper.</string>
+	<string name="dialog_recovery_key_copy_button">Copy</string>
+	<string name="dialog_recovery_key_copied">Recovery key copied</string>
+	<string name="dialog_recovery_key_positive_button" translatable="false">@string/dialog_unable_to_share_positive_button</string>
 
 	<!-- Vault not found -->
 	<string name="dialog_vault_not_found_title">Vault %1$s not found</string>
@@ -474,6 +577,9 @@
 	<string name="dialog_progress_encryption">Encrypting&#8230;</string>
 	<string name="dialog_progress_decryption">Decrypting&#8230;</string>
 	<string name="action_progress_moving">Moving&#8230;</string>
+	<string name="screen_file_browser_upload_failed">Upload failed. Tap to retry.</string>
+	<string name="documents_provider_upload_failed">Upload failed. Pull down to retry.</string>
+	<string name="documents_provider_upload_failed_in_folder">An upload in this folder failed. Pull down to retry.</string>
 	<string name="dialog_lock_vault">Lock</string>
 
 	<string name="dialog_accept_ssl_certificate_title">Invalid SSL certificate</string>
@@ -503,10 +609,11 @@
 	<string name="dialog_debug_mode_positive_button">Enable</string>
 	<string name="dialog_debug_mode_negative_button" translatable="false">@string/dialog_button_cancel</string>
 
-	<string name="dialog_microsoft_workaround_disclaimer_hint">Due to a bug in Microsoft apps, the file to be edited must be shared with these apps in a public media folder on your device. After Cryptomator is resumed, the publicly accessible file is deleted again, but Cryptomator cannot influence what has happened to this file in the meantime. Make sure that you are aware of this behavior when activating this option. This will only apply to Microsoft file types.\n\nCryptomator will restart after activation.</string>
+	<string name="dialog_microsoft_workaround_disclaimer_hint">Due to a bug in Microsoft apps, the file to be edited must be shared with these apps in a public media folder on your device. After Cryptomator is resumed, the publicly accessible file is deleted again, but Cryptomator cannot influence what has happened to this file in the meantime. If its changes can\'t be saved to the vault, the file stays there until Cryptomator is started again a few hours later. Make sure that you are aware of this behavior when activating this option. This will only apply to Microsoft file types.</string>
 	<string name="dialog_microsoft_workaround_disclaimer_title" translatable="false">@string/dialog_debug_mode_disclaimer_title</string>
 	<string name="dialog_microsoft_workaround_positive_button" translatable="false">@string/screen_settings_section_auto_photo_upload_toggle</string>
 	<string name="dialog_microsoft_workaround_negative_button" translatable="false">@string/dialog_button_cancel</string>
+
 
 	<string name="dialog_disable_app_obscured_disclaimer_hint">This setting is a security feature and prevents other apps from tricking users into doing things they do not wan\'t to do.\n\nBy disabling, you confirm that you are <a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">aware of the risks</a>.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_title">Attention</string>
@@ -580,6 +687,18 @@
 	<string name="dialog_pcloud_credentials_updated_title">Credentials of \'%1$s\' updated</string>
 	<string name="dialog_pcloud_credentials_updated">If you intended to add a new pCloud account, tap on this url <a href="https://www.pcloud.com">www.pcloud.com</a>, log out from the current account and tap again on the \'+\' in this app to create a new cloud connection.</string>
 
+	<string name="dialog_enter_sharepoint_url_title">Enter SharePoint URL</string>
+	<string name="dialog_enter_sharepoint_url_hint">SharePoint site URL</string>
+	<string name="dialog_enter_sharepoint_url_prefill" translatable="false">https://</string>
+	<string name="dialog_enter_sharepoint_url_format">Enter the address of your SharePoint site, e.g. https://{…}.sharepoint.com/sites/{…}.</string>
+	<string name="dialog_enter_sharepoint_url_invalid">This is not the address of a SharePoint site. Please enter one like https://{…}.sharepoint.com/sites/{…}.</string>
+	<string name="dialog_enter_sharepoint_url_positive_button" translatable="false">@string/next</string>
+	<string name="dialog_enter_sharepoint_url_negative_button" translatable="false">@string/dialog_button_cancel</string>
+
+	<string name="dialog_choose_sharepoint_drive_title">Select drive</string>
+	<string name="dialog_choose_sharepoint_drive_hint">Select the SharePoint drive you want to work with.</string>
+	<string name="dialog_choose_sharepoint_drive_negative_button" translatable="false">@string/dialog_button_cancel</string>
+
 	<string name="dialog_cbc_password_vaults_migration_title">Vault password migration required</string>
 	<string name="dialog_cbc_password_vaults_migration_hint">Due to security enhancements, you will be asked for your biometric authentication twice for each vault to re-encrypt your vault passwords. This is necessary to continue to protect your vault passwords with the latest technology. If you do not wish this to happen, the stored passwords will be removed.</string>
 	<string name="dialog_cbc_password_vaults_migration_action">Migrate</string>
@@ -619,10 +738,8 @@
 	<string name="dialog_restore_failed_message">We couldn\u0027t reach the Play Store. Please check your connection and try again.</string>
 	<string name="dialog_restore_failed_positive_button" translatable="false">@string/dialog_unable_to_share_positive_button</string>
 
-	<string name="dialog_cancel_subscription_reminder_title">Remember to cancel your subscription</string>
-	<string name="dialog_cancel_subscription_reminder_message">You now have a lifetime license. To avoid future charges, please cancel your yearly subscription in the Google Play Store.</string>
-	<string name="dialog_cancel_subscription_reminder_manage_button">Manage Subscription</string>
-	<string name="dialog_cancel_subscription_reminder_close_button">Close</string>
+	<string name="dialog_change_failed_title">Change to %1$s failed</string>
+	<string name="dialog_change_failed_positive_button" translatable="false">@string/dialog_unable_to_share_positive_button</string>
 
 	<string name="dialog_hub_user_setup_required_title">User setup required</string>
 	<string name="dialog_hub_user_setup_required_hint">To proceed, please complete the steps required in your Hub user profile.</string>
@@ -635,6 +752,7 @@
 	<string name="permission_snackbar_auth_local_vault">Cryptomator needs storage access to use local vaults</string>
 	<string name="permission_snackbar_auth_auto_upload">Cryptomator needs storage access to use auto photo upload</string>
 	<string name="permission_snackbar_notifications">Cryptomator needs notification permissions to display vault status for example</string>
+	<string name="permission_snackbar_local_network">Cryptomator needs local network access to connect to servers in your local network</string>
 
 	<!-- # error reports -->
 	<string name="error_report_subject" translatable="false">Android Error Report</string>
@@ -710,11 +828,7 @@
 	<string name="notification_cleared_trusted_hosts">Cleared trusted hosts</string>
 
 	<string name="screen_settings_lru_cache">Cache</string>
-	<string name="screen_settings_lru_cache_toggle" translatable="false">@string/screen_settings_section_auto_photo_upload_toggle</string>
-	<string name="screen_settings_lru_cache_toggle_summary">Cache recently accessed files encrypted locally on the device for later reuse when reopened</string>
-	<string name="screen_settings_lru_cache_size">Total cache size</string>
 	<string name="screen_settings_clear_lru_cache_size">Clear Cache</string>
-	<string name="screen_settings_lru_cache_changed__restart_toast">Changes will be applied on next app restart</string>
 
 	<string name="screen_settings_license_title_unlock">Unlock Full Version</string>
 	<string name="screen_settings_license_title_unlocked">Full Version</string>
@@ -729,29 +843,23 @@
 	<string name="dialog_trial_expired_message">Your free trial has ended. You can continue in read-only mode or unlock the full version.</string>
 	<string name="dialog_trial_expired_unlock">Unlock Full Version</string>
 	<string name="dialog_trial_expired_continue_read_only">Continue in Read-Only Mode</string>
+	<string name="dialog_license_lost_title">Re-enter License Key</string>
+	<string name="dialog_license_lost_message">A previous update removed the license key registered to %1$s from this device. Re-enter it to restore write access. Until then, your vaults are read-only.</string>
+	<string name="dialog_license_lost_reenter">Re-enter License Key</string>
+	<string name="dialog_license_lost_later">Later</string>
 
 	<string name="dialog_settings_update_check_interval_title">Update check interval</string>
 	<string name="screen_settings_check_updates">Check for updates</string>
 	<string name="screen_settings_last_check_updates">Last run %1$s</string>
 	<string name="screen_settings_last_check_updates_never" translatable="false">@string/lock_timeout_never</string>
 
-	<string name="dialog_cache_size_title">Cache size per Cloud</string>
 
 	<!-- lock timeout names -->
-	<string name="lock_timeout_instant">Instant</string>
 	<string name="lock_timeout_1m">1 minute</string>
 	<string name="lock_timeout_2m">2 minutes</string>
 	<string name="lock_timeout_5m">5 minutes</string>
 	<string name="lock_timeout_10m">10 minutes</string>
 	<string name="lock_timeout_never">Never</string>
-
-	<!-- cache size names -->
-	<string name="cache_size_50m">50 MB</string>
-	<string name="cache_size_100m">100 MB</string>
-	<string name="cache_size_250m">250 MB</string>
-	<string name="cache_size_500m">500 MB</string>
-	<string name="cache_size_1000m">1 GB</string>
-	<string name="cache_size_5000m">5 GB</string>
 
 	<!-- screen scheme mode names -->
 	<string name="screen_settings_style_mode">Style</string>

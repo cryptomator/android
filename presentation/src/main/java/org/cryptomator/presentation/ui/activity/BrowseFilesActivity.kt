@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.view.Menu
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -86,6 +87,7 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 	override fun setupView() {
 		setupToolbar()
 		setupNavigationMode()
+		setupBackPressedCallback()
 	}
 
 	private fun setupNavigationMode() {
@@ -123,31 +125,43 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 	override fun onResume() {
 		super.onResume()
 
+		// one receiver, also after several resumes
+		finishActivityDueToScreenLockEventReceiver?.let {
+			LocalBroadcastManager.getInstance(this).unregisterReceiver(it)
+		}
 		finishActivityDueToScreenLockEventReceiver = object : BroadcastReceiver() {
 			override fun onReceive(context: Context, intent: Intent) {
-				finish()
+				if (browseFilesPresenter.onVaultsLocked()) {
+					finish()
+				}
 			}
 		}.also { LocalBroadcastManager.getInstance(this).registerReceiver(it, IntentFilter(CryptorsService.SCREEN_AND_VAULT_LOCKED)) }
 	}
 
-	override fun onBackPressed() {
-		browseFilesPresenter.onBackPressed()
-		when {
-			isNavigationMode(SELECT_ITEMS) -> {
-				browseFilesPresenter.disableSelectionMode()
-			}
-			supportFragmentManager.backStackEntryCount > 0 -> {
-				supportFragmentManager.popBackStack()
-			}
-			hasCloudNodeSettings() && isNavigationMode(MOVE_CLOUD_NODE) && browseFilesFragment().folder.hasParent() -> {
-				browseFilesFragment().folder.parent?.let {
-					createBackStackFor(it)
-				} ?: throw ParentFolderIsNullException(browseFilesFragment().folder.name)
-			}
-			else -> {
-				super.onBackPressed()
+	private val backPressedCallback = object : OnBackPressedCallback(true) {
+		override fun handleOnBackPressed() {
+			browseFilesPresenter.onBackPressed()
+			when {
+				isNavigationMode(SELECT_ITEMS) -> {
+					browseFilesPresenter.disableSelectionMode()
+				}
+				supportFragmentManager.backStackEntryCount > 0 -> {
+					supportFragmentManager.popBackStack()
+				}
+				hasCloudNodeSettings() && isNavigationMode(MOVE_CLOUD_NODE) && browseFilesFragment().folder.hasParent() -> {
+					browseFilesFragment().folder.parent?.let {
+						createBackStackFor(it)
+					} ?: throw ParentFolderIsNullException(browseFilesFragment().folder.name)
+				}
+				else -> {
+					performDefaultBackPressed(this)
+				}
 			}
 		}
+	}
+
+	private fun setupBackPressedCallback() {
+		onBackPressedDispatcher.addCallback(this, backPressedCallback)
 	}
 
 	private fun isNavigationMode(navigationMode: ChooseCloudNodeSettings.NavigationMode): Boolean = this.navigationMode == navigationMode
@@ -203,10 +217,7 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 			true
 		}
 		R.id.action_export_items -> {
-			browseFilesPresenter.onExportNodesClicked( //
-				browseFilesFragment().selectedCloudNodes as ArrayList<CloudNodeModel<*>>, //
-				BrowseFilesPresenter.EXPORT_TRIGGERED_BY_USER
-			)
+			browseFilesPresenter.onExportNodesClicked(browseFilesFragment().selectedCloudNodes as ArrayList<CloudNodeModel<*>>)
 			true
 		}
 		R.id.action_share_items -> {
@@ -333,11 +344,11 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 	}
 
 	override fun onExportFileClicked(cloudFile: CloudFileModel) {
-		browseFilesPresenter.onExportFileClicked(cloudFile, BrowseFilesPresenter.EXPORT_TRIGGERED_BY_USER)
+		browseFilesPresenter.onExportFileClicked(cloudFile)
 	}
 
 	override fun onExportFileAfterAppChooserClicked(cloudFile: CloudFileModel) {
-		browseFilesPresenter.onExportFileClicked(cloudFile, BrowseFilesPresenter.EXPORT_AFTER_APP_CHOOSER)
+		browseFilesPresenter.onExportFileClicked(cloudFile)
 	}
 
 	override fun onExportCancelled() {
@@ -362,7 +373,7 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 	}
 
 	override fun onExportFolderClicked(cloudFolderModel: CloudFolderModel) {
-		browseFilesPresenter.onExportFolderClicked(cloudFolderModel, BrowseFilesPresenter.EXPORT_TRIGGERED_BY_USER)
+		browseFilesPresenter.onExportFolderClicked(cloudFolderModel)
 	}
 
 	override fun onReplaceCanceled() {
@@ -625,15 +636,15 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 		showDialog(NoDirFileOrEmptyDialog.newInstance(cryptoFolderName, cloudFolderPath))
 	}
 
-	override fun updateActiveFolderDueToAuthenticationProblem(folder: CloudFolderModel) {
+	override fun updateActiveFolder(folder: CloudFolderModel) {
 		browseFilesFragment().folder = folder
 	}
 
 	override fun navigateFolderBackBecauseSymlink() {
-		onBackPressed()
+		onBackPressedDispatcher.onBackPressed()
 	}
 
 	override fun navigateFolderBackBecauseNoDirFile() {
-		onBackPressed()
+		onBackPressedDispatcher.onBackPressed()
 	}
 }

@@ -36,6 +36,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(ActivitySettingsB
 	override fun setupView() {
 		setupToolbar()
 		presenter.checkAutoUploadEnabledAndBatteryOptimizationDisabled()
+		presenter.refreshCacheSize()
 	}
 
 	private fun setupToolbar() {
@@ -90,6 +91,10 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(ActivitySettingsB
 		settingsFragment().setupUpdateCheck()
 	}
 
+	override fun showCacheSize(size: Long) {
+		settingsFragment().showCacheSize(size)
+	}
+
 	override fun disableAutoUpload() {
 		settingsFragment().disableAutoUpload()
 	}
@@ -116,10 +121,6 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(ActivitySettingsB
 	}
 
 	override fun onMicrosoftDisclaimerAccepted() {
-		presenter.restartApp()
-	}
-
-	override fun onMicrosoftDisclaimerRejected() {
-		settingsFragment().deactivateMicrosoftWorkaround()
+		settingsFragment().activateMicrosoftWorkaround()
 	}
 }

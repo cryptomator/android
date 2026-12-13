@@ -23,6 +23,7 @@ import org.cryptomator.domain.usecases.GetDecryptedCloudForVaultUseCase
 import org.cryptomator.domain.usecases.NoOpResultHandler
 import org.cryptomator.domain.usecases.UpdateCheck
 import org.cryptomator.domain.usecases.cloud.GetRootFolderUseCase
+import org.cryptomator.domain.usecases.vault.CreatedVault
 import org.cryptomator.domain.usecases.vault.DeleteVaultUseCase
 import org.cryptomator.domain.usecases.vault.GetVaultListUseCase
 import org.cryptomator.domain.usecases.vault.ListCBCEncryptedPasswordVaultsUseCase
@@ -32,7 +33,6 @@ import org.cryptomator.domain.usecases.vault.RemoveStoredVaultPasswordsUseCase
 import org.cryptomator.domain.usecases.vault.RenameVaultUseCase
 import org.cryptomator.domain.usecases.vault.SaveVaultUseCase
 import org.cryptomator.domain.usecases.vault.SaveVaultsUseCase
-import org.cryptomator.domain.usecases.vault.UpdateVaultParameterIfChangedRemotelyUseCase
 import org.cryptomator.generator.Callback
 import org.cryptomator.presentation.BuildConfig
 import org.cryptomator.presentation.CryptomatorApp
@@ -46,12 +46,17 @@ import org.cryptomator.presentation.model.CloudTypeModel
 import org.cryptomator.presentation.model.ProgressModel
 import org.cryptomator.presentation.model.VaultModel
 import org.cryptomator.presentation.model.mappers.CloudFolderModelMapper
+import org.cryptomator.presentation.service.ProductPrices
+import org.cryptomator.presentation.service.ProductPricesCache
+import org.cryptomator.presentation.service.SalePromo
+import org.cryptomator.presentation.service.resolveSalePromo
 import org.cryptomator.presentation.ui.activity.WelcomeActivity
 import org.cryptomator.presentation.ui.activity.view.VaultListView
 import org.cryptomator.presentation.ui.dialog.AppIsObscuredInfoDialog
 import org.cryptomator.presentation.ui.dialog.AskForLockScreenDialog
 import org.cryptomator.presentation.ui.dialog.CBCPasswordVaultsMigrationDialog
 import org.cryptomator.presentation.ui.dialog.EnterPasswordDialog
+import org.cryptomator.presentation.ui.dialog.LicenseLostDialog
 import org.cryptomator.presentation.ui.dialog.TrialExpiredDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppAvailableDialog
 import org.cryptomator.presentation.ui.dialog.UpdateAppDialog
@@ -66,6 +71,7 @@ import org.cryptomator.presentation.workflow.Workflow
 import org.cryptomator.util.FlavorConfig
 import org.cryptomator.util.SharedPreferencesHandler
 import org.cryptomator.util.crypto.CryptoMode
+import java.util.function.Consumer
 import javax.inject.Inject
 import timber.log.Timber
 
@@ -83,7 +89,6 @@ class VaultListPresenter @Inject constructor( //
 	private val moveVaultPositionUseCase: MoveVaultPositionUseCase, //
 	private val updateCheckUseCase: DoUpdateCheckUseCase,  //
 	private val updateUseCase: DoUpdateUseCase,  //
-	private val updateVaultParameterIfChangedRemotelyUseCase: UpdateVaultParameterIfChangedRemotelyUseCase, //
 	private val listCBCEncryptedPasswordVaultsUseCase: ListCBCEncryptedPasswordVaultsUseCase, //
 	private val removeStoredVaultPasswordsUseCase: RemoveStoredVaultPasswordsUseCase, //
 	private val saveVaultsUseCase: SaveVaultsUseCase, //
@@ -93,10 +98,18 @@ class VaultListPresenter @Inject constructor( //
 	private val cloudFolderModelMapper: CloudFolderModelMapper,  //
 	private val licenseEnforcer: LicenseEnforcer,  //
 	private val sharedPreferencesHandler: SharedPreferencesHandler,  //
+	private val productPricesCache: ProductPricesCache,  //
 	exceptionMappings: ExceptionHandlers
 ) : Presenter<VaultListView>(exceptionMappings) {
 
 	private var vaultAction: VaultAction? = null
+	private var createdVaultAwaitingRecoveryKeyDialog: CreatedVault? = null
+	private var startupPromptsRunning = false
+	private val licenseChangeListener = Consumer<String> { _ ->
+		if (!isPaused) {
+			updateSalePromo()
+		}
+	}
 
 	override fun workflows(): Iterable<Workflow<*>> {
 		return listOf(addExistingVaultWorkflow, createNewVaultWorkflow)
@@ -113,7 +126,41 @@ class VaultListPresenter @Inject constructor( //
 			if (!alreadyKnownExpired && trialState.isExpired && !licenseEnforcer.hasPaidLicense()) {
 				view?.showDialog(TrialExpiredDialog.newInstance())
 			}
+			// Invokes the listener right away, so this also evaluates the sale promo on resume.
+			sharedPreferencesHandler.addLicenseChangedListeners(licenseChangeListener)
 		}
+
+		showLicenseLostDialogIfNeeded()
+
+		createdVaultAwaitingRecoveryKeyDialog?.let {
+			createdVaultAwaitingRecoveryKeyDialog = null
+			showRecoveryKeyDialog(it)
+		}
+
+		requestReviewIfPending()
+	}
+
+	private fun requestReviewIfPending() {
+		if (sharedPreferencesHandler.reviewRequestPending() && !reviewCardBlocked()) {
+			sharedPreferencesHandler.setReviewRequestPending(false)
+			view?.requestReview()
+		}
+	}
+
+	fun onReviewFlowReady(launch: () -> Unit) {
+		// isPaused comes first because hasOpenDialog() must not run on an activity that left the foreground.
+		if (isPaused || reviewCardBlocked()) {
+			Timber.tag("VaultListPresenter").i("Review flow deferred")
+			sharedPreferencesHandler.setReviewRequestPending(true)
+		} else {
+			launch()
+		}
+	}
+
+	// The review card must not cover another prompt. The request stays pending while prepareView() still runs its dialogs
+	// and permission requests, and while a dialog is open.
+	private fun reviewCardBlocked(): Boolean {
+		return startupPromptsRunning || view?.hasOpenDialog() != false
 	}
 
 	private fun launchWelcomeFlowIfNeeded(): Boolean {
@@ -127,6 +174,54 @@ class VaultListPresenter @Inject constructor( //
 		return false
 	}
 
+	// While Accrescent counted as a premium flavor, Upgrade13To14 dropped its users' license token but kept their mail.
+	// Clearing the mail shows the dialog only once and stops Settings from presenting the lost license as active.
+	private fun showLicenseLostDialogIfNeeded() {
+		if (FlavorConfig.isAccrescentFlavor && sharedPreferencesHandler.licenseToken().isEmpty()) {
+			val mail = sharedPreferencesHandler.mail()
+			if (mail.isNotEmpty()) {
+				sharedPreferencesHandler.setMail("")
+				view?.showDialog(LicenseLostDialog.newInstance(mail))
+			}
+		}
+	}
+
+	private fun updateSalePromo() {
+		if (licenseEnforcer.hasPaidLicense()) {
+			view?.hideSalePromoBanner()
+		} else {
+			loadSalePromo()
+		}
+	}
+
+	private fun loadSalePromo() {
+		productPricesCache.queryProductPrices { prices ->
+			activity().runOnUiThread {
+				if (!isPaused) {
+					showOrHideSalePromoBanner(prices)
+				}
+			}
+		}
+	}
+
+	private fun showOrHideSalePromoBanner(prices: ProductPrices) {
+		val salePromo = prices.resolveSalePromo(sharedPreferencesHandler.salePromoDismissedUntil(), System.currentTimeMillis())
+		if (salePromo != null && !licenseEnforcer.hasPaidLicense()) {
+			view?.showSalePromoBanner(salePromo)
+		} else {
+			view?.hideSalePromoBanner()
+		}
+	}
+
+	fun onUnlockFullVersionClicked() {
+		Intents.licenseCheckIntent().startActivity(this)
+	}
+
+	fun onSalePromoBannerDismissed(salePromo: SalePromo) {
+		sharedPreferencesHandler.setSalePromoDismissedUntil(salePromo.endTimeMillis)
+		view?.hideSalePromoBanner()
+	}
+
 	fun onWindowFocusChanged(hasFocus: Boolean) {
 		if (hasFocus) {
 			loadVaultList()
@@ -137,6 +232,8 @@ class VaultListPresenter @Inject constructor( //
 		if (launchWelcomeFlowIfNeeded()) {
 			return
 		}
+
+		startupPromptsRunning = true
 
 		if (!sharedPreferencesHandler.isScreenLockDialogAlreadyShown) {
 			val keyguardManager = context().getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
@@ -256,6 +353,10 @@ class VaultListPresenter @Inject constructor( //
 					if (vaults.isNotEmpty()) {
 						view?.showDialog(CBCPasswordVaultsMigrationDialog.newInstance(vaults))
 					}
+				}
+
+				override fun onFinished() {
+					startupPromptsRunning = false
 				}
 			})
 	}
@@ -460,7 +561,8 @@ class VaultListPresenter @Inject constructor( //
 				Intents.cloudConnectionListIntent() //
 					.withCloudType(vault.cloudType) //
 					.withDialogTitle(context().getString(R.string.screen_cloud_connections_title)) //
-					.withFinishOnCloudItemClick(true)
+					.withFinishOnCloudItemClick(true) //
+					.withIncludeProviderClouds(true)
 			)
 		}
 	}
@@ -532,19 +634,28 @@ class VaultListPresenter @Inject constructor( //
 
 	private fun navigateToVaultContent(folder: CloudFolder) {
 		val cryptoCloud = (folder.cloud as CryptoCloud)
-		updateVaultParameterIfChangedRemotelyUseCase //
-			.withVault(cryptoCloud.vault) //
-			.run(object : DefaultResultHandler<Vault>() {
-				override fun onSuccess(vault: Vault) {
-					view?.addOrUpdateVault(VaultModel(vault))
-					navigateToVaultContent(vault, folder)
-					view?.showProgress(ProgressModel.COMPLETED)
-					if (checkToStartAutoImageUpload(vault)) {
-						val cryptomatorApp = activity().application as CryptomatorApp
-						cryptomatorApp.startAutoUpload(cryptoCloud)
-					}
-				}
-			})
+		val vault = cryptoCloud.vault
+		view?.addOrUpdateVault(VaultModel(vault))
+		navigateToVaultContent(vault, folder)
+		view?.showProgress(ProgressModel.COMPLETED)
+		countUnlockForReviewRequest()
+		if (checkToStartAutoImageUpload(vault)) {
+			val cryptomatorApp = activity().application as CryptomatorApp
+			cryptomatorApp.startAutoUpload(cryptoCloud)
+		}
+	}
+
+	private fun countUnlockForReviewRequest() {
+		if (!FlavorConfig.isPremiumFlavor) {
+			return
+		}
+		val unlockCount = sharedPreferencesHandler.vaultListUnlockCount() + 1
+		if (unlockCount <= UNLOCKS_BEFORE_REVIEW_REQUEST) {
+			sharedPreferencesHandler.setVaultListUnlockCount(unlockCount)
+			if (unlockCount == UNLOCKS_BEFORE_REVIEW_REQUEST) {
+				sharedPreferencesHandler.setReviewRequestPending(true)
+			}
+		}
 	}
 
 	private fun checkToStartAutoImageUpload(vault: Vault): Boolean {
@@ -567,11 +678,32 @@ class VaultListPresenter @Inject constructor( //
 		view?.closeDialog()
 	}
 
+	fun onCreateVaultCompleted(createdVault: CreatedVault) {
+		onAddOrCreateVaultCompleted(createdVault.vault)
+		if (isPaused) {
+			createdVaultAwaitingRecoveryKeyDialog = createdVault
+		} else {
+			showRecoveryKeyDialog(createdVault)
+		}
+	}
+
+	private fun showRecoveryKeyDialog(createdVault: CreatedVault) {
+		view?.showRecoveryKeyDialog(VaultModel(createdVault.vault), createdVault.recoveryKey)
+	}
+
 	fun onChangePasswordClicked(vaultModel: VaultModel) {
 		Intents
 			.unlockVaultIntent()
 			.withVaultModel(vaultModel)
 			.withVaultAction(UnlockVaultIntent.VaultAction.CHANGE_PASSWORD)
+			.startActivity(this)
+	}
+
+	fun onShowRecoveryKeyClicked(vaultModel: VaultModel) {
+		Intents
+			.unlockVaultIntent()
+			.withVaultModel(vaultModel)
+			.withVaultAction(UnlockVaultIntent.VaultAction.SHOW_RECOVERY_KEY)
 			.startActivity(this)
 	}
 
@@ -659,8 +791,12 @@ class VaultListPresenter @Inject constructor( //
 			updateUseCase, //
 			listCBCEncryptedPasswordVaultsUseCase, //
 			removeStoredVaultPasswordsUseCase, //
-			saveVaultsUseCase, //
-			updateVaultParameterIfChangedRemotelyUseCase
+			saveVaultsUseCase
 		)
+	}
+
+	companion object {
+
+		private const val UNLOCKS_BEFORE_REVIEW_REQUEST = 3
 	}
 }

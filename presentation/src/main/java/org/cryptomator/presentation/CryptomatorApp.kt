@@ -1,20 +1,21 @@
 package org.cryptomator.presentation
 
 import android.app.Activity
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
-import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.multidex.MultiDexApplication
+import org.conscrypt.Conscrypt
 import org.cryptomator.data.cloud.crypto.Cryptors
 import org.cryptomator.data.cloud.crypto.CryptorsModule
 import org.cryptomator.data.repository.RepositoryModule
 import org.cryptomator.domain.Cloud
 import org.cryptomator.presentation.di.HasComponent
+import org.cryptomator.presentation.docprovider.CryptomatorDocumentsProvider
 import org.cryptomator.presentation.di.component.ApplicationComponent
 import org.cryptomator.presentation.di.component.DaggerApplicationComponent
 import org.cryptomator.presentation.di.module.ApplicationModule
@@ -30,19 +31,21 @@ import org.cryptomator.presentation.service.PendingCallbackQueue
 import org.cryptomator.presentation.service.ProductInfo
 import org.cryptomator.presentation.service.PurchaseRevokedToastObserver
 import org.cryptomator.presentation.service.RestoreOutcome
-import org.cryptomator.presentation.service.RestoreOutcomeDialogObserver
 import org.cryptomator.util.FlavorConfig
 import org.cryptomator.util.NoOpActivityLifecycleCallbacks
 import org.cryptomator.util.SharedPreferencesHandler
 import java.lang.ref.WeakReference
+import java.security.Security
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import io.reactivex.plugins.RxJavaPlugins
 import timber.log.Timber
 
-class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent> {
+class CryptomatorApp : Application(), HasComponent<ApplicationComponent> {
 
 	private val appCryptors = Cryptors.Delegating()
 	private lateinit var applicationComponent: ApplicationComponent
+	private val applicationComponentInitialized = CountDownLatch(1)
 
 	@Volatile
 	private var cryptoServiceBinder: CryptorsService.Binder? = null
@@ -53,16 +56,12 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 	@Volatile
 	private var iapBillingServiceBinder: IapBillingService.Binder? = null
 
-	fun restorePurchasesAndStore() {
-		val handler = SharedPreferencesHandler(applicationContext())
-		restorePurchases { outcome -> handler.setPendingRestoreOutcome(outcome.kind.name) }
-	}
-
 	private val pendingProductDetailsCallbacks = PendingCallbackQueue<List<ProductInfo>>()
 
 	override fun onCreate() {
 		super.onCreate()
 		setupLogging()
+		installTlsProvider()
 		val sharedPreferencesHandler = SharedPreferencesHandler(applicationContext())
 
 		@Suppress("KotlinConstantConditions") //
@@ -83,19 +82,14 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 		Timber.tag("App").d("appId %s", BuildConfig.APPLICATION_ID)
 
 		initializeInjector()
+		applicationComponent.vaultDocumentEvents().addListener(CryptomatorDocumentsProvider.ChangeNotifier(contentResolver) { applicationComponent.documentMetadataCache() })
 		launchServices()
 		registerActivityLifecycleCallbacks(serviceNotifier)
 		if (FlavorConfig.isFreemiumFlavor) {
 			registerActivityLifecycleCallbacks(PurchaseRevokedToastObserver(sharedPreferencesHandler))
-			registerActivityLifecycleCallbacks(RestoreOutcomeDialogObserver(sharedPreferencesHandler))
 		}
 		AppCompatDelegate.setDefaultNightMode(sharedPreferencesHandler.screenStyleMode)
 		cleanupCache()
-
-		if (sharedPreferencesHandler.microsoftWorkaround()) {
-			val builder: StrictMode.VmPolicy.Builder = StrictMode.VmPolicy.Builder()
-			StrictMode.setVmPolicy(builder.build())
-		}
 
 		RxJavaPlugins.setErrorHandler { e: Throwable? -> Timber.tag("CryptomatorApp").e(e, "BaseErrorHandler detected a problem") }
 	}
@@ -125,7 +119,6 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 				cryptoServiceBinder = service as CryptorsService.Binder
 				cryptoServiceBinder?.let {
 					appCryptors.setDelegate(it.cryptors())
-					it.setFileUtil(applicationComponent.fileUtil())
 				}
 				updateService()
 			}
@@ -147,12 +140,13 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 			override fun onServiceConnected(name: ComponentName, service: IBinder) {
 				Timber.tag("App").i("IAP Billing service connected")
 				iapBillingServiceBinder = service as IapBillingService.Binder
-				iapBillingServiceBinder?.init(Companion.applicationContext)
+				iapBillingServiceBinder?.init(_applicationContext)
 				drainPendingProductDetailsCallbacks()
 			}
 
 			override fun onServiceDisconnected(name: ComponentName) {
 				Timber.tag("App").i("IAP Billing service disconnected")
+				pendingProductDetailsCallbacks.markNotReady()
 				iapBillingServiceBinder = null
 			}
 		}, BIND_AUTO_CREATE)
@@ -169,11 +163,13 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 			callback(emptyList())
 			return
 		}
-		iapBillingServiceBinder?.queryProductDetails(callback) ?: pendingProductDetailsCallbacks.enqueue(callback)
+		if (!pendingProductDetailsCallbacks.enqueueUnlessReady(callback)) {
+			iapBillingServiceBinder?.queryProductDetails(callback)
+		}
 	}
 
 	private fun drainPendingProductDetailsCallbacks() {
-		val snapshot = pendingProductDetailsCallbacks.drainSnapshot() ?: return
+		val snapshot = pendingProductDetailsCallbacks.markReadyAndDrain() ?: return
 		iapBillingServiceBinder?.queryProductDetails { products ->
 			snapshot.forEach { it(products) }
 		}
@@ -200,9 +196,10 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 				autoUploadServiceBinder = service as AutoUploadService.Binder
 				autoUploadServiceBinder?.init( //
 					applicationComponent.cloudContentRepository(),  //
+					applicationComponent.vaultDocumentRepository(),  //
 					applicationComponent.fileUtil(),  //
 					applicationComponent.contentResolverUtil(),  //
-					Companion.applicationContext
+					_applicationContext
 				)
 			}
 
@@ -246,6 +243,19 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 		setup()
 	}
 
+	/**
+	 * Makes the bundled Conscrypt the preferred security provider, so every TLS connection of the app (OkHttp as well as
+	 * `HttpsURLConnection`) offers the post-quantum hybrid key exchange X25519MLKEM768. The platform's own TLS stack doesn't
+	 * offer it by default, so servers that require it reject the handshake. Certificate validation stays with the platform.
+	 */
+	private fun installTlsProvider() {
+		try {
+			Security.insertProviderAt(Conscrypt.newProvider(), 1)
+		} catch (e: UnsatisfiedLinkError) {
+			Timber.tag("App").e(e, "Conscrypt has no native library for this device, using the platform TLS provider")
+		}
+	}
+
 	private fun initializeInjector() {
 		applicationComponent = DaggerApplicationComponent.builder() //
 			.applicationModule(ApplicationModule(this)) //
@@ -253,6 +263,7 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 			.repositoryModule(RepositoryModule()) //
 			.cryptorsModule(CryptorsModule(appCryptors)) //
 			.build()
+		applicationComponentInitialized.countDown()
 	}
 
 	private fun cleanupCache() {
@@ -263,10 +274,18 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 		if (BuildConfig.DEBUG) {
 			Timber.plant(DebugLogger())
 		}
-		Timber.plant(ReleaseLogger(Companion.applicationContext))
+		Timber.plant(ReleaseLogger(_applicationContext))
 	}
 
 	override fun getComponent(): ApplicationComponent {
+		return applicationComponent
+	}
+
+	/**
+	 * Content providers are queried as soon as they are published, which can be before [onCreate] has built the component.
+	 */
+	fun awaitComponent(): ApplicationComponent {
+		applicationComponentInitialized.await()
 		return applicationComponent
 	}
 
@@ -308,6 +327,13 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 		localServiceBinder?.suspendLock()
 	}
 
+	/**
+	 * Starts the automatic locking's timeout over, because another app uses a vault.
+	 */
+	fun vaultsUsed() {
+		cryptoServiceBinder?.vaultsUsed()
+	}
+
 	fun unSuspendLock() {
 		val localServiceBinder = cryptoServiceBinder
 		localServiceBinder?.unSuspendLock()
@@ -315,13 +341,18 @@ class CryptomatorApp : MultiDexApplication(), HasComponent<ApplicationComponent>
 
 	companion object {
 
-		private lateinit var applicationContext: Context
+		private lateinit var _applicationContext: Context
+
 		fun applicationContext(): Context {
-			return applicationContext
+			return _applicationContext
+		}
+
+		fun isApplicationContextInitialized(): Boolean {
+			return this::_applicationContext.isInitialized
 		}
 	}
 
 	init {
-		Companion.applicationContext = this
+		_applicationContext = this
 	}
 }
