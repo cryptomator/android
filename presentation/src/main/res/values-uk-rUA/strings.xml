@@ -205,10 +205,10 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Виберіть один із варіантів.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Якщо увімкнено двофакторну автентифікацію, створіть пароль додатку й використовуйте його замість пароля облікового запису.</string>
 	<string name="screen_webdav_settings_disroot_hint">Використовуйте своє ім’я користувача Disroot або адресу електронної пошти, якщо у вас власний домен. Якщо увімкнено двофакторну автентифікацію, створіть пароль додатку й використовуйте його замість пароля облікового запису.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Якщо увімкнено двофакторну автентифікацію, додайте в кінець пароля поточний одноразовий код. Код дійсний протягом 30 хвилин.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Якщо увімкнено двофакторну автентифікацію, додайте в кінець пароля поточний одноразовий код. Код дійсний протягом 60 хвилин.</string>
-	<string name="screen_webdav_settings_icedrive_hint">Для роботи WebDAV потрібен платний тарифний план. Використовуйте ключ доступу WebDAV зі свого облікового запису Icedrive як пароль.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV недоступний на безплатному тарифному плані.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Якщо увімкнено двофакторну автентифікацію, додайте до пароля двокрапку та поточний одноразовий код, наприклад «password:123456». Код дійсний протягом 30 хвилин.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Якщо увімкнено двофакторну автентифікацію, додайте до пароля двокрапку та поточний одноразовий код, наприклад «password:123456». Термін дії коду спливає після 60 хвилин бездіяльності.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive більше не надає доступ до WebDAV новим користувачам. Якщо ваш обліковий запис усе ще має доступ до WebDAV, використовуйте ключ доступу WebDAV зі свого облікового запису Icedrive як пароль.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV недоступний у тарифних планах kSuite Free, kSuite Standard, my kSuite та my kSuite+.</string>
 	<string name="screen_webdav_settings_koofr_hint">Створіть пароль додатку у своєму обліковому записі Koofr і використовуйте його замість пароля облікового запису.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Створіть пароль протоколу WebDAV у налаштуваннях MagentaCLOUD і використовуйте його замість пароля облікового запису.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Створіть токен додатку в розділі «Налаштування» &gt; «Токени додатків» і використовуйте його як пароль. ID простору можна знайти на інформаційній панелі простору.</string>
