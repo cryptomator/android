@@ -197,10 +197,6 @@
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Passwort muss ausgefüllt werden.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
 	<string name="screen_webdav_settings_disroot_hint">Verwende deinen Disroot-Benutzernamen oder – bei eigener Domain – deine E-Mail-Adresse. Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, hänge den aktuellen Zahlencode an dein Passwort an. Der Code bleibt 30 Minuten gültig.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, hänge den aktuellen 2FA-Token an dein Passwort an. Der Token bleibt 60 Minuten gültig.</string>
-	<string name="screen_webdav_settings_icedrive_hint">Für WebDAV ist ein kostenpflichtiger Tarif nötig. Verwende den WebDAV-Access-Key aus deinem Icedrive-Konto als Passwort.</string>
-	<string name="screen_webdav_settings_kdrive_hint">Im kostenlosen Angebot ist WebDAV nicht verfügbar.</string>
 	<string name="screen_webdav_settings_koofr_hint">Erstelle in deinem Koofr-Konto ein App-Passwort und verwende es statt deines Kontopassworts.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Erstelle in den MagentaCLOUD-Einstellungen ein Protokoll-Passwort für WebDAV und verwende es statt deines Kontopassworts.</string>
 	<!-- ## screen: s3 settings -->
