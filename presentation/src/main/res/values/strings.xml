@@ -305,10 +305,10 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Select one of the options.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
 	<string name="screen_webdav_settings_disroot_hint">Use your Disroot username, or your email address if you use your own domain. If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">If two-factor authentication is enabled, append the current one-time code to your password. The code is valid for 30 minutes.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">If two-factor authentication is enabled, append the current one-time code to your password. The code is valid for 60 minutes.</string>
-	<string name="screen_webdav_settings_icedrive_hint">WebDAV requires a paid plan. Use the WebDAV access key from your Icedrive account as password.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV isn\'t available on the free plan.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">If two-factor authentication is enabled, append a colon and the current one-time code to your password, e.g. password:123456. The code is valid for 30 minutes.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">If two-factor authentication is enabled, append a colon and the current one-time code to your password, e.g. password:123456. The code expires after 60 minutes of inactivity.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive no longer offers WebDAV to new users. If your account still has WebDAV access, use the WebDAV access key from your Icedrive account as password.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV isn\'t available with kSuite Free, kSuite Standard, my kSuite, or my kSuite+.</string>
 	<string name="screen_webdav_settings_koofr_hint">Create an app password in your Koofr account and use it instead of your account password.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Create a WebDAV protocol password in your MagentaCLOUD settings and use it instead of your account password.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Create an app token under Settings &gt; App Tokens and use it as password. You find the space ID in the info panel of the space.</string>
