@@ -203,10 +203,6 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Válasszon egyet a lehetőségek közül.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Ha a kétfaktoros hitelesítés engedélyezve van, hozzon létre egy alkalmazásjelszót, és használja azt a fiókja jelszava helyett.</string>
 	<string name="screen_webdav_settings_disroot_hint">Használja a Disroot felhasználónevét vagy az e-mail címét, ha saját domaint használ. Ha a kétfaktoros hitelesítés engedélyezve van, hozzon létre egy alkalmazásjelszót, és használja azt a fiókja jelszava helyett.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Ha a kétfaktoros hitelesítés engedélyezve van, fűzze hozzá az aktuális egyszeri kódot a jelszavához. A kód 30 percig érvényes.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Ha a kétfaktoros hitelesítés engedélyezve van, fűzze hozzá az aktuális egyszeri kódot a jelszavához. A kód 60 percig érvényes.</string>
-	<string name="screen_webdav_settings_icedrive_hint">A WebDAV fizetős csomagot igényel. Használja az Icedrive-fiók WebDAV hozzáférési kulcsát jelszóként.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV nem érhető az ingyenes fiókhoz.</string>
 	<string name="screen_webdav_settings_koofr_hint">Hozzon létre egy alkalmazásjelszót a Koofr-fiókjában, és használja azt a fiók jelszava helyett.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Hozzon létre egy WebDAV protokoll jelszót a MagentaCLOUD beállításaiban, és használja azt a fiók jelszava helyett.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Hozzon létre egy alkalmazástokent a Beállítások &gt; Alkalmazástokenek menüpontban, és használja jelszóként. A tárterület azonosítóját annak információs paneljén találja.</string>
