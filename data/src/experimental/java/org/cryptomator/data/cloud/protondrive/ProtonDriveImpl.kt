@@ -16,6 +16,7 @@ import org.cryptomator.domain.usecases.cloud.Progress
 import org.cryptomator.domain.usecases.cloud.UploadState
 import java.io.IOException
 import java.io.OutputStream
+import java.util.concurrent.locks.ReentrantLock
 import timber.log.Timber
 
 /**
@@ -23,6 +24,9 @@ import timber.log.Timber
  *
  * Lookups trust the path cache. It is kept fresh by Proton's events, read at most once per [ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS]
  * when the repository is used; there is no timer and no recursive traversal. [metadata] and [write] re-read the single node they act on.
+ *
+ * Operations run in parallel. Reading the events is exclusive, so an operation that starts while they are read waits for them to be
+ * applied. A node Proton returned is only cached if the cache didn't change while it was asked for (see [ProtonDriveIdCache.generation]).
  */
 internal class ProtonDriveImpl(
 	private val cloud: ProtonDriveCloud,
@@ -32,14 +36,15 @@ internal class ProtonDriveImpl(
 	private val clock: () -> Long = System::currentTimeMillis
 ) {
 
-	private val syncLock = Any()
+	private val syncLock = ReentrantLock()
 
 	@Volatile
 	private var rootInfo: ProtonNodeInfo? = null
 
-	@Volatile
+	// guarded by syncLock
 	private var eventCursor: String? = null
 
+	// guarded by syncLock
 	private var lastEventSync: Long? = null
 
 	private val gateway: ProtonDriveGateway
@@ -76,12 +81,13 @@ internal class ProtonDriveImpl(
 	fun metadata(file: ProtonDriveFile): ProtonDriveFile? {
 		syncWithEvents()
 		val cached = nodeInfo(file) ?: return null
+		val generation = idCache.generation()
 		val current = currentInfo(file, cached)
 		if (current == null) {
 			idCache.remove(file.path)
 			return null
 		}
-		idCache.add(file.path, current)
+		idCache.add(file.path, current, generation)
 		return ProtonDriveCloudNodeFactory.file(file.parent, current)
 	}
 
@@ -89,15 +95,15 @@ internal class ProtonDriveImpl(
 	fun list(folder: ProtonDriveFolder): List<ProtonDriveNode> {
 		syncWithEvents()
 		val folderInfo = requireNodeInfo(folder)
-		val vanishedChildren = idCache.childPaths(folder.path).toMutableSet()
+		val generation = idCache.generation()
+		val children = LinkedHashMap<String, ProtonNodeInfo>()
 		val result: MutableList<ProtonDriveNode> = ArrayList()
 		gateway.children(folderInfo.uid).filter { !it.isTrashed }.forEach { child ->
 			val node = ProtonDriveCloudNodeFactory.from(folder, child)
-			idCache.add(node.path, child)
-			vanishedChildren.remove(node.path)
+			children[node.path] = child
 			result.add(node)
 		}
-		vanishedChildren.forEach { idCache.remove(it) }
+		idCache.replaceChildren(folder.path, children, generation)
 		return result
 	}
 
@@ -106,8 +112,9 @@ internal class ProtonDriveImpl(
 		syncWithEvents()
 		val parent = folder.parent ?: throw ParentFolderIsNullException(folder.name)
 		val parentUid = existingOrCreatedFolderInfo(parent).uid
+		val generation = idCache.generation()
 		val created = gateway.createFolder(parentUid, folder.name)
-		idCache.add(folder.path, created)
+		idCache.add(folder.path, created, generation)
 		return ProtonDriveCloudNodeFactory.folder(parent, folder.name)
 	}
 
@@ -123,10 +130,13 @@ internal class ProtonDriveImpl(
 		if (nodeInfo(target) != null) {
 			throw CloudNodeAlreadyExistsException(target.name)
 		}
-		val moved = gateway.move(requireNodeInfo(source), requireNodeInfo(targetParent).uid, target.name)
-		idCache.remove(source.path)
+		val sourceInfo = requireNodeInfo(source)
+		val targetParentUid = requireNodeInfo(targetParent).uid
+		val generation = idCache.generation()
+		val moved = gateway.move(sourceInfo, targetParentUid, target.name)
 		val node = ProtonDriveCloudNodeFactory.from(targetParent, moved)
-		idCache.add(node.path, moved)
+		idCache.add(node.path, moved, generation)
+		idCache.remove(source.path)
 		return node
 	}
 
@@ -142,6 +152,7 @@ internal class ProtonDriveImpl(
 			throw CloudNodeAlreadyExistsException(file.name)
 		}
 		val parentInfo = requireNodeInfo(file.parent)
+		val generation = idCache.generation()
 		val modified = data.modifiedDate(context).orElse(null)
 		progressAware.onProgress(Progress.started(UploadState.upload(file)))
 		val progress = { transferred: Long ->
@@ -155,7 +166,7 @@ internal class ProtonDriveImpl(
 			}
 		}
 		progressAware.onProgress(Progress.completed(UploadState.upload(file)))
-		idCache.add(file.path, uploadedFile)
+		idCache.add(file.path, uploadedFile, generation)
 		return ProtonDriveCloudNodeFactory.file(file.parent, uploadedFile)
 	}
 
@@ -208,13 +219,16 @@ internal class ProtonDriveImpl(
 	 */
 	private fun loadNodeInfo(node: ProtonDriveNode, parent: ProtonDriveFolder): ProtonNodeInfo? {
 		val parentInfo = nodeInfo(parent) ?: return null
+		val generation = idCache.generation()
+		val siblings = LinkedHashMap<String, ProtonNodeInfo>()
 		var result: ProtonNodeInfo? = null
 		gateway.children(parentInfo.uid).filter { !it.isTrashed }.forEach { child ->
-			idCache.add(parent.path + "/" + child.name, child)
+			siblings[parent.path + "/" + child.name] = child
 			if (child.name == node.name) {
 				result = child
 			}
 		}
+		idCache.addAll(siblings, generation)
 		return result
 	}
 
@@ -231,18 +245,30 @@ internal class ProtonDriveImpl(
 
 	/**
 	 * Applies Proton's events to the cache, at most once per [ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS]. If they can't be read, the
-	 * cache is cleared instead, so that nothing outdated is trusted.
+	 * cache is cleared instead, so that nothing outdated is trusted. Callers arriving while the events are read wait until they are applied.
 	 */
 	private fun syncWithEvents() {
-		val now = clock()
-		synchronized(syncLock) {
+		try {
+			syncLock.lockInterruptibly()
+		} catch (e: InterruptedException) {
+			Thread.currentThread().interrupt()
+			throw CancellationException(e)
+		}
+		try {
+			val now = clock()
 			val last = lastEventSync
 			if (last != null && now - last < ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS) {
 				return
 			}
 			lastEventSync = now
+			val scopeId = rootInfo().eventScopeId ?: return
+			applyEvents(scopeId)
+		} finally {
+			syncLock.unlock()
 		}
-		val scopeId = rootInfo().eventScopeId ?: return
+	}
+
+	private fun applyEvents(scopeId: String) {
 		try {
 			val events = gateway.events(scopeId, eventCursor)
 			if (events.resetRequired) {

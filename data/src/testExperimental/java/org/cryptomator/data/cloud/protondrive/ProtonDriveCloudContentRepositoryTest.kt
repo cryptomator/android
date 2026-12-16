@@ -27,6 +27,11 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.io.ByteArrayInputStream
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import me.proton.drive.sdk.ProtonDriveSdkException
 import me.proton.drive.sdk.ProtonSdkError
 import me.proton.drive.sdk.entity.NodeUid
@@ -35,6 +40,7 @@ class ProtonDriveCloudContentRepositoryTest {
 
 	private val cloud = ProtonDriveCloud.aProtonDriveCloud().withId(1L).withUserId("userId").withUsername("user@proton.me").build()
 	private val gateway = mock<ProtonDriveGateway>()
+	@Volatile
 	private var now = 0L
 
 	private lateinit var lruCaches: MockedConstruction<LruCache<*, *>>
@@ -220,6 +226,61 @@ class ProtonDriveCloudContentRepositoryTest {
 	}
 
 	@Test
+	fun testOperationArrivingWhileEventsAreReadWaitsForThem() {
+		val a = inTest.folder(root, "a")
+		whenever(gateway.children(ROOT_UID)).thenReturn(listOf(folder("aUid", ROOT_UID, "a")), emptyList())
+		assertThat(inTest.exists(a), `is`(true))
+		val eventsEntered = CountDownLatch(1)
+		val releaseEvents = CountDownLatch(1)
+		whenever(gateway.events(SCOPE, CURSOR)).thenAnswer {
+			eventsEntered.countDown()
+			assertThat(releaseEvents.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+			ProtonDriveEvents("nextCursor", setOf("aUid"), false)
+		}
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+
+		val syncing = start { inTest.exists(a) }
+		assertThat(eventsEntered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+		val arriving = start { inTest.exists(a) }
+		awaitWaitingOrDone(arriving.thread)
+		releaseEvents.countDown()
+
+		assertThat(syncing.get(), `is`(false))
+		// it would still see the evicted folder if it hadn't waited for the events
+		assertThat(arriving.get(), `is`(false))
+		verify(gateway, times(1)).events(SCOPE, CURSOR)
+	}
+
+	@Test
+	fun testListingThatOverlapsAnEventInvalidationIsNotCached() {
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(ProtonDriveEvents("nextCursor", setOf("aUid"), false))
+		assertThat(inTest.exists(root), `is`(true))
+		val listingEntered = CountDownLatch(1)
+		val releaseListing = CountDownLatch(1)
+		val listings = AtomicInteger()
+		whenever(gateway.children(ROOT_UID)).thenAnswer {
+			if (listings.incrementAndGet() == 1) {
+				listingEntered.countDown()
+				assertThat(releaseListing.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+				listOf(folder("aUid", ROOT_UID, "a"))
+			} else {
+				emptyList()
+			}
+		}
+
+		val listing = start { inTest.list(root).map { it.name } }
+		assertThat(listingEntered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		// reads the event for the folder while the listing that still contains it is in flight
+		assertThat(inTest.exists(inTest.folder(root, "x")), `is`(false))
+		releaseListing.countDown()
+
+		assertThat(listing.get(), `is`(listOf("a")))
+		assertThat(inTest.exists(inTest.folder(root, "a")), `is`(false))
+		verify(gateway, times(3)).children(ROOT_UID)
+	}
+
+	@Test
 	fun testAuthenticationExceptionReachesTheCallerUnchanged() {
 		val failure = WrongCredentialsException(cloud)
 		whenever(gateway.children(ROOT_UID)).thenThrow(failure)
@@ -227,6 +288,31 @@ class ProtonDriveCloudContentRepositoryTest {
 		val thrown = assertThrows(WrongCredentialsException::class.java) { inTest.list(root) }
 
 		assertSame(failure, thrown)
+	}
+
+	private fun <T> start(block: () -> T): Started<T> {
+		val task = FutureTask(Callable { block() })
+		val thread = Thread(task)
+		thread.start()
+		return Started(task, thread)
+	}
+
+	/**
+	 * Waits until [thread] is parked, as it is when it waits for the events, or has finished.
+	 */
+	private fun awaitWaitingOrDone(thread: Thread) {
+		val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS)
+		while (thread.state != Thread.State.WAITING && thread.state != Thread.State.TERMINATED) {
+			assertThat(System.nanoTime() < deadline, `is`(true))
+			Thread.sleep(1)
+		}
+	}
+
+	private class Started<T>(private val task: FutureTask<T>, val thread: Thread) {
+
+		fun get(): T {
+			return task.get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+		}
 	}
 
 	private fun dataSource(): DataSource {
@@ -263,6 +349,7 @@ class ProtonDriveCloudContentRepositoryTest {
 		private const val ROOT_UID = "rootUid"
 		private const val SCOPE = "scope"
 		private const val CURSOR = "cursor"
+		private const val TIMEOUT_SECONDS = 10L
 		private val ROOT = ProtonNodeInfo(ROOT_UID, null, "", true, null, null, null, false, SCOPE)
 	}
 }

@@ -208,7 +208,7 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 		return try {
 			ProtonBlocking.run(block)
 		} catch (e: Exception) {
-			httpClient.takeAuthenticationFailure()?.let { throw it }
+			httpClient.authenticationFailure()?.let { throw it }
 			throw e
 		}
 	}

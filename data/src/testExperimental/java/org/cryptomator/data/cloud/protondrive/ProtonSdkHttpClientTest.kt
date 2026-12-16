@@ -5,10 +5,18 @@ import org.cryptomator.domain.exception.authentication.WrongCredentialsException
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.CoreMatchers.nullValue
 import org.hamcrest.MatcherAssert.assertThat
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.io.ByteArrayInputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import me.proton.drive.sdk.SdkHttpRequest
 import me.proton.drive.sdk.SdkHttpRequestType
@@ -26,11 +34,11 @@ class ProtonSdkHttpClientTest {
 	fun testApiRequestCarriesTheSessionAndTheAppVersion() {
 		responses.add(200, "{}")
 
-		execute(SdkHttpRequest(SdkHttpRequestType.API, "GET", "$API/drive/volumes", mapOf("Accept" to "application/vnd.protonmail.v1+json"), null, 0))
+		execute(SdkHttpRequest(SdkHttpRequestType.API, "GET", "$API/drive/volumes", mapOf("Accept" to "application/vnd.protonmail.v1+json") + SDK_SESSION_HEADERS, null, 0))
 
 		val request = responses.requests.single().request
-		assertThat(request.header("x-pm-uid"), `is`("uid"))
-		assertThat(request.header("Authorization"), `is`("Bearer accessToken"))
+		assertThat(request.headers("x-pm-uid"), `is`(listOf("uid")))
+		assertThat(request.headers("Authorization"), `is`(listOf("Bearer accessToken")))
 		assertThat(request.header("x-pm-appversion"), `is`(ProtonAppVersion.current))
 		assertThat(request.header("Accept"), `is`("application/vnd.protonmail.v1+json"))
 	}
@@ -40,13 +48,28 @@ class ProtonSdkHttpClientTest {
 		responses.add(200)
 		responses.add(200)
 
-		execute(SdkHttpRequest(SdkHttpRequestType.STORAGE_DOWNLOAD, "GET", "https://storage.proton.me/blocks/block", emptyMap(), null, 0))
-		execute(SdkHttpRequest(SdkHttpRequestType.API, "GET", "http://drive-api.proton.me/drive/volumes", emptyMap(), null, 0))
+		execute(SdkHttpRequest(SdkHttpRequestType.STORAGE_DOWNLOAD, "GET", "https://storage.proton.me/blocks/block", SDK_SESSION_HEADERS, null, 0))
+		execute(SdkHttpRequest(SdkHttpRequestType.API, "GET", "http://drive-api.proton.me/drive/volumes", SDK_SESSION_HEADERS, null, 0))
 
+		assertThat(responses.requestCount, `is`(2))
 		responses.requests.forEach {
 			assertThat(it.request.header("x-pm-uid"), `is`(nullValue()))
 			assertThat(it.request.header("Authorization"), `is`(nullValue()))
 		}
+		assertThat(sessions.currentCount, `is`(0))
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = SdkHttpRequestType::class, names = ["API"], mode = EnumSource.Mode.EXCLUDE)
+	fun testStorageRequestsToTheApiHostCarryNoSession(type: SdkHttpRequestType) {
+		responses.add(200)
+
+		execute(SdkHttpRequest(type, "POST", "$API/storage/blocks", SDK_SESSION_HEADERS, ByteArrayInputStream(ByteArray(3)), 3))
+
+		val request = responses.requests.single().request
+		assertThat(request.header("x-pm-uid"), `is`(nullValue()))
+		assertThat(request.header("Authorization"), `is`(nullValue()))
+		assertThat(sessions.currentCount, `is`(0))
 	}
 
 	@Test
@@ -78,7 +101,7 @@ class ProtonSdkHttpClientTest {
 	}
 
 	@Test
-	fun testFailedRefreshEndsWithA401AndIsReported() {
+	fun testFailedRefreshEndsWithA401AndSticksUntilTheSessionIsReplaced() {
 		val failure = WrongCredentialsException(cloud)
 		sessions.refreshFailure = failure
 		responses.add(401)
@@ -87,8 +110,55 @@ class ProtonSdkHttpClientTest {
 
 		assertThat(response.statusCode, `is`(401))
 		assertThat(responses.requestCount, `is`(1))
-		assertThat(inTest.takeAuthenticationFailure() === failure, `is`(true))
-		assertThat(inTest.takeAuthenticationFailure(), `is`(nullValue()))
+		assertSame(failure, inTest.authenticationFailure())
+		assertSame(failure, inTest.authenticationFailure())
+
+		val afterFailure = execute(apiPost("{}"))
+
+		assertThat(afterFailure.statusCode, `is`(401))
+		assertThat(responses.requestCount, `is`(1))
+		assertThat(sessions.refreshCount, `is`(1))
+		assertSame(failure, inTest.authenticationFailure())
+
+		sessions.session = ProtonSession("newUid", "newAccessToken", "newRefreshToken")
+		responses.add(200)
+
+		val afterLogin = execute(apiPost("{}"))
+
+		assertThat(afterLogin.statusCode, `is`(200))
+		assertThat(responses.requests.last().request.header("x-pm-uid"), `is`("newUid"))
+		assertThat(inTest.authenticationFailure(), `is`(nullValue()))
+	}
+
+	@Test
+	fun testFailedLoadingOfTheSessionEndsWithA401WithoutSendingTheRequest() {
+		val failure = WrongCredentialsException(cloud)
+		sessions.currentFailure = failure
+
+		val response = execute(apiPost("{}"))
+
+		assertThat(response.statusCode, `is`(401))
+		assertThat(responses.requestCount, `is`(0))
+		assertSame(failure, inTest.authenticationFailure())
+	}
+
+	@Test
+	fun testConcurrentlyFailingCallsAllSeeTheAuthenticationFailure() {
+		val failure = WrongCredentialsException(cloud)
+		sessions.refreshFailure = failure
+		sessions.refreshGate = CountDownLatch(2)
+		responses.add(401)
+		responses.add(401)
+
+		val codes = runBlocking(Dispatchers.IO) {
+			listOf(async { inTest.execute(apiPost("{}")) }, async { inTest.execute(apiPost("{}")) }).awaitAll().map { it.statusCode }
+		}
+
+		assertThat(codes, `is`(listOf(401, 401)))
+		assertThat(sessions.refreshCount, `is`(2))
+		// each failed SDK call asks for the failure, and none of them consumes it for the other
+		assertSame(failure, inTest.authenticationFailure())
+		assertSame(failure, inTest.authenticationFailure())
 	}
 
 	@Test
@@ -148,16 +218,42 @@ class ProtonSdkHttpClientTest {
 
 	private class FakeSessions : ProtonSessionProvider {
 
-		private var session = ProtonSession("uid", "accessToken", "refreshToken")
-		var refreshCount = 0
+		@Volatile
+		var session = ProtonSession("uid", "accessToken", "refreshToken")
+
+		@Volatile
+		var currentFailure: RuntimeException? = null
+
+		@Volatile
 		var refreshFailure: RuntimeException? = null
 
+		/**
+		 * Holds each refresh until as many refreshes as the gate counts are running.
+		 */
+		@Volatile
+		var refreshGate: CountDownLatch? = null
+
+		private val currents = AtomicInteger()
+		private val refreshes = AtomicInteger()
+
+		val currentCount: Int
+			get() = currents.get()
+
+		val refreshCount: Int
+			get() = refreshes.get()
+
 		override fun current(): ProtonSession {
+			currents.incrementAndGet()
+			currentFailure?.let { throw it }
 			return session
 		}
 
 		override fun refresh(rejected: ProtonSession): ProtonSession {
-			refreshCount++
+			refreshes.incrementAndGet()
+			refreshGate?.let { gate ->
+				gate.countDown()
+				assertThat(gate.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+			}
 			refreshFailure?.let { throw it }
 			session = ProtonSession("refreshedUid", "refreshedAccessToken", "refreshedRefreshToken")
 			return session
@@ -167,5 +263,7 @@ class ProtonSdkHttpClientTest {
 	companion object {
 
 		private const val API = "https://drive-api.proton.me"
+		private const val TIMEOUT_SECONDS = 10L
+		private val SDK_SESSION_HEADERS = mapOf("Authorization" to "Bearer sdkAccessToken", "x-pm-uid" to "sdkUid")
 	}
 }

@@ -33,46 +33,71 @@ import okio.source
  * The SDK retries API requests on 429 and 5xx itself, so they are passed through unchanged. It never refreshes the session, so a 401 from
  * the API is answered by refreshing the session once and replaying the request. API request bodies are small and buffered for that;
  * storage bodies are streamed and never replayed.
+ *
+ * The session headers are sent only with API requests to Proton's API host. `Authorization` and `x-pm-uid` headers coming from the SDK
+ * are never passed on.
+ *
+ * Once the session can't be loaded or renewed, the failure sticks until the session provider returns another session: until then API
+ * requests end with a 401 without being sent, and [authenticationFailure] reports the failure to every SDK call that fails.
  */
 internal class ProtonSdkHttpClient(private val httpClient: OkHttpClient, private val sessions: ProtonSessionProvider) : SdkHttpClient {
 
-	private val authenticationFailure = AtomicReference<RuntimeException?>()
+	private val authenticationFailure = AtomicReference<AuthenticationFailure?>()
 
 	override suspend fun execute(request: SdkHttpRequest): SdkHttpResponse {
 		val url = request.url.toHttpUrl()
-		val authorized = ProtonDriveHttpClient.isApiUrl(url)
-		val replayable = authorized && request.type == SdkHttpRequestType.API
 		val body = requestBody(request)
-		var session = if (authorized) {
-			sessionOrNull { sessions.current() } ?: return unauthorized()
-		} else {
-			null
+		if (request.type != SdkHttpRequestType.API || !ProtonDriveHttpClient.isApiUrl(url)) {
+			return toSdkResponse(call(toOkHttpRequest(request, url, body, null)))
 		}
+		var session = currentSessionOrNull() ?: return unauthorized()
 		var response = call(toOkHttpRequest(request, url, body, session))
-		if (response.code == 401 && replayable && session != null) {
+		if (response.code == 401) {
 			response.close()
-			val rejected: ProtonSession = session
-			session = sessionOrNull { sessions.refresh(rejected) } ?: return unauthorized()
+			session = refreshedSessionOrNull(session) ?: return unauthorized()
 			response = call(toOkHttpRequest(request, url, body, session))
 		}
 		return toSdkResponse(response)
 	}
 
 	/**
-	 * Returns and clears the authentication failure that made a request end with a 401, so that callers can report it instead of the
-	 * SDK's error.
+	 * Returns the authentication failure that makes API requests end with a 401, so that callers can report it instead of the SDK's error.
+	 * It is kept until the session is replaced, so every call that failed because of it gets it.
 	 */
-	fun takeAuthenticationFailure(): RuntimeException? {
-		return authenticationFailure.getAndSet(null)
+	fun authenticationFailure(): AuthenticationException? {
+		return authenticationFailure.get()?.exception
 	}
 
-	private suspend fun sessionOrNull(load: () -> ProtonSession): ProtonSession? {
+	private suspend fun currentSessionOrNull(): ProtonSession? {
+		val session = loadSession(null) { sessions.current() } ?: return null
+		val failure = authenticationFailure.get() ?: return session
+		if (failure.session != null && sameSession(failure.session, session)) {
+			return null
+		}
+		// the session was replaced since it failed
+		authenticationFailure.compareAndSet(failure, null)
+		return session
+	}
+
+	private suspend fun refreshedSessionOrNull(rejected: ProtonSession): ProtonSession? {
+		val failure = authenticationFailure.get()
+		if (failure?.session != null && sameSession(failure.session, rejected)) {
+			return null
+		}
+		return loadSession(rejected) { sessions.refresh(rejected) }
+	}
+
+	private suspend fun loadSession(failingSession: ProtonSession?, load: () -> ProtonSession): ProtonSession? {
 		return try {
 			withContext(Dispatchers.IO) { load() }
 		} catch (e: AuthenticationException) {
-			authenticationFailure.set(e)
+			authenticationFailure.set(AuthenticationFailure(failingSession, e))
 			null
 		}
+	}
+
+	private fun sameSession(a: ProtonSession, b: ProtonSession): Boolean {
+		return a.uid == b.uid && a.accessToken == b.accessToken
 	}
 
 	private fun unauthorized(): SdkHttpResponse {
@@ -95,7 +120,7 @@ internal class ProtonSdkHttpClient(private val httpClient: OkHttpClient, private
 	private fun toOkHttpRequest(request: SdkHttpRequest, url: HttpUrl, body: RequestBody?, session: ProtonSession?): Request {
 		val builder = Request.Builder().url(url).method(request.method.uppercase(), body)
 		request.headers.forEach { (name, value) ->
-			if (!name.equals("Content-Type", ignoreCase = true) && !name.equals("Content-Length", ignoreCase = true)) {
+			if (HEADERS_NOT_PASSED_ON.none { it.equals(name, ignoreCase = true) }) {
 				builder.header(name, value)
 			}
 		}
@@ -152,10 +177,16 @@ internal class ProtonSdkHttpClient(private val httpClient: OkHttpClient, private
 		}
 	}
 
+	/**
+	 * [exception] happened while renewing [session], or while loading the current session if [session] is `null`.
+	 */
+	private class AuthenticationFailure(val session: ProtonSession?, val exception: AuthenticationException)
+
 	companion object {
 
 		const val UID_HEADER = "x-pm-uid"
 
 		private val METHODS_WITHOUT_BODY = setOf("GET", "HEAD")
+		private val HEADERS_NOT_PASSED_ON = listOf("Content-Type", "Content-Length", "Authorization", UID_HEADER)
 	}
 }
