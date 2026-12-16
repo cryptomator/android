@@ -77,6 +77,11 @@ android {
 		accrescent {
 			dimension "version"
 		}
+
+		experimental {
+			dimension "version"
+			minSdkVersion 29
+		}
 	}
 
 	sourceSets {
@@ -108,7 +113,11 @@ android {
 			java.srcDirs = ['src/main/java/', 'src/apiKey/java/', 'src/fdroidAccrescent/java/']
 		}
 
-		['testPlaystore', 'testPlaystoreiap', 'testApkstore', 'testFdroid', 'testAccrescent'].each { testSourceSet ->
+		experimental {
+			java.srcDirs = ['src/main/java/', 'src/apiKey/java/', 'src/experimental/java/']
+		}
+
+		['testPlaystore', 'testPlaystoreiap', 'testApkstore', 'testFdroid', 'testAccrescent', 'testExperimental'].each { testSourceSet ->
 			getByName(testSourceSet).java.srcDirs += 'src/testApiKey/java/'
 		}
 	}
@@ -133,7 +142,7 @@ configurations.all {
 
 dependencies {
 	def dependencies = rootProject.ext.dependencies
-	def cloudFlavors = ['playstore', 'playstoreiap', 'apkstore', 'fdroid', 'accrescent']
+	def cloudFlavors = ['playstore', 'playstoreiap', 'apkstore', 'fdroid', 'accrescent', 'experimental']
 	def googleFlavors = ['playstore', 'playstoreiap', 'apkstore']
 	def addToFlavors = { flavors, dep, Closure config = null ->
 		flavors.each { flavor ->
@@ -170,6 +179,11 @@ dependencies {
 	addToFlavors(cloudFlavors, dependencies.msgraph)
 
 	addToFlavors(cloudFlavors, dependencies.pcloud)
+
+	// Proton Drive, experimental flavor only (GPL-3.0 according to the POMs, kept out of every store build)
+	experimentalImplementation dependencies.protonDriveSdk
+	experimentalImplementation dependencies.protonGolib
+	experimentalImplementation dependencies.kotlinxCoroutines
 
 	implementation dependencies.stax
 	api dependencies.minIo

@@ -7,6 +7,7 @@ import org.cryptomator.data.db.mappers.CloudEntityMapper
 import org.cryptomator.domain.BoxCloud
 import org.cryptomator.domain.CloudType
 import org.cryptomator.domain.PCloud
+import org.cryptomator.domain.ProtonDriveCloud
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.CoreMatchers.nullValue
 import org.hamcrest.MatcherAssert.assertThat
@@ -49,6 +50,17 @@ class CloudRepositoryImplTest {
 	}
 
 	@Test
+	fun testStoringProtonDriveCloudKeepsStoredSession() {
+		whenever(cloudDao.load(9L)).thenReturn(storedProtonDriveEntity())
+
+		inTest.store(ProtonDriveCloud.aProtonDriveCloud().withId(9L).withUserId("userId").withUsername("new@proton.me").build())
+
+		val entity = storedEntity()
+		assertThat(entity.accessToken, `is`("encryptedSession"))
+		assertThat(entity.username, `is`("new@proton.me"))
+	}
+
+	@Test
 	fun testStoringOtherCloudStoresItsToken() {
 		inTest.store(PCloud.aPCloud().withId(8L).withAccessToken("pCloudToken").withUrl("api.pcloud.com").withUsername("user@example.com").build())
 
@@ -68,6 +80,16 @@ class CloudRepositoryImplTest {
 		entity.accessToken = "rotatedTokens"
 		entity.url = "userId"
 		entity.username = "user@example.com"
+		return entity
+	}
+
+	private fun storedProtonDriveEntity(): CloudEntity {
+		val entity = CloudEntity()
+		entity.id = 9L
+		entity.type = CloudType.PROTON_DRIVE.name
+		entity.accessToken = "encryptedSession"
+		entity.url = "userId"
+		entity.username = "user@proton.me"
 		return entity
 	}
 }

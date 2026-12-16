@@ -11,6 +11,7 @@ import org.cryptomator.presentation.model.GoogleDriveCloudModel
 import org.cryptomator.presentation.model.LocalStorageModel
 import org.cryptomator.presentation.model.OnedriveCloudModel
 import org.cryptomator.presentation.model.PCloudModel
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.SharepointCloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
@@ -32,6 +33,7 @@ class CloudModelMapper @Inject constructor() : ModelMapper<CloudModel, Cloud>() 
 			CloudType.SHAREPOINT -> SharepointCloudModel(domainObject)
 			CloudType.PCLOUD -> PCloudModel(domainObject)
 			CloudType.BOX -> BoxCloudModel(domainObject)
+			CloudType.PROTON_DRIVE -> ProtonDriveCloudModel(domainObject)
 			CloudType.S3 -> S3CloudModel(domainObject)
 			CloudType.CRYPTO -> CryptoCloudModel(domainObject)
 			CloudType.WEBDAV -> WebDavCloudModel(domainObject)

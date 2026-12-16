@@ -47,6 +47,8 @@ class ChooseCloudServicePresenter @Inject constructor( //
 			cloudTypeModels.remove(CloudTypeModel.PCLOUD)
 			cloudTypeModels.remove(CloudTypeModel.BOX)
 		}
+		// offered once its login screen exists
+		cloudTypeModels.remove(CloudTypeModel.PROTON_DRIVE)
 
 		view?.render(cloudTypeModels)
 	}
