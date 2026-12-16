@@ -35,19 +35,23 @@ import okio.source
  * storage bodies are streamed and never replayed.
  *
  * The session headers are sent only with API requests to Proton's API host. `Authorization` and `x-pm-uid` headers coming from the SDK
- * are never passed on.
+ * are never passed on. The client from [ProtonDriveHttpClient.create] removes the session headers again from redirects that leave the host.
  *
  * Once the session can't be loaded or renewed, the failure sticks until the session provider returns another session: until then API
  * requests end with a 401 without being sent, and [authenticationFailure] reports the failure to every SDK call that fails.
  */
-internal class ProtonSdkHttpClient(private val httpClient: OkHttpClient, private val sessions: ProtonSessionProvider) : SdkHttpClient {
+internal class ProtonSdkHttpClient(
+	private val httpClient: OkHttpClient,
+	private val sessions: ProtonSessionProvider,
+	private val isApiUrl: (HttpUrl) -> Boolean = ProtonDriveHttpClient::isApiUrl
+) : SdkHttpClient {
 
 	private val authenticationFailure = AtomicReference<AuthenticationFailure?>()
 
 	override suspend fun execute(request: SdkHttpRequest): SdkHttpResponse {
 		val url = request.url.toHttpUrl()
 		val body = requestBody(request)
-		if (request.type != SdkHttpRequestType.API || !ProtonDriveHttpClient.isApiUrl(url)) {
+		if (request.type != SdkHttpRequestType.API || !isApiUrl(url)) {
 			return toSdkResponse(call(toOkHttpRequest(request, url, body, null)))
 		}
 		var session = currentSessionOrNull() ?: return unauthorized()

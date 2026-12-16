@@ -28,7 +28,10 @@ internal object ProtonDriveHttpClient {
 		return url.isHttps && url.host == API_HOST
 	}
 
-	fun create(): OkHttpClient {
+	/**
+	 * @param isApiUrl decides which requests may carry the session headers; tests replace it to use a local server
+	 */
+	fun create(isApiUrl: (HttpUrl) -> Boolean = ProtonDriveHttpClient::isApiUrl): OkHttpClient {
 		return OkHttpClient() //
 			.newBuilder() //
 			.connectTimeout(NetworkTimeout.CONNECTION.timeout, NetworkTimeout.CONNECTION.unit) //
@@ -36,12 +39,28 @@ internal object ProtonDriveHttpClient {
 			.writeTimeout(NetworkTimeout.WRITE.timeout, NetworkTimeout.WRITE.unit) //
 			.addInterceptor(UserAgentInterceptor()) //
 			.addInterceptor(appVersionInterceptor()) //
+			.addNetworkInterceptor(sessionHeaderBoundary(isApiUrl)) //
 			.build()
 	}
 
 	private fun appVersionInterceptor(): Interceptor {
 		return Interceptor { chain ->
 			chain.proceed(chain.request().newBuilder().header(ProtonAppVersion.HEADER, ProtonAppVersion.current).build())
+		}
+	}
+
+	/**
+	 * Removes the session headers from every request that doesn't go to the API host. As a network interceptor it sees each redirect hop:
+	 * OkHttp drops `Authorization` when a redirect leaves the host, but keeps `x-pm-uid`.
+	 */
+	private fun sessionHeaderBoundary(isApiUrl: (HttpUrl) -> Boolean): Interceptor {
+		return Interceptor { chain ->
+			val request = chain.request()
+			if (isApiUrl(request.url)) {
+				chain.proceed(request)
+			} else {
+				chain.proceed(request.newBuilder().removeHeader(ProtonSdkHttpClient.UID_HEADER).removeHeader("Authorization").build())
+			}
 		}
 	}
 }

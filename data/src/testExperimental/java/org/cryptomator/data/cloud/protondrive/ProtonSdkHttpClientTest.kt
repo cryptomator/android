@@ -21,6 +21,9 @@ import kotlinx.coroutines.runBlocking
 import me.proton.drive.sdk.SdkHttpRequest
 import me.proton.drive.sdk.SdkHttpRequestType
 import me.proton.drive.sdk.SdkHttpResponse
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.HttpUrl
 
 class ProtonSdkHttpClientTest {
 
@@ -70,6 +73,37 @@ class ProtonSdkHttpClientTest {
 		assertThat(request.header("x-pm-uid"), `is`(nullValue()))
 		assertThat(request.header("Authorization"), `is`(nullValue()))
 		assertThat(sessions.currentCount, `is`(0))
+	}
+
+	@Test
+	fun testRedirectToAnotherHostCarriesNoSession() {
+		val apiServer = MockWebServer()
+		val otherServer = MockWebServer()
+		try {
+			apiServer.start()
+			otherServer.start()
+			val apiUrl = apiServer.url("/drive/volumes").newBuilder().host("127.0.0.1").build()
+			val otherUrl = otherServer.url("/elsewhere").newBuilder().host("localhost").build()
+			apiServer.enqueue(MockResponse.Builder().code(302).addHeader("Location", otherUrl.toString()).build())
+			otherServer.enqueue(MockResponse.Builder().code(200).build())
+			// the local server stands in for Proton's API host
+			val isApiUrl = { url: HttpUrl -> url.host == apiUrl.host && url.port == apiUrl.port }
+			val client = ProtonSdkHttpClient(ProtonDriveHttpClient.create(isApiUrl), sessions, isApiUrl)
+
+			val response = runBlocking { client.execute(SdkHttpRequest(SdkHttpRequestType.API, "GET", apiUrl.toString(), emptyMap(), null, 0)) }
+			response.body?.close()
+
+			assertThat(response.statusCode, `is`(200))
+			val toApi = apiServer.takeRequest()
+			assertThat(toApi.headers["x-pm-uid"], `is`("uid"))
+			assertThat(toApi.headers["Authorization"], `is`("Bearer accessToken"))
+			val redirected = otherServer.takeRequest()
+			assertThat(redirected.headers["x-pm-uid"], `is`(nullValue()))
+			assertThat(redirected.headers["Authorization"], `is`(nullValue()))
+		} finally {
+			apiServer.close()
+			otherServer.close()
+		}
 	}
 
 	@Test

@@ -1,12 +1,13 @@
 package org.cryptomator.data.cloud.protondrive
 
 import android.content.Context
+import android.os.SystemClock
 import org.cryptomator.data.cloud.InterceptingCloudContentRepository
 import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.exception.CancellationException
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
-import org.cryptomator.domain.exception.FatalBackendException
+import org.cryptomator.domain.exception.NetworkConnectionException
 import org.cryptomator.domain.exception.authentication.AuthenticationException
 import org.cryptomator.domain.repository.CloudContentRepository
 import org.cryptomator.domain.usecases.ProgressAware
@@ -17,7 +18,7 @@ import org.cryptomator.util.ExceptionUtil
 import java.io.IOException
 import java.io.OutputStream
 
-internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gateways: ProtonDriveGatewayProvider, context: Context, clock: () -> Long = System::currentTimeMillis) :
+internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gateways: ProtonDriveGatewayProvider, context: Context, clock: () -> Long = SystemClock::elapsedRealtime) :
 	InterceptingCloudContentRepository<ProtonDriveCloud, ProtonDriveNode, ProtonDriveFolder, ProtonDriveFile>(Intercepted(cloud, gateways, context, clock)) {
 
 	@Throws(BackendException::class)
@@ -62,7 +63,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			return try {
 				impl.exists(node)
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -71,7 +72,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			return try {
 				impl.metadata(file)
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -80,7 +81,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			return try {
 				impl.list(folder)
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -118,7 +119,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 				}
 				throw e
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -127,7 +128,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			try {
 				impl.read(file, data, progressAware)
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -136,7 +137,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			try {
 				impl.delete(node)
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 
@@ -145,7 +146,7 @@ internal class ProtonDriveCloudContentRepository(cloud: ProtonDriveCloud, gatewa
 			return try {
 				impl.currentAccount()
 			} catch (e: IOException) {
-				throw FatalBackendException(e)
+				throw NetworkConnectionException(e)
 			}
 		}
 

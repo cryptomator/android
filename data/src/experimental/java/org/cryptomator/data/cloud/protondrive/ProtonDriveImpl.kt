@@ -1,6 +1,7 @@
 package org.cryptomator.data.cloud.protondrive
 
 import android.content.Context
+import android.os.SystemClock
 import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.exception.CancellationException
@@ -23,7 +24,7 @@ import timber.log.Timber
  * Maps Cryptomator's path based operations to Proton Drive's node UIDs.
  *
  * Lookups trust the path cache. It is kept fresh by Proton's events, read at most once per [ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS]
- * when the repository is used; there is no timer and no recursive traversal. [metadata] and [write] re-read the single node they act on.
+ * of monotonic time when the repository is used; there is no timer and no recursive traversal. [metadata] and [write] re-read the single node they act on.
  *
  * Operations run in parallel. Reading the events is exclusive, so an operation that starts while they are read waits for them to be
  * applied. A node Proton returned is only cached if the cache didn't change while it was asked for (see [ProtonDriveIdCache.generation]).
@@ -33,7 +34,7 @@ internal class ProtonDriveImpl(
 	private val gateways: ProtonDriveGatewayProvider,
 	private val idCache: ProtonDriveIdCache,
 	private val context: Context,
-	private val clock: () -> Long = System::currentTimeMillis
+	private val clock: () -> Long = SystemClock::elapsedRealtime
 ) {
 
 	private val syncLock = ReentrantLock()
@@ -257,7 +258,8 @@ internal class ProtonDriveImpl(
 		try {
 			val now = clock()
 			val last = lastEventSync
-			if (last != null && now - last < ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS) {
+			// a clock that went back doesn't keep the cache trusted for longer
+			if (last != null && now - last in 0 until ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS) {
 				return
 			}
 			lastEventSync = now

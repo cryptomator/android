@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.LruCache
 import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
+import org.cryptomator.domain.exception.NetworkConnectionException
 import org.cryptomator.domain.exception.authentication.WrongCredentialsException
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
@@ -27,6 +28,8 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
@@ -278,6 +281,40 @@ class ProtonDriveCloudContentRepositoryTest {
 		assertThat(listing.get(), `is`(listOf("a")))
 		assertThat(inTest.exists(inTest.folder(root, "a")), `is`(false))
 		verify(gateway, times(3)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testClockGoingBackReadsTheEventsAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList())
+		now = 2 * ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		inTest.list(root)
+
+		now -= 1
+		inTest.list(root)
+
+		verify(gateway, times(2)).events(any(), anyOrNull())
+	}
+
+	@Test
+	fun testIoFailureWhileListingIsANetworkFailure() {
+		whenever(gateway.children(ROOT_UID)).thenAnswer { throw IOException("connection reset") }
+
+		assertThrows(NetworkConnectionException::class.java) { inTest.list(root) }
+	}
+
+	@Test
+	fun testIoFailureWhileDownloadingIsANetworkFailure() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(listOf(file("fUid", ROOT_UID, "f")))
+		whenever(gateway.download(any(), any(), any())).thenAnswer { throw IOException("connection reset") }
+
+		assertThrows(NetworkConnectionException::class.java) { inTest.read(inTest.file(root, "f"), ByteArrayOutputStream(), ProgressAware.NO_OP_PROGRESS_AWARE_DOWNLOAD) }
+	}
+
+	@Test
+	fun testIoFailureInsideAnSdkFailureIsANetworkFailure() {
+		whenever(gateway.createFolder(ROOT_UID, "folder")).thenThrow(RuntimeException(IOException("connection reset")))
+
+		assertThrows(NetworkConnectionException::class.java) { inTest.create(inTest.folder(root, "folder")) }
 	}
 
 	@Test
