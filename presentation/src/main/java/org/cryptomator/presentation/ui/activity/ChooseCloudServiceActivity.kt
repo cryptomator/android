@@ -2,6 +2,7 @@ package org.cryptomator.presentation.ui.activity
 
 import android.view.MenuItem
 import androidx.fragment.app.Fragment
+import com.google.android.material.snackbar.Snackbar
 import org.cryptomator.generator.Activity
 import org.cryptomator.generator.InjectIntent
 import org.cryptomator.presentation.R
@@ -12,6 +13,7 @@ import org.cryptomator.presentation.model.CloudTypeModel
 import org.cryptomator.presentation.presenter.ChooseCloudServicePresenter
 import org.cryptomator.presentation.ui.activity.view.ChooseCloudServiceView
 import org.cryptomator.presentation.ui.fragment.ChooseCloudServiceFragment
+import org.cryptomator.presentation.ui.snackbar.SnackbarAction
 import javax.inject.Inject
 
 @Activity
@@ -42,5 +44,19 @@ class ChooseCloudServiceActivity : BaseActivity<ActivityLayoutBinding>(ActivityL
 		chooseCloudServiceFragment().render(cloudModels)
 	}
 
+	override fun createSnackbar(messageId: Int, action: SnackbarAction): Snackbar {
+		return super.createSnackbar(messageId, action).addCallback(object : Snackbar.Callback() {
+			override fun onShown(snackbar: Snackbar) {
+				chooseCloudServiceFragmentOrNull()?.reserveSpaceFor(snackbar.view)
+			}
+
+			override fun onDismissed(snackbar: Snackbar, event: Int) {
+				chooseCloudServiceFragmentOrNull()?.reserveSpaceFor(null)
+			}
+		})
+	}
+
 	private fun chooseCloudServiceFragment(): ChooseCloudServiceFragment = getCurrentFragment(R.id.fragment_container) as ChooseCloudServiceFragment
+
+	private fun chooseCloudServiceFragmentOrNull(): ChooseCloudServiceFragment? = getCurrentFragment(R.id.fragment_container) as? ChooseCloudServiceFragment
 }

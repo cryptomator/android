@@ -17,7 +17,7 @@ abstract class PreferenceFragmentCompatLayout : PreferenceFragmentCompat() {
 		val rv = super.onCreateRecyclerView(inflater, parent, savedInstanceState)
 		rv.clipToPadding = false
 		rv.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
-		rv.applyPreferenceInsets(left = true, right = true, bottom = true)
+		rv.applyPreferenceInsets(left = true, right = true)
 		return rv
 	}
 }
