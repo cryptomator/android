@@ -331,7 +331,11 @@ abstract class BaseActivity<VB : ViewBinding>(val bindingFactory: (LayoutInflate
 	}
 
 	override fun showSnackbar(messageId: Int, action: SnackbarAction) {
-		Snackbar.make(snackbarView(), messageId, Snackbar.LENGTH_INDEFINITE).setAction(action.text, action).show()
+		createSnackbar(messageId, action).show()
+	}
+
+	internal open fun createSnackbar(messageId: Int, action: SnackbarAction): Snackbar {
+		return Snackbar.make(snackbarView(), messageId, Snackbar.LENGTH_INDEFINITE).setAction(action.text, action)
 	}
 
 	internal open fun snackbarView(): android.view.View {
