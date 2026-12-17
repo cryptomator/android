@@ -12,6 +12,6 @@ class BottomToolbarLayout @JvmOverloads constructor(
 
 	override fun onAttachedToWindow() {
 		super.onAttachedToWindow()
-		applySystemBarsMargins(end = true, bottom = true)
+		applySystemBarsMargins(end = true)
 	}
 }

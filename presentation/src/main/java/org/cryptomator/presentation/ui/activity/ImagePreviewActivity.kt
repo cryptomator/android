@@ -49,6 +49,9 @@ class ImagePreviewActivity : BaseActivity<ActivityImagePreviewBinding>(ActivityI
 		}
 	}
 
+	// the image fills the screen behind the system bars
+	override fun keepsContentAboveBottomInsets(): Boolean = false
+
 	override fun setupView() {
 		try {
 			val imagePreviewFileStore = presenter.getImagePreviewFileStore(imagePreviewIntent.withImagePreviewFiles())

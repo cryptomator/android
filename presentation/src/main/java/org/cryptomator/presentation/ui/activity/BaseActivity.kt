@@ -33,6 +33,7 @@ import org.cryptomator.presentation.presenter.InstanceStates
 import org.cryptomator.presentation.presenter.Presenter
 import org.cryptomator.presentation.ui.activity.view.View
 import org.cryptomator.presentation.ui.dialog.GenericProgressDialog
+import org.cryptomator.presentation.ui.layout.consumeBottomInsetsAsPadding
 import org.cryptomator.presentation.ui.snackbar.SnackbarAction
 import org.cryptomator.util.SharedPreferencesHandler
 import java.lang.String.format
@@ -76,6 +77,9 @@ abstract class BaseActivity<VB : ViewBinding>(val bindingFactory: (LayoutInflate
 
 		javaClass.getAnnotation(Activity::class.java)?.let {
 			setContentView(binding.root)
+			if (keepsContentAboveBottomInsets()) {
+				findViewById<android.view.View>(android.R.id.content).consumeBottomInsetsAsPadding()
+			}
 
 			Activities.setIntent(this)
 			this.presenter = Activities.initializePresenter(this)
@@ -174,6 +178,9 @@ abstract class BaseActivity<VB : ViewBinding>(val bindingFactory: (LayoutInflate
 	private fun afterIntentInjected() {
 
 	}
+
+	/** Whether the content ends above the navigation bar and the keyboard, `false` lets it draw behind them. */
+	internal open fun keepsContentAboveBottomInsets(): Boolean = true
 
 	internal open fun setupView() {
 

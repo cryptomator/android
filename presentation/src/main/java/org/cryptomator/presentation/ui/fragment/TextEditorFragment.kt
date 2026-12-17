@@ -124,9 +124,9 @@ class TextEditorFragment : BaseFragment<FragmentTextEditorBinding>(FragmentTextE
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
-		binding.textViewWrapper.applySystemBarsPadding(left = true, right = true, bottom = true)
-		binding.scrollThumb.applySystemBarsMargins(end = true, bottom = true)
-		binding.scrollTrack.applySystemBarsMargins(end = true, bottom = true)
+		binding.textViewWrapper.applySystemBarsPadding(left = true, right = true)
+		binding.scrollThumb.applySystemBarsMargins(end = true)
+		binding.scrollTrack.applySystemBarsMargins(end = true)
 		fastScrollCleanup = binding.textViewWrapper.attachFastScrollThumb(binding.scrollThumb, binding.scrollTrack, binding.textEditor)
 		setupCaretAutoScroll()
 	}

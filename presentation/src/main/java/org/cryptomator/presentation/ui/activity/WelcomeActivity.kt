@@ -10,9 +10,6 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import org.cryptomator.generator.Activity
@@ -63,7 +60,6 @@ class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>(ActivityWelcomeBind
 
 	private lateinit var pagerAdapter: WelcomePagerAdapter
 	private val pages = mutableListOf<FragmentPage>()
-	private var navBasePaddingBottom: Int = 0
 
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
@@ -86,13 +82,6 @@ class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>(ActivityWelcomeBind
 				welcomePresenter.onFilteredTouchEventForSecurity()
 			}
 		})
-		navBasePaddingBottom = binding.navigationContainer.paddingBottom
-		ViewCompat.setOnApplyWindowInsetsListener(binding.navigationContainer) { view, insets ->
-			val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-			val extra = (8 * resources.displayMetrics.density).toInt()
-			view.updatePadding(bottom = navBasePaddingBottom + systemBars.bottom + extra)
-			insets
-		}
 
 		setupPages()
 		setupPager()

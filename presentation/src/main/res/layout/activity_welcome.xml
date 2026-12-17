@@ -38,7 +38,7 @@
 			android:paddingStart="16dp"
 			android:paddingTop="8dp"
 			android:paddingEnd="16dp"
-			android:paddingBottom="16dp"
+			android:paddingBottom="24dp"
 			android:clipToPadding="false"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintEnd_toEndOf="parent"
