@@ -199,10 +199,10 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Vyberte jednu z možností.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Ak je povolené dvojfaktorové overenie, vytvorte heslo aplikácie a používajte ho namiesto hesla k účtu.</string>
 	<string name="screen_webdav_settings_disroot_hint">Použite svoje používateľské meno Disroot alebo svoju e-mailovú adresu, ak používate vlastnú doménu. Ak je povolené dvojfaktorové overenie, vytvorte si heslo aplikácie a používajte ho namiesto hesla k účtu.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu aktuálny jednorazový kód. Kód je platný 30 minút.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu aktuálny jednorazový kód. Kód je platný 60 minút.</string>
-	<string name="screen_webdav_settings_icedrive_hint">WebDAV vyžaduje platený program. Ako heslo použite prístupový kľúč WebDAV z vášho účtu Icedrive.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV nie je k dispozícii v bezplatnom pláne.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu dvojbodku a aktuálny jednorazový kód, napr. heslo: 123456. Kód je platný 30 minút.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu dvojbodku a aktuálny jednorazový kód, napr. heslo: 123456. Platnosť kódu vyprší po 60 minútach nečinnosti.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive už neponúka WebDAV novým používateľom. Ak váš účet stále má prístup k WebDAV, použite ako heslo prístupový kľúč WebDAV z vášho účtu Icedrive.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV nie je k dispozícii s kSuite Free, kSuite Standard, my kSuite ani my kSuite+.</string>
 	<string name="screen_webdav_settings_koofr_hint">Vytvorte si heslo aplikácie vo svojom účte Koofr a používajte ho namiesto hesla k účtu.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">V nastaveniach MagentaCLOUD si vytvorte heslo protokolu WebDAV a používajte ho namiesto hesla k účtu.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Vytvorte token aplikácie v časti Nastavenia &gt; Tokeny aplikácií a použite ho ako heslo. ID priestoru nájdete v informačnom paneli priestoru.</string>

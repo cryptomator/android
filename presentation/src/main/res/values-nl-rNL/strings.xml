@@ -203,10 +203,10 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Selecteer een van de opties.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Als tweestapsverificatie is ingeschakeld, maak dan een app-wachtwoord aan en gebruik het in plaats van je accountwachtwoord.</string>
 	<string name="screen_webdav_settings_disroot_hint">Gebruik je Disroot gebruikersnaam of je e-mailadres als je je eigen domein gebruikt. Als tweestapsverificatie is ingeschakeld, maak dan een app-wachtwoord aan en gebruik het in plaats van je accountwachtwoord.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Als tweestapsverificatie is ingeschakeld, voeg dan de huidige eenmalige code toe aan je wachtwoord. De code is 30 minuten geldig.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Als tweestapsverificatie is ingeschakeld, voeg dan de huidige eenmalige code toe aan je wachtwoord. De code is 60 minuten geldig.</string>
-	<string name="screen_webdav_settings_icedrive_hint">WebDAV vereist een betaald abonnement. Gebruik de WebDAV toegangssleutel van uw Icedrive account als wachtwoord.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV is niet beschikbaar bij het gratis abonnement.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Als tweestapsverificatie is ingeschakeld, voeg dan een dubbele punt en de huidige eenmalige code toe aan je wachtwoord, bijv. wachtwoord:123456. De code is 30 minuten geldig.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Als tweestapsverificatie is ingeschakeld, voeg dan een dubbele punt en de huidige eenmalige code toe aan je wachtwoord, bijv. wachtwoord:123456. De code verloopt na 60 minuten inactiviteit.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive biedt niet langer WebDAV aan voor nieuwe gebruikers. Als uw account nog steeds WebDAV toegang heeft, gebruik dan de WebDAV toegangssleutel uit uw Icedrive account als wachtwoord.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV is niet beschikbaar met kSuite Free, kSuite Standard, mijn kSuite, of mijn kSuite+.</string>
 	<string name="screen_webdav_settings_koofr_hint">Maak een app-wachtwoord in uw Koofr account en gebruik het in plaats van uw accountwachtwoord.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Maak een WebDAV protocol wachtwoord in uw MagentaCLOUD instellingen en gebruik het in plaats van uw account wachtwoord.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Maak een app-token aan onder Instellingen &gt; App Tokens en gebruik het als wachtwoord. U vindt de space-ID in het info-paneel van de space.</string>

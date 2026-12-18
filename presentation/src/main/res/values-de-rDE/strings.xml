@@ -187,12 +187,22 @@
 	<string name="screen_webdav_settings_url_port_label">URL</string>
 	<string name="screen_webdav_settings_username_label">Benutzername</string>
 	<string name="screen_webdav_settings_server_label">Serveradresse</string>
+	<string name="screen_webdav_settings_space_id_label">Space-ID</string>
+	<string name="screen_webdav_settings_one_and_one_variant_label">Vertrag</string>
 	<string name="screen_webdav_settings_password_label">Passwort</string>
 	<string name="screen_webdav_settings_done_button_text">Verbinden</string>
 	<string name="screen_webdav_settings_msg_url_must_not_be_empty">URL muss ausgefüllt werden.</string>
 	<string name="screen_webdav_settings_msg_url_is_invalid">URL ist ungültig.</string>
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Benutzername muss ausgefüllt werden.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Passwort muss ausgefüllt werden.</string>
+	<string name="screen_webdav_settings_app_password_with_2fa_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
+	<string name="screen_webdav_settings_disroot_hint">Verwende deinen Disroot-Benutzernamen oder – bei eigener Domain – deine E-Mail-Adresse. Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, hänge einen Doppelpunkt und den aktuellen Zahlencode an dein Passwort an, z. B. passwort:123456. Der Code bleibt 30 Minuten gültig.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, hänge einen Doppelpunkt und den aktuellen 2FA-Token an dein Passwort an, z. B. passwort:123456. Der Token verfällt nach 60 Minuten ohne Aktivität.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive bietet WebDAV für Neukunden nicht mehr an. Falls du noch WebDAV-Zugriff hast, verwende den WebDAV-Access-Key aus deinem Icedrive-Konto als Passwort.</string>
+	<string name="screen_webdav_settings_kdrive_hint">Mit kSuite Free, kSuite Standard, my kSuite und my kSuite+ ist WebDAV nicht verfügbar.</string>
+	<string name="screen_webdav_settings_koofr_hint">Erstelle in deinem Koofr-Konto ein App-Passwort und verwende es statt deines Kontopassworts.</string>
+	<string name="screen_webdav_settings_magentacloud_hint">Erstelle in den MagentaCLOUD-Einstellungen ein Protokoll-Passwort für WebDAV und verwende es statt deines Kontopassworts.</string>
 	<!-- ## screen: s3 settings -->
 	<string name="screen_s3_settings_display_name_label">Anzeigename</string>
 	<string name="screen_s3_settings_access_key_label">Access Key</string>
@@ -200,11 +210,20 @@
 	<string name="screen_s3_settings_bucket_label">Bestehender Bucket</string>
 	<string name="screen_s3_settings_endpoint_label">Endpoint</string>
 	<string name="screen_s3_settings_region_label">Region</string>
+	<string name="screen_s3_settings_other_choice">Andere …</string>
+	<string name="screen_s3_settings_server_label">Serveradresse</string>
+	<string name="screen_s3_settings_account_id_label">Konto-ID</string>
+	<string name="screen_s3_settings_endpoint_name_label">Endpunktname</string>
 	<string name="screen_s3_settings_msg_display_name_not_empty">Der Anzeigename darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_access_key_not_empty">Access Key darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_secret_key_not_empty">Secret Key darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_bucket_not_empty">Bucket darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Endpoint und Region dürfen nicht leer sein</string>
+	<string name="screen_s3_settings_akamai_hint">Den Endpunktnamen findest du in den Details deines Buckets vor .linodeobjects.com.</string>
+	<string name="screen_s3_settings_backblaze_b2_hint">Erstelle einen Application Key und verwende dessen keyID als Access Key und den applicationKey als Secret Key. Mit dem Master Application Key funktioniert es nicht.</string>
+	<string name="screen_s3_settings_cloudflare_r2_hint">Erstelle ein R2-API-Token, um Access Key und Secret Key zu erhalten. Für Buckets mit festgelegter Gerichtsbarkeit ist stattdessen eine S3-Verbindung nötig.</string>
+	<string name="screen_s3_settings_storj_hint">Erstelle in der Storj-Konsole S3-Zugangsdaten (S3 Credentials), um Access Key und Secret Key zu erhalten.</string>
+	<string name="screen_s3_settings_vultr_hint">Den Endpunktnamen findest du im Hostnamen deines Object Storage vor .vultrobjects.com.</string>
 	<!-- ## screen: enter vault name -->
 	<string name="screen_enter_vault_name_msg_name_empty">Tresorname muss ausgefüllt werden.</string>
 	<string name="screen_enter_vault_name_vault_label">Tresorname</string>
