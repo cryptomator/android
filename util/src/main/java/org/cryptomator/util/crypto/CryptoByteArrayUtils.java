@@ -6,6 +6,9 @@ public class CryptoByteArrayUtils {
 		if (encryptedBytesWithIv == null) {
 			throw new IllegalArgumentException("Input array must not be null");
 		}
+		if (ivLength > encryptedBytesWithIv.length) {
+			throw new IllegalArgumentException("ivLength must not exceed input array length");
+		}
 		byte[] bytes = new byte[encryptedBytesWithIv.length - ivLength];
 		System.arraycopy(encryptedBytesWithIv, ivLength, bytes, 0, bytes.length);
 		return bytes;
