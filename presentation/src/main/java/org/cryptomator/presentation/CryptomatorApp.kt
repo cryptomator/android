@@ -9,6 +9,7 @@ import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
 import androidx.appcompat.app.AppCompatDelegate
+import org.conscrypt.Conscrypt
 import org.cryptomator.data.cloud.crypto.Cryptors
 import org.cryptomator.data.cloud.crypto.CryptorsModule
 import org.cryptomator.data.repository.RepositoryModule
@@ -34,6 +35,7 @@ import org.cryptomator.util.FlavorConfig
 import org.cryptomator.util.NoOpActivityLifecycleCallbacks
 import org.cryptomator.util.SharedPreferencesHandler
 import java.lang.ref.WeakReference
+import java.security.Security
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import io.reactivex.plugins.RxJavaPlugins
@@ -59,6 +61,7 @@ class CryptomatorApp : Application(), HasComponent<ApplicationComponent> {
 	override fun onCreate() {
 		super.onCreate()
 		setupLogging()
+		installTlsProvider()
 		val sharedPreferencesHandler = SharedPreferencesHandler(applicationContext())
 
 		@Suppress("KotlinConstantConditions") //
@@ -238,6 +241,19 @@ class CryptomatorApp : Application(), HasComponent<ApplicationComponent> {
 	private fun setupLogging() {
 		setupLoggingFramework()
 		setup()
+	}
+
+	/**
+	 * Makes the bundled Conscrypt the preferred security provider, so every TLS connection of the app (OkHttp as well as
+	 * `HttpsURLConnection`) offers the post-quantum hybrid key exchange X25519MLKEM768. The platform's own TLS stack doesn't
+	 * offer it by default, so servers that require it reject the handshake. Certificate validation stays with the platform.
+	 */
+	private fun installTlsProvider() {
+		try {
+			Security.insertProviderAt(Conscrypt.newProvider(), 1)
+		} catch (e: UnsatisfiedLinkError) {
+			Timber.tag("App").e(e, "Conscrypt has no native library for this device, using the platform TLS provider")
+		}
 	}
 
 	private fun initializeInjector() {

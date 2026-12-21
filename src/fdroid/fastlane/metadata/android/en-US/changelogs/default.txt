@@ -1,3 +1,7 @@
-- Added guided setup for WebDAV and S3 services (37 in total) such as Nextcloud, MagentaCLOUD, HiDrive, Amazon S3, Backblaze B2 and Cloudflare R2
-- Added showing the recovery key of a vault
-- Re-added the workaround for editing files in Microsoft apps, can be enabled in the settings
+- Added support for servers requiring post-quantum TLS key exchange
+- Fixed WebDAV credentials being sent to redirect targets
+- Fixed Hub unlock data being logged on certain unlock errors
+- Fixed black AVIF previews before Android 17, they now open in an external app
+- Fixed license keys with spaces or line breaks being rejected
+- Fixed SharePoint sites on .sharepoint.de being rejected
+- Fixed content hidden behind the navigation bar or keyboard

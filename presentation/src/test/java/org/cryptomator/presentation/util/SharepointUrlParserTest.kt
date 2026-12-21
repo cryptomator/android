@@ -29,7 +29,13 @@ class SharepointUrlParserTest {
 		"https://contoso.sharepoint.com/:x:/s/team/EToken, https://contoso.sharepoint.com/sites/team",
 		"https://contoso.sharepoint.com/:x:/s/team%20a/EToken, https://contoso.sharepoint.com/sites/team%20a",
 		"https://contoso.sharepoint.com/:f:/t/team/EToken, https://contoso.sharepoint.com/teams/team",
-		"https://contoso.sharepoint.com/:li:/s/team/EToken, https://contoso.sharepoint.com/sites/team"
+		"https://contoso.sharepoint.com/:li:/s/team/EToken, https://contoso.sharepoint.com/sites/team",
+		"https://contoso.sharepoint.de/sites/team, https://contoso.sharepoint.de/sites/team",
+		"https://contoso.sharepoint.de/teams/team, https://contoso.sharepoint.de/teams/team",
+		"https://Contoso.SharePoint.DE/Sites/team, https://contoso.sharepoint.de/sites/team",
+		"https://contoso.sharepoint.de/sites/team/Shared%20Documents/Forms/AllItems.aspx, https://contoso.sharepoint.de/sites/team",
+		"https://contoso.sharepoint.de, https://contoso.sharepoint.de",
+		"https://contoso.sharepoint.de/:x:/s/team/EToken, https://contoso.sharepoint.de/sites/team"
 	)
 	fun testSiteUrlOfSharepointLink(url: String, expectedSiteUrl: String) {
 		assertThat(SharepointUrlParser.siteUrlOf(url), `is`(expectedSiteUrl))
@@ -45,6 +51,13 @@ class SharepointUrlParserTest {
 			"https://example.com/sites/team",
 			"https://contoso.sharepoint.com.example.com/sites/team",
 			"https://contoso-my.sharepoint.com/personal/user_contoso_com",
+			"http://contoso.sharepoint.de/sites/team",
+			"https://contoso.sharepoint.de.example.com/sites/team",
+			"https://contoso-my.sharepoint.de/personal/user_contoso_de",
+			"https://contoso.sharepoint.dev/sites/team",
+			"https://contoso.sharepoint.us/sites/team",
+			"https://contoso.sharepoint.cn/sites/team",
+			"https://contoso.sharepoint-mil.us/sites/team",
 			"https://contoso.sharepoint.com/:w:/g/EToken",
 			"https://contoso.sharepoint.com/:fl:/g/contentstorage/EToken",
 			"https://contoso.sharepoint.com/:w:/",

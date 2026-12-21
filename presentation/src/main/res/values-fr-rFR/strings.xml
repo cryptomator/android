@@ -203,10 +203,10 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Sélectionnez l\'une des options.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Si l\'authentification à deux facteurs est activée, créez un mot de passe de l\'application et utilisez-le au lieu du mot de passe de votre compte.</string>
 	<string name="screen_webdav_settings_disroot_hint">Utilisez votre nom d\'utilisateur Disroot, ou votre adresse e-mail si vous utilisez votre propre domaine. Si l\'authentification à deux facteurs est activée, créez un mot de passe de l\'application et utilisez-le au lieu du mot de passe de votre compte.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Si l\'authentification à deux facteurs est activée, ajoutez le code à usage unique actuel à votre mot de passe. Le code est valide pendant 30 minutes.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Si l\'authentification à deux facteurs est activée, ajoutez le code à usage unique actuel à votre mot de passe. Le code est valide pendant 60 minutes.</string>
-	<string name="screen_webdav_settings_icedrive_hint">WebDAV nécessite une offre payante. Utilisez la clé d\'accès WebDAV de votre compte Icedrive comme mot de passe.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV n\'est pas disponible sur l\'offre gratuite.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Si l\'authentification à deux facteurs est activée, ajoutez un deux-points et le code à usage unique actuel à votre mot de passe, par exemple motdepasse:123456. Le code est valide pendant 30 minutes.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Si l\'authentification à deux facteurs est activée, ajoutez un deux-points et le code unique actuel à votre mot de passe, par exemple motdepasse:123456. Le code expire après 60 minutes d\'inactivité.</string>
+	<string name="screen_webdav_settings_icedrive_hint">Icedrive n\'offre plus WebDAV aux nouveaux utilisateurs. Si votre compte a encore accès à WebDAV, utilisez la clé d\'accès WebDAV de votre compte Icedrive comme mot de passe.</string>
+	<string name="screen_webdav_settings_kdrive_hint">WebDAV n\'est pas disponible avec kSuite Free, kSuite Standard, mon kSuite, ou my kSuite+.</string>
 	<string name="screen_webdav_settings_koofr_hint">Créez un mot de passe d\'application dans votre compte Koofr et utilisez-le à la place du mot de passe de votre compte.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Créez un mot de passe de protocole WebDAV dans vos paramètres MagentaCLOUD et utilisez-le à la place du mot de passe de votre compte.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Créez un jeton d\'application dans Paramètres &gt; Jetons d\'application et utilisez-le comme mot de passe. Vous trouverez l\'ID de l\'espace dans le panneau d\'information de l\'espace.</string>

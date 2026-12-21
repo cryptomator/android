@@ -77,7 +77,7 @@
 		<activity
 			android:name=".ui.activity.TextEditorActivity"
 			android:exported="false"
-			android:windowSoftInputMode="stateVisible" />
+			android:windowSoftInputMode="stateVisible|adjustResize" />
 
 		<activity
 			android:name=".ui.activity.SharedFilesActivity"

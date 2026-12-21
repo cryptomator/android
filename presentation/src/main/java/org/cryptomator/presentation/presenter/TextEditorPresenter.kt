@@ -1,10 +1,10 @@
 package org.cryptomator.presentation.presenter
 
+import android.net.Uri
 import org.cryptomator.domain.CloudFile
 import org.cryptomator.domain.di.PerView
 import org.cryptomator.domain.exception.ParentFolderIsNullException
 import org.cryptomator.domain.usecases.DownloadFile
-import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadFilesUseCase
 import org.cryptomator.domain.usecases.cloud.DownloadState
 import org.cryptomator.domain.usecases.cloud.UploadFile
@@ -66,14 +66,14 @@ class TextEditorPresenter @Inject constructor( //
 		}
 		view?.let {
 			it.showProgress(ProgressModel.GENERIC)
-			val uri = fileCacheUtils.tmpFile() //
+			val tmpFile = fileCacheUtils.tmpFile() //
 				.withContent(it.textFileContent) //
 				.create()
-			uploadFile(textFile.get().name, UriBasedDataSource.from(uri))
+			uploadFile(textFile.get().name, tmpFile)
 		}
 	}
 
-	private fun uploadFile(fileName: String, dataSource: DataSource) {
+	private fun uploadFile(fileName: String, tmpFile: Uri) {
 		textFile.get().parent?.let {
 			uploadFilesUseCase //
 				.withParent(it.toCloudNode()) //
@@ -81,12 +81,14 @@ class TextEditorPresenter @Inject constructor( //
 					listOf( //
 						UploadFile.anUploadFile() //
 							.withFileName(fileName) //
-							.withDataSource(dataSource) //
+							.withDataSource(UriBasedDataSource.from(tmpFile)) //
 							.thatIsReplacing(true) //
 							.build() //
 					)
 				).run(object : DefaultProgressAwareResultHandler<List<CloudFile?>, UploadState>() {
 					override fun onFinished() {
+						// the text has been read by now, also when saving it failed
+						fileCacheUtils.deleteTmpFile(tmpFile)
 						view?.showProgress(ProgressModel.COMPLETED)
 						view?.finish()
 						view?.showMessage(R.string.screen_text_editor_save_success)

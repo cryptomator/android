@@ -10,6 +10,8 @@ import org.cryptomator.util.SharedPreferencesHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 
 import java.security.KeyPair;
@@ -182,6 +184,82 @@ public class DoLicenseCheckTest {
 				LicenseCheck result = inTest.execute();
 
 				assertThat(result.mail(), is("stored@example.com"));
+			}
+		}
+	}
+
+	@Nested
+	@DisplayName("Whitespace in the license")
+	class WhitespaceInLicense {
+
+		@ParameterizedTest(name = "[{index}]")
+		@ValueSource(strings = {" ", "\n", "\r\n", "\t", "\u00a0", " \n "})
+		@DisplayName("Whitespace inside and around a valid license is ignored")
+		void whitespaceInValidLicenseIsIgnored(String whitespace) throws Exception {
+			KeyPair keyPair = generateEcKeyPair();
+			String token = signJwt(keyPair, "user@example.com");
+			int middle = token.length() / 2;
+			String pasted = whitespace + token.substring(0, middle) + whitespace + token.substring(middle) + whitespace;
+
+			try (MockedStatic<Algorithm> algorithmMock = mockAlgorithmWithKey(keyPair)) {
+				DoLicenseCheck inTest = testCandidate(pasted);
+				LicenseCheck result = inTest.execute();
+
+				assertThat(result.mail(), is("user@example.com"));
+			}
+			verify(sharedPreferencesHandler).setLicenseToken(token);
+		}
+
+		@Test
+		@DisplayName("Whitespace in a valid license from preferences is ignored")
+		void whitespaceInStoredLicenseIsIgnored() throws Exception {
+			KeyPair keyPair = generateEcKeyPair();
+			String token = signJwt(keyPair, "stored@example.com");
+			when(sharedPreferencesHandler.licenseToken()).thenReturn(token + "\n");
+
+			try (MockedStatic<Algorithm> algorithmMock = mockAlgorithmWithKey(keyPair)) {
+				DoLicenseCheck inTest = testCandidate("");
+				LicenseCheck result = inTest.execute();
+
+				assertThat(result.mail(), is("stored@example.com"));
+			}
+			verify(sharedPreferencesHandler).setLicenseToken(token);
+		}
+
+		@Test
+		@DisplayName("License of only whitespace throws LicenseNotValidException without reading preferences")
+		void whitespaceOnlyLicenseIsNotValid() {
+			DoLicenseCheck inTest = testCandidate(" \n\t");
+
+			assertThrows(LicenseNotValidException.class, inTest::execute);
+			verify(sharedPreferencesHandler, never()).licenseToken();
+			verify(sharedPreferencesHandler, never()).setLicenseToken(any());
+		}
+
+		@Test
+		@DisplayName("Whitespace in a license signed with the wrong key still throws LicenseNotValidException")
+		void whitespaceInLicenseSignedWithWrongKey() throws Exception {
+			KeyPair wrongKeyPair = generateEcKeyPair();
+			String token = signJwt(wrongKeyPair, "attacker@example.com");
+
+			DoLicenseCheck inTest = testCandidate(token + "\n");
+
+			assertThrows(LicenseNotValidException.class, inTest::execute);
+			verify(sharedPreferencesHandler, never()).setLicenseToken(any());
+		}
+
+		@Test
+		@DisplayName("Desktop supporter certificate with whitespace is still detected")
+		void desktopSupporterCertificateWithWhitespaceDetected() throws Exception {
+			KeyPair desktopKeyPair = generateEcKeyPair();
+			String token = signJwt(desktopKeyPair, "supporter@example.com");
+
+			try (MockedStatic<Algorithm> algorithmMock = mockAlgorithmForDesktopCert(desktopKeyPair)) {
+				DoLicenseCheck inTest = testCandidate(token + "\n");
+
+				DesktopSupporterCertificateException exception = assertThrows(
+						DesktopSupporterCertificateException.class, inTest::execute);
+				assertThat(exception.getLicense(), is(token));
 			}
 		}
 	}

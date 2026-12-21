@@ -3,6 +3,7 @@ package org.cryptomator.domain.usecases;
 import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.exceptions.SignatureVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.google.common.base.CharMatcher;
 
 import org.cryptomator.domain.exception.BackendException;
 import org.cryptomator.domain.exception.FatalBackendException;
@@ -33,6 +34,7 @@ public class DoLicenseCheck {
 
 	public LicenseCheck execute() throws BackendException {
 		license = useLicenseOrRetrieveFromPreferences(license);
+		license = CharMatcher.whitespace().removeFrom(license);
 		try {
 			DecodedJWT jwt = AndroidLicenseVerifier.verify(license, AndroidLicenseVerifier.ANDROID_PUB_KEY);
 			sharedPreferencesHandler.setLicenseToken(license);

@@ -32,6 +32,7 @@
 	<string name="error_vault_version_mismatch">A %1$s -ban megadott verzió eltér a %2$s -tól</string>
 	<string name="error_vault_key_invalid">A(z) %1$s nem egyezik a következővel: %2$s</string>
 	<string name="error_vault_config_loading">Általános hiba a tároló konfigjának betöltése közben</string>
+	<string name="error_file_not_found_after_opening_using_3party">A Cryptomatorra való visszatérés után a helyi fájl már nem található meg. Az esetleges módosítások nem vihetők vissza a felhőbe.</string>
 	<string name="error_no_such_bucket">Nem található ilyen adat</string>
 	<string name="error_masterkey_location_not_supported">Az egyéni Masterkey hely választása még nem támogatott</string>
 	<string name="error_interact_with_fdroid_but_fdroid_missing">Nem sikerült kommunikálni az F-Droid alkalmazással. Nincs telepítve?</string>
@@ -202,10 +203,6 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Válasszon egyet a lehetőségek közül.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Ha a kétfaktoros hitelesítés engedélyezve van, hozzon létre egy alkalmazásjelszót, és használja azt a fiókja jelszava helyett.</string>
 	<string name="screen_webdav_settings_disroot_hint">Használja a Disroot felhasználónevét vagy az e-mail címét, ha saját domaint használ. Ha a kétfaktoros hitelesítés engedélyezve van, hozzon létre egy alkalmazásjelszót, és használja azt a fiókja jelszava helyett.</string>
-	<string name="screen_webdav_settings_hidrive_ionos_hint">Ha a kétfaktoros hitelesítés engedélyezve van, fűzze hozzá az aktuális egyszeri kódot a jelszavához. A kód 30 percig érvényes.</string>
-	<string name="screen_webdav_settings_hidrive_strato_hint">Ha a kétfaktoros hitelesítés engedélyezve van, fűzze hozzá az aktuális egyszeri kódot a jelszavához. A kód 60 percig érvényes.</string>
-	<string name="screen_webdav_settings_icedrive_hint">A WebDAV fizetős csomagot igényel. Használja az Icedrive-fiók WebDAV hozzáférési kulcsát jelszóként.</string>
-	<string name="screen_webdav_settings_kdrive_hint">WebDAV nem érhető az ingyenes fiókhoz.</string>
 	<string name="screen_webdav_settings_koofr_hint">Hozzon létre egy alkalmazásjelszót a Koofr-fiókjában, és használja azt a fiók jelszava helyett.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Hozzon létre egy WebDAV protokoll jelszót a MagentaCLOUD beállításaiban, és használja azt a fiók jelszava helyett.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Hozzon létre egy alkalmazástokent a Beállítások &gt; Alkalmazástokenek menüpontban, és használja jelszóként. A tárterület azonosítóját annak információs paneljén találja.</string>
@@ -216,11 +213,30 @@
 	<string name="screen_s3_settings_bucket_label">Meglévő S3-tároló</string>
 	<string name="screen_s3_settings_endpoint_label">Végpont</string>
 	<string name="screen_s3_settings_region_label">Régió</string>
+	<string name="screen_s3_settings_other_choice">Egyéb…</string>
+	<string name="screen_s3_settings_example">pl. %1$s</string>
+	<string name="screen_s3_settings_server_label">Szerver címe</string>
+	<string name="screen_s3_settings_account_id_label">Fiók ID</string>
+	<string name="screen_s3_settings_endpoint_name_label">Végpont neve</string>
 	<string name="screen_s3_settings_msg_display_name_not_empty">A megjelenítendő név nem lehet üres</string>
 	<string name="screen_s3_settings_msg_access_key_not_empty">A hozzáférési Kulcs nem lehet üres</string>
 	<string name="screen_s3_settings_msg_secret_key_not_empty">A titkos kulcs nem lehet üres</string>
 	<string name="screen_s3_settings_msg_bucket_not_empty">Az S3-tároló nem lehet üres</string>
 	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">A végpont vagy a régió nem lehet üres</string>
+	<string name="screen_s3_settings_msg_server_not_empty">A szerver címe nem lehet üres</string>
+	<string name="screen_s3_settings_msg_server_is_invalid">A szerver címe érvénytelen</string>
+	<string name="screen_s3_settings_msg_region_not_empty">A régió nem lehet üres</string>
+	<string name="screen_s3_settings_msg_region_is_invalid">A régió érvénytelen</string>
+	<string name="screen_s3_settings_msg_account_id_not_empty">A fiók ID nem lehet üres</string>
+	<string name="screen_s3_settings_msg_account_id_is_invalid">A fiók ID érvénytelen</string>
+	<string name="screen_s3_settings_msg_endpoint_name_not_empty">A végpont neve nem lehet üres</string>
+	<string name="screen_s3_settings_msg_endpoint_name_is_invalid">A végpont neve érvénytelen</string>
+	<string name="screen_s3_settings_akamai_hint">A végpont nevét a tároló részletes adatai között találja meg, a .linodeobjects.com előtt.</string>
+	<string name="screen_s3_settings_backblaze_b2_hint">Hozzon létre egy alkalmazáskulcsot, és használja annak keyID-jét hozzáférési kulcsként, az applicationKey-jét pedig titkos kulcsként. A fő alkalmazáskulcs nem működik.</string>
+	<string name="screen_s3_settings_cloudflare_r2_hint">Hozzon létre egy R2 API-tokent a hozzáférési kulcs és a titkos kulcs megszerzéséhez. A joghatóság alá tartozó tárolók esetében viszont S3-kapcsolatra van szükség.</string>
+	<string name="screen_s3_settings_google_cloud_storage_hint">Hozzon létre egy HMAC-kulcsot a Cloud Storage &gt; Beállítások &gt; Interoperabilitás menüpont alatt, és használja annak hozzáférési azonosítóját hozzáférési kulcsként.</string>
+	<string name="screen_s3_settings_storj_hint">Hozzon létre S3-hitelesítő adatokat a Storj konzolban, hogy megkapja a hozzáférési kulcsot és a titkos kulcsot.</string>
+	<string name="screen_s3_settings_vultr_hint">A végpont nevét az Object Storage gazdagépnevében találja meg, a .vultrobjects.com előtt.</string>
 	<!-- ## screen: enter vault name -->
 	<string name="screen_enter_vault_name_msg_name_empty">A titkosított tároló neve nem lehet üres.</string>
 	<string name="screen_enter_vault_name_vault_label">Titkosított tároló neve</string>
@@ -276,12 +292,15 @@
 	<string name="screen_settings_license_terms_label">Licencfeltételek</string>
 	<string name="screen_settings_section_support">Támogatás</string>
 	<string name="screen_settings_contact_label">Segítségkérés</string>
+	<string name="screen_settings_rate_app_label">Értékelje az alkalmazást</string>
 	<string name="screen_settings_debug_mode_label">Hibakeresési mód</string>
 	<string name="screen_settings_error_report_label">Naplófájlok küldése</string>
 	<string name="screen_settings_error_report_failed">A küldés sikertelen</string>
 	<string name="screen_settings_security_label">Biztonsági tippek</string>
 	<string name="screen_settings_section_version">Verzió</string>
 	<string name="screen_settings_advanced_settings">Speciális beállítások</string>
+	<string name="screen_settings_microsoft_apps_workaround_label">A Microsoft-fájlok megnyitásának ideiglenes megoldása</string>
+	<string name="screen_settings_microsoft_apps_workaround_summary">Fájlok megnyitása írási jogosultsággal rendelkező Microsoft-alkalmazásokban</string>
 	<string name="screen_settings_background_unlock_preparation_label">A feloldás felgyorsítása</string>
 	<string name="screen_settings_background_unlock_preparation_label_summary">Titkosított tároló konfigurációjának letöltése a háttérben a jelszó/biometrikus hitelesítés megadása közben</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files">Feloldvatartás</string>
@@ -290,6 +309,7 @@
 	<string name="screen_cloud_settings_onedrive_connections">OneDrive kapcsolatok</string>
 	<string name="screen_cloud_settings_sharepoint_connections">SharePoint kapcsolatok</string>
 	<string name="screen_cloud_settings_webdav_connections">WebDAV kapcsolat</string>
+	<string name="screen_cloud_settings_provider_connections">%1$s kapcsolat</string>
 	<string name="screen_cloud_settings_pcloud_connections">pCloud kapcsolatok</string>
 	<string name="screen_cloud_settings_box_connections">Box kapcsolatok</string>
 	<string name="screen_cloud_settings_s3_connections">S3 kapcsolatok</string>
@@ -400,6 +420,7 @@
 	<string name="dialog_debug_mode_disclaimer_hint">Ebben a módban érzékeny adatok kerülhetnek az eszközön lévő naplófájlba (pl. fájlnevek és -útvonalak). Ez jelszavakra és sütikre nem vonatkozik.\n\n Ne felejtse el minél hamarabb kikapcsolni a fejlesztői módot.</string>
 	<string name="dialog_debug_mode_disclaimer_title">Figyelem</string>
 	<string name="dialog_debug_mode_positive_button">Engedélyezés</string>
+	<string name="dialog_microsoft_workaround_disclaimer_hint">Egy a Microsoft-alkalmazásokban fellépő hiba miatt a szerkesztendő fájlt meg kell osztani ezekkel az alkalmazásokkal a készülék nyilvános multimédiamappájában. A Cryptomator újraindítása után a nyilvánosan hozzáférhető fájl ismét törlődik, de a Cryptomator nem tudja befolyásolni, hogy mi történik ezzel a fájllal addig. Ha a módosításokat nem lehet elmenteni a tárhelybe, a fájl ott marad, amíg a Cryptomator-t néhány órával később újra elindítják. Kérjük, vegye figyelembe ezt a viselkedést, amikor ezt az opciót aktiválja. Ez kizárólag a Microsoft fájltípusokra vonatkozik.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_hint">Ez a beállítás egy biztonsági funkció, amely megakadályozza, hogy más alkalmazások megtévesszék a felhasználókat, és olyan dolgokat tegyenek, amelyeket nem akarnak.\n\nA letiltással megerősíti, hogy <a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">tisztában van a kockázatokkal</a>.</string>
 	<string name="dialog_disable_app_obscured_disclaimer_title">Figyelem</string>
 	<string name="dialog_disable_app_obscured_positive_button">Letiltás</string>
