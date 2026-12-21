@@ -32,6 +32,7 @@
 	<string name="error_vault_version_mismatch">A versão especificada em %1$s é diferente de %2$s</string>
 	<string name="error_vault_key_invalid">%1$s é diferente de %2$s</string>
 	<string name="error_vault_config_loading">Ocorreu um erro ao carregar a configuração do cofre</string>
+	<string name="error_file_not_found_after_opening_using_3party">O arquivo local não está mais presente após voltar ao Cryptomator. Eventuais alterações não podem ser replicadas de volta para a nuvem.</string>
 	<string name="error_no_such_bucket">Nenhum bucket encontrado</string>
 	<string name="error_masterkey_location_not_supported">O local da Masterkey personalizada ainda não é suportada</string>
 	<string name="error_interact_with_fdroid_but_fdroid_missing">Falha na comunicação com o aplicativo F-Droid. Ele está instalado?</string>
@@ -202,6 +203,8 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Selecione uma das opções.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Se a autenticação em duas etapas estiver ativada, crie uma senha para o aplicativo e use-a ao invés da senha da sua conta.</string>
 	<string name="screen_webdav_settings_disroot_hint">Use seu nome de usuário do Desroot ou seu endereço de e-mail se você usar seu próprio domínio. Se a autenticação em duas etapas estiver ativada, crie uma senha para o aplicativo e use-a ao invés da senha da sua conta.</string>
+	<string name="screen_webdav_settings_hidrive_ionos_hint">Se a autenticação de dois fatores estiver ativada, adicione dois pontos e o código único atual à sua senha, por exemplo, senha:123456. O código é válido por 30 minutos.</string>
+	<string name="screen_webdav_settings_hidrive_strato_hint">Se a autenticação de dois fatores estiver ativada, adicione dois pontos e o código único atual à sua senha, por exemplo, senha:123456. O código é válido por 60 minutos de inatividade.</string>
 	<string name="screen_webdav_settings_koofr_hint">Crie uma senha do aplicativo na sua conta Koofr e use-a ao invés da senha da sua conta.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Crie uma senha do protocolo WebDAV nas configurações do MagentaCLOUD e use-a ao invés da senha da sua conta.</string>
 	<string name="screen_webdav_settings_opencloud_hint">Crie um token de aplicativo em Configurações &gt; Tokens de Aplicativo e use-o como senha. Você encontra o Space ID no painel de informações do Space.</string>
@@ -292,6 +295,7 @@
 	<string name="screen_settings_security_label">Dicas de segurança</string>
 	<string name="screen_settings_section_version">Versão</string>
 	<string name="screen_settings_advanced_settings">Configurações avançadas</string>
+	<string name="screen_settings_microsoft_apps_workaround_summary">Abre os arquivos em aplicativos da Microsoft com permissão de gravação</string>
 	<string name="screen_settings_background_unlock_preparation_label">Desbloqueio acelerado</string>
 	<string name="screen_settings_background_unlock_preparation_label_summary">Baixe a configuração do cofre em segundo plano quando solicitado para inserir a senha ou a autenticação biométrica</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files">Manter desbloqueado</string>
