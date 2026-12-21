@@ -32,8 +32,8 @@ def getVersionCode = { ->
 allprojects {
 	ext {
 		androidApplicationId = 'org.cryptomator'
-		androidVersionCode = getVersionCode() // must be getVersionCode(). only at release tag set the actual value
-		androidVersionName = '3.2.0-SNAPSHOT'
+		androidVersionCode = 3293 // must be getVersionCode(). only at release tag set the actual value
+		androidVersionName = '3.2.0'
 	}
 	repositories {
 		mavenCentral()

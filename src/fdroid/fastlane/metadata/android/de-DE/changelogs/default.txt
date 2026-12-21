@@ -1,3 +1,7 @@
-- Geführte Einrichtung für WebDAV- und S3-Dienste (insgesamt 37) wie Nextcloud, MagentaCLOUD, HiDrive, Amazon S3, Backblaze B2 und Cloudflare R2 hinzugefügt
-- Anzeige des Wiederherstellungsschlüssels eines Tresors hinzugefügt
-- Workaround zum Bearbeiten von Dateien in Microsoft-Apps wieder hinzugefügt, aktivierbar in den Einstellungen
+- Unterstützung für Server mit Post-Quanten-TLS-Schlüsselaustausch hinzugefügt
+- Senden von WebDAV-Zugangsdaten an Weiterleitungsziele behoben
+- Protokollierung von Hub-Entsperrdaten bei bestimmten Entsperrfehlern behoben
+- Schwarze AVIF-Vorschau vor Android 17 behoben, Bilder öffnen in externer App
+- Ablehnung von Lizenzschlüsseln mit Leerzeichen oder Umbrüchen behoben
+- Ablehnung von SharePoint-Seiten auf .sharepoint.de behoben
+- Von Navigationsleiste oder Tastatur verdeckte Inhalte behoben
