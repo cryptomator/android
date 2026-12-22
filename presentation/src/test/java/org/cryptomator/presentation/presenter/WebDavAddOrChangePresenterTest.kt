@@ -25,6 +25,7 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mockito
 import org.mockito.kotlin.any
@@ -196,6 +197,38 @@ class WebDavAddOrChangePresenterTest {
 		verify(view, never()).showAskForHttpDialog(any(), any(), any(), anyOrNull(), anyOrNull())
 	}
 
+	@ParameterizedTest
+	@CsvSource(
+		"NEXTCLOUD, https://cloud.example.org/remote.php/webdav, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, cloud.example.org/remote.php/webdav/, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, https://cloud.example.org/remote.php/dav/files/alice, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, https://cloud.example.org/remote.php/dav/files/[alice]/, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, https://example.org:8443/my%20cloud/remote.php/dav/files/alice, https://example.org:8443/my%20cloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/nextcloud/index.php/apps/files/?dir=/&fileid=4, https://example.org/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://cloud.example.org/apps/files/#top, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, cloud.example.org/login?next=https://cloud.example.org/files, https://cloud.example.org/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/login-team/nextcloud, https://example.org/login-team/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/apps/nextcloud, https://example.org/apps/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/apps/nextcloud/remote.php/dav/files/alice, https://example.org/apps/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/apps/nextcloud/apps/dashboard/, https://example.org/apps/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/login/nextcloud/, https://example.org/login/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/login/nextcloud/login/, https://example.org/login/nextcloud/remote.php/webdav",
+		"NEXTCLOUD, https://example.org/accounts/login, https://example.org/accounts/remote.php/webdav",
+		"SEAFILE, https://cloud.example.org/accounts/login/?next=/, https://cloud.example.org/seafdav",
+		"SEAFILE, https://example.org/apps/seafile/accounts/login/, https://example.org/apps/seafile/seafdav",
+		"OWNCLOUD, https://example.org/owncloud/remote.php/dav/files/alice/, https://example.org/owncloud/remote.php/webdav",
+		"STACK, https://alice.stack.storage/remote.php/webdav, https://alice.stack.storage/remote.php/webdav",
+		"OPENCLOUD, https://cloud.example.org/remote.php/dav/spaces/space-1, https://cloud.example.org/remote.php/dav/spaces/space-1",
+		"SEAFILE, https://cloud.example.org/seafdav/, https://cloud.example.org/seafdav"
+	)
+	fun testProviderInputWithPastedPathDoesntRepeatThePath(provider: WebDavProvider, server: String, expectedUrl: String) {
+		inTest.setWebDavProvider(provider)
+
+		checkingProviderInput { inTest.checkProviderInput(server, "space-1", null, "alice", "secret") }
+
+		verify(view).onCheckUserInputSucceeded(expectedUrl, "alice", "encryptedSecret", null, null)
+	}
+
 	@Test
 	fun testProviderInputWithSpaceInHttpServerPathAsksWithAnEncodedUrl() {
 		inTest.setWebDavProvider(WebDavProvider.SEAFILE)
@@ -215,7 +248,7 @@ class WebDavAddOrChangePresenterTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = ["knowledgebase stack.storage", "https://", "http://", "cloud.example.org:abc", "https://cloud.example.org/#files", "https://cloud.example.org/?a=b", "cloud.example.org?a=b", "https://felix:secret@cloud.example.org", "felix@cloud.example.org", ":secret@cloud.example.org"])
+	@ValueSource(strings = ["knowledgebase stack.storage", "https://", "http://", "cloud.example.org:abc", "https://cloud.example.org/#files", "https://cloud.example.org/?a=b", "https://cloud.example.org/?a=/remote.php/webdav", "https://felix:secret@cloud.example.org/remote.php/webdav", "cloud.example.org?a=b", "https://felix:secret@cloud.example.org", "felix@cloud.example.org", ":secret@cloud.example.org"])
 	fun testProviderInputWithInvalidServerIsRejected(server: String) {
 		inTest.setWebDavProvider(WebDavProvider.STACK)
 
