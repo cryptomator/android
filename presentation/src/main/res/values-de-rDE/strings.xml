@@ -32,6 +32,7 @@
 	<string name="error_vault_version_mismatch">Die in %1$s angegebene Version ist nicht identisch mit der Version in %2$s</string>
 	<string name="error_vault_key_invalid">%1$s stimmt nicht mit %2$s überein</string>
 	<string name="error_vault_config_loading">Allgemeiner Fehler beim Laden der Tresorkonfiguration</string>
+	<string name="error_file_not_found_after_opening_using_3party">Lokale Datei ist nach dem Zurückwechseln zu Cryptomator nicht mehr vorhanden. Mögliche Änderungen können nicht in die Cloud übertragen werden.</string>
 	<string name="error_no_such_bucket">Bucket existiert nicht</string>
 	<string name="error_masterkey_location_not_supported">Benutzerdefinierter Ort der Masterkey-Datei wird noch nicht unterstützt</string>
 	<string name="error_interact_with_fdroid_but_fdroid_missing">Fehler bei der Kommunikation mit der F-Droid-App. Nicht installiert?</string>
@@ -121,6 +122,7 @@
 	<string name="screen_vault_list_action_create_new_vault">Neuen Tresor anlegen</string>
 	<string name="screen_vault_list_action_add_existing_vault">Bestehenden Tresor hinzufügen</string>
 	<string name="screen_vault_list_vault_action_delete">Entfernen</string>
+	<string name="screen_vault_list_vault_action_show_recovery_key">Wiederherstellungsschlüssel anzeigen</string>
 	<string name="screen_vault_list_vault_creation_hint">Hier antippen, um einen neuen Tresor zu erstellen</string>
 	<string name="screen_vault_list_change_password_successful">Passwort wurde erfolgreich geändert</string>
 	<string name="screen_vault_list_sale_promo_banner">🔥 Auf die lebenslange Lizenz gibt es bis zum %2$s %1$d%% Rabatt</string>
@@ -195,6 +197,9 @@
 	<string name="screen_webdav_settings_msg_url_is_invalid">URL ist ungültig.</string>
 	<string name="screen_webdav_settings_msg_username_must_not_be_empty">Benutzername muss ausgefüllt werden.</string>
 	<string name="screen_webdav_settings_msg_password_must_not_be_empty">Passwort muss ausgefüllt werden.</string>
+	<string name="screen_webdav_settings_msg_server_must_not_be_empty">Serveradresse darf nicht leer sein.</string>
+	<string name="screen_webdav_settings_msg_server_is_invalid">Die Serveradresse ist ungültig.</string>
+	<string name="screen_webdav_settings_msg_variant_must_be_selected">Wähle eine der Optionen.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
 	<string name="screen_webdav_settings_disroot_hint">Verwende deinen Disroot-Benutzernamen oder – bei eigener Domain – deine E-Mail-Adresse. Falls die Zwei-Faktor-Authentifizierung aktiviert ist, erstelle ein App-Passwort und verwende es statt deines Kontopassworts.</string>
 	<string name="screen_webdav_settings_hidrive_ionos_hint">Falls die Zwei-Faktor-Authentifizierung aktiviert ist, hänge einen Doppelpunkt und den aktuellen Zahlencode an dein Passwort an, z. B. passwort:123456. Der Code bleibt 30 Minuten gültig.</string>
@@ -203,6 +208,7 @@
 	<string name="screen_webdav_settings_kdrive_hint">Mit kSuite Free, kSuite Standard, my kSuite und my kSuite+ ist WebDAV nicht verfügbar.</string>
 	<string name="screen_webdav_settings_koofr_hint">Erstelle in deinem Koofr-Konto ein App-Passwort und verwende es statt deines Kontopassworts.</string>
 	<string name="screen_webdav_settings_magentacloud_hint">Erstelle in den MagentaCLOUD-Einstellungen ein Protokoll-Passwort für WebDAV und verwende es statt deines Kontopassworts.</string>
+	<string name="screen_webdav_settings_opencloud_hint">Erstelle unter Einstellungen &gt; App-Token ein App-Token und verwende es als Passwort. Die Space-ID findest du im Info-Panel des Spaces.</string>
 	<!-- ## screen: s3 settings -->
 	<string name="screen_s3_settings_display_name_label">Anzeigename</string>
 	<string name="screen_s3_settings_access_key_label">Access Key</string>
@@ -211,6 +217,7 @@
 	<string name="screen_s3_settings_endpoint_label">Endpoint</string>
 	<string name="screen_s3_settings_region_label">Region</string>
 	<string name="screen_s3_settings_other_choice">Andere …</string>
+	<string name="screen_s3_settings_example">z. B. %1$s</string>
 	<string name="screen_s3_settings_server_label">Serveradresse</string>
 	<string name="screen_s3_settings_account_id_label">Konto-ID</string>
 	<string name="screen_s3_settings_endpoint_name_label">Endpunktname</string>
@@ -219,9 +226,18 @@
 	<string name="screen_s3_settings_msg_secret_key_not_empty">Secret Key darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_bucket_not_empty">Bucket darf nicht leer sein</string>
 	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Endpoint und Region dürfen nicht leer sein</string>
+	<string name="screen_s3_settings_msg_server_not_empty">Serveradresse darf nicht leer sein</string>
+	<string name="screen_s3_settings_msg_server_is_invalid">Die Serveradresse ist ungültig</string>
+	<string name="screen_s3_settings_msg_region_not_empty">Die Region darf nicht leer sein</string>
+	<string name="screen_s3_settings_msg_region_is_invalid">Die Region ist ungültig</string>
+	<string name="screen_s3_settings_msg_account_id_not_empty">Account-ID darf nicht leer sein</string>
+	<string name="screen_s3_settings_msg_account_id_is_invalid">Die Account-ID ist ungültig</string>
+	<string name="screen_s3_settings_msg_endpoint_name_not_empty">Endpoint und Region dürfen nicht leer sein</string>
+	<string name="screen_s3_settings_msg_endpoint_name_is_invalid">Der Endpunktname ist ungültig</string>
 	<string name="screen_s3_settings_akamai_hint">Den Endpunktnamen findest du in den Details deines Buckets vor .linodeobjects.com.</string>
 	<string name="screen_s3_settings_backblaze_b2_hint">Erstelle einen Application Key und verwende dessen keyID als Access Key und den applicationKey als Secret Key. Mit dem Master Application Key funktioniert es nicht.</string>
 	<string name="screen_s3_settings_cloudflare_r2_hint">Erstelle ein R2-API-Token, um Access Key und Secret Key zu erhalten. Für Buckets mit festgelegter Gerichtsbarkeit ist stattdessen eine S3-Verbindung nötig.</string>
+	<string name="screen_s3_settings_google_cloud_storage_hint">Erstelle unter Cloud Storage &gt; Einstellungen &gt; Interoperabilität einen HMAC-Schlüssel und verwende dessen Zugriffs-ID als Access Key.</string>
 	<string name="screen_s3_settings_storj_hint">Erstelle in der Storj-Konsole S3-Zugangsdaten (S3 Credentials), um Access Key und Secret Key zu erhalten.</string>
 	<string name="screen_s3_settings_vultr_hint">Den Endpunktnamen findest du im Hostnamen deines Object Storage vor .vultrobjects.com.</string>
 	<!-- ## screen: enter vault name -->
@@ -286,6 +302,8 @@
 	<string name="screen_settings_security_label">Sicherheitshinweise</string>
 	<string name="screen_settings_section_version">Version</string>
 	<string name="screen_settings_advanced_settings">Erweiterte Eigenschaften</string>
+	<string name="screen_settings_microsoft_apps_workaround_label">Workaround zum Öffnen von Microsoft-Dateien</string>
+	<string name="screen_settings_microsoft_apps_workaround_summary">Dateien in Microsoft-Apps mit Schreibberechtigung öffnen</string>
 	<string name="screen_settings_background_unlock_preparation_label">Entsperren beschleunigen</string>
 	<string name="screen_settings_background_unlock_preparation_label_summary">Während der Passworteingabe oder biometrischer Authentifizierung, Tresor-Konfiguration im Hintergrund herunterladen</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files">Entsperrt bleiben</string>
@@ -327,7 +345,11 @@
 	<string name="dialog_change_password_msg_old_password_empty">Altes Passwort muss ausgefüllt werden.</string>
 	<string name="dialog_change_password_msg_new_password_empty">Neues Passwort muss ausgefüllt werden.</string>
 	<string name="dialog_change_password_msg_password_mismatch">Neue Passwort stimmt nicht mit dem wiederholten Passwort überein.</string>
+	<string name="dialog_recovery_key_password_hint">Gib das Passwort für „%1$s“ ein, um dessen Wiederherstellungsschlüssel anzuzeigen.</string>
 	<string name="dialog_recovery_key_password_positive_button">Anzeigen</string>
+	<string name="dialog_recovery_key_title">Wiederherstellungsschlüssel</string>
+	<string name="dialog_recovery_key_description">Ein Wiederherstellungsschlüssel ist bei Passwortverlust die einzige Möglichkeit, den Zugriff auf den \"%1$s\"-Tresor wiederherzustellen:</string>
+	<string name="dialog_recovery_key_storage_hint">Bewahre ihn an einem sicheren Ort auf, z. B. in einem Passwort-Manager oder als Ausdruck auf Papier.</string>
 	<string name="dialog_recovery_key_copy_button">Kopieren</string>
 	<string name="dialog_recovery_key_copied">Rettungsschlüssel kopiert</string>
 	<!-- Vault not found -->
