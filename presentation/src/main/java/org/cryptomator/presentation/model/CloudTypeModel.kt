@@ -81,6 +81,7 @@ enum class CloudTypeModel(builder: Builder) {
 	DIGITALOCEAN_SPACES(S3Provider.DIGITALOCEAN_SPACES, R.string.cloud_names_digitalocean_spaces, R.drawable.s3_digitalocean_spaces, R.drawable.s3_digitalocean_spaces_vault, R.drawable.s3_digitalocean_spaces_vault_selected),  //
 	DISROOT(WebDavProvider.DISROOT, R.string.cloud_names_disroot, R.drawable.webdav_disroot, R.drawable.webdav_disroot_vault, R.drawable.webdav_disroot_vault_selected, R.string.screen_webdav_settings_disroot_hint),  //
 	EXOSCALE(S3Provider.EXOSCALE, R.string.cloud_names_exoscale, R.drawable.s3_exoscale, R.drawable.s3_exoscale_vault, R.drawable.s3_exoscale_vault_selected),  //
+	FASTMAIL(WebDavProvider.FASTMAIL, R.string.cloud_names_fastmail, R.drawable.webdav_fastmail, R.drawable.webdav_fastmail_vault, R.drawable.webdav_fastmail_vault_selected, R.string.screen_webdav_settings_fastmail_hint),  //
 	FREENETCLOUD(WebDavProvider.FREENETCLOUD, R.string.cloud_names_freenetcloud, R.drawable.webdav_freenetcloud, R.drawable.webdav_freenetcloud_vault, R.drawable.webdav_freenetcloud_vault_selected),  //
 	GMX(WebDavProvider.GMX, R.string.cloud_names_gmx, R.drawable.webdav_gmx, R.drawable.webdav_gmx_vault, R.drawable.webdav_gmx_vault_selected),  //
 	GOOGLE_CLOUD_STORAGE(S3Provider.GOOGLE_CLOUD_STORAGE, R.string.cloud_names_google_cloud_storage, R.drawable.s3_google_cloud_storage, R.drawable.s3_google_cloud_storage_vault, R.drawable.s3_google_cloud_storage_vault_selected, R.string.screen_s3_settings_google_cloud_storage_hint),  //
