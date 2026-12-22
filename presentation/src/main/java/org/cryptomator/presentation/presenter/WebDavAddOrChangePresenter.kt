@@ -41,7 +41,7 @@ class WebDavAddOrChangePresenter @Inject internal constructor( //
 
 	fun checkProviderInput(server: String, spaceId: String, variant: WebDavProviderVariant?, username: String, password: String) {
 		val provider = webDavProvider ?: throw IllegalStateException("No WebDAV provider set")
-		val serverUrl = ServerUrl.parse(server)
+		val serverUrl = ServerUrl.parseWebDavServer(server, provider)
 		val statusMessage = when {
 			provider.requiresServer && server.isEmpty() -> getString(R.string.screen_webdav_settings_msg_server_must_not_be_empty)
 			provider.requiresSpaceId && spaceId.isEmpty() -> getString(R.string.screen_webdav_settings_msg_space_id_must_not_be_empty)
