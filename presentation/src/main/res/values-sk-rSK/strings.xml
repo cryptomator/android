@@ -199,6 +199,7 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Vyberte jednu z možností.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">Ak je povolené dvojfaktorové overenie, vytvorte heslo aplikácie a používajte ho namiesto hesla k účtu.</string>
 	<string name="screen_webdav_settings_disroot_hint">Použite svoje používateľské meno Disroot alebo svoju e-mailovú adresu, ak používate vlastnú doménu. Ak je povolené dvojfaktorové overenie, vytvorte si heslo aplikácie a používajte ho namiesto hesla k účtu.</string>
+	<string name="screen_webdav_settings_fastmail_hint">Použite e-mailovú adresu, s ktorou ste sa zaregistrovali. Vytvorte si heslo aplikácie s prístupom k súborom (WebDAV) vo svojom účte Fastmail a používajte ho namiesto hesla k účtu.</string>
 	<string name="screen_webdav_settings_hidrive_ionos_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu dvojbodku a aktuálny jednorazový kód, napr. heslo: 123456. Kód je platný 30 minút.</string>
 	<string name="screen_webdav_settings_hidrive_strato_hint">Ak je povolené dvojfaktorové overenie, pridajte k heslu dvojbodku a aktuálny jednorazový kód, napr. heslo: 123456. Platnosť kódu vyprší po 60 minútach nečinnosti.</string>
 	<string name="screen_webdav_settings_icedrive_hint">Icedrive už neponúka WebDAV novým používateľom. Ak váš účet stále má prístup k WebDAV, použite ako heslo prístupový kľúč WebDAV z vášho účtu Icedrive.</string>
