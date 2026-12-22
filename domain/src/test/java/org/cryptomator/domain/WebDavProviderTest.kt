@@ -14,7 +14,7 @@ class WebDavProviderTest {
 	fun testProviderNamesAreTheStoredValues() {
 		assertEquals(
 			listOf(
-				"ONE_AND_ONE", "DISROOT", "FREENETCLOUD", "GMX", "HIDRIVE_IONOS", "HIDRIVE_STRATO", "ICEDRIVE", "KDRIVE", "KOOFR", "MAGENTACLOUD", "MAILBOX_ORG", "MAIL_RU",
+				"ONE_AND_ONE", "DISROOT", "FASTMAIL", "FREENETCLOUD", "GMX", "HIDRIVE_IONOS", "HIDRIVE_STRATO", "ICEDRIVE", "KDRIVE", "KOOFR", "MAGENTACLOUD", "MAILBOX_ORG", "MAIL_RU",
 				"NEXTCLOUD", "OPENCLOUD", "OWNCLOUD", "SEAFILE", "STACK", "SWITCHDRIVE", "SYNCWERK", "WEB_DE", "WOELKLI", "YANDEX_DISK"
 			),
 			WebDavProvider.entries.map { it.name }
@@ -25,6 +25,7 @@ class WebDavProviderTest {
 	fun testFixedUrlIgnoresInput() {
 		assertEquals("https://app.koofr.net/dav/Koofr", WebDavProvider.KOOFR.url("", "", null))
 		assertEquals("https://drive.switch.ch/remote.php/webdav", WebDavProvider.SWITCHDRIVE.url("", "", null))
+		assertEquals("https://myfiles.fastmail.com", WebDavProvider.FASTMAIL.url("", "", null))
 		assertFalse(WebDavProvider.KOOFR.requiresServer)
 		assertFalse(WebDavProvider.KOOFR.requiresSpaceId)
 	}

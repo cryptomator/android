@@ -122,6 +122,7 @@
 	<string name="cloud_names_local_storage">Local storage</string>
 	<string name="cloud_names_one_and_one" translatable="false">1&amp;1 Online-Speicher</string>
 	<string name="cloud_names_disroot" translatable="false">Disroot</string>
+	<string name="cloud_names_fastmail" translatable="false">Fastmail</string>
 	<string name="cloud_names_freenetcloud" translatable="false">freenetcloud</string>
 	<string name="cloud_names_gmx" translatable="false">GMX MediaCenter</string>
 	<string name="cloud_names_hidrive_ionos" translatable="false">HiDrive IONOS</string>
@@ -305,6 +306,7 @@
 	<string name="screen_webdav_settings_msg_variant_must_be_selected">Select one of the options.</string>
 	<string name="screen_webdav_settings_app_password_with_2fa_hint">If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
 	<string name="screen_webdav_settings_disroot_hint">Use your Disroot username, or your email address if you use your own domain. If two-factor authentication is enabled, create an app password and use it instead of your account password.</string>
+	<string name="screen_webdav_settings_fastmail_hint">Use the email address you signed up with. Create an app password with access to Files (WebDAV) in your Fastmail account and use it instead of your account password.</string>
 	<string name="screen_webdav_settings_hidrive_ionos_hint">If two-factor authentication is enabled, append a colon and the current one-time code to your password, e.g. password:123456. The code is valid for 30 minutes.</string>
 	<string name="screen_webdav_settings_hidrive_strato_hint">If two-factor authentication is enabled, append a colon and the current one-time code to your password, e.g. password:123456. The code expires after 60 minutes of inactivity.</string>
 	<string name="screen_webdav_settings_icedrive_hint">Icedrive no longer offers WebDAV to new users. If your account still has WebDAV access, use the WebDAV access key from your Icedrive account as password.</string>

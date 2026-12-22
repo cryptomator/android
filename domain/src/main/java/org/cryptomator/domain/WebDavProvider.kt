@@ -10,6 +10,7 @@ enum class WebDavProvider(private val urlTemplate: String) {
 
 	ONE_AND_ONE(VARIANT), //
 	DISROOT("https://cloud.disroot.org/remote.php/webdav"), //
+	FASTMAIL("https://myfiles.fastmail.com"), //
 	FREENETCLOUD("https://webmail.freenet.de/webdav"), //
 	GMX("https://webdav.mc.gmx.net"), //
 	HIDRIVE_IONOS("https://webdav.hidrive.ionos.com"), //
