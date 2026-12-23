@@ -95,7 +95,7 @@ class UploadFolder {
 
 	private void validate(Entry entry) throws IllegalFileNameException {
 		String name = entry.getName();
-		if (name.isEmpty() || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\") || name.indexOf(0) >= 0) {
+		if (name.trim().isEmpty() || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\") || name.indexOf(0) >= 0) {
 			throw new IllegalFileNameException();
 		}
 	}
@@ -110,6 +110,7 @@ class UploadFolder {
 			VaultPath target = Objects.requireNonNull(destinations.get(item.parentId()));
 			FolderUploadState state = entry.isFolder() ? FolderUploadState.CREATING_FOLDER : FolderUploadState.UPLOADING_FILE;
 			progress.onProgress(Progress.progress(state).between(0).and(items.size()).withValue(completed));
+			checkCancelled();
 			if (entry.isFolder()) {
 				// Use the actual path returned by the repository, including any cloud-side conflict rename.
 				VaultPath created = repository.createFolder(target, entry.getName(), false).await().getPath();
@@ -118,6 +119,9 @@ class UploadFolder {
 				importFile(target, entry);
 			}
 			completed++;
+			if (completed == items.size()) {
+				progress.onProgress(Progress.completed(state));
+			}
 		}
 	}
 

@@ -57,7 +57,34 @@ class UploadFolderTest {
 		verify(first).await()
 		verify(second).await()
 		verify(repository).createFolder(sub, "Empty", false)
-		assertEquals(listOf(0, 20, 40, 60, 80), progress)
+		assertEquals(listOf(0, 20, 40, 60, 80, 100), progress)
+	}
+
+	@Test
+	fun `an empty root is created and progress reaches completion`() {
+		whenever(source.root()).thenReturn(root)
+		whenever(source.children("root")).thenReturn(emptyList())
+		whenever(repository.currentPathOf(parent)).thenReturn(target)
+		createFolder(target, "Photos", target.resolve("Photos"))
+
+		val progress = mutableListOf<Int>()
+		upload.execute { progress.add(it.asPercentage()) }
+
+		verify(repository).createFolder(target, "Photos", false)
+		verify(source, never()).data(any())
+		assertEquals(listOf(0, 100), progress)
+	}
+
+	@Test
+	fun `cancelling at the first progress event leaves the destination untouched`() {
+		whenever(source.root()).thenReturn(root)
+		whenever(source.children("root")).thenReturn(emptyList())
+		whenever(repository.currentPathOf(parent)).thenReturn(target)
+
+		assertThrows<CancellationException> { upload.execute { upload.onCancel() } }
+
+		verify(source).cancel()
+		verify(repository, never()).createFolder(any(), any(), any())
 	}
 
 	@Test
@@ -72,7 +99,7 @@ class UploadFolderTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = ["", ".", "..", "a/b", "a\\b", "a\u0000b"])
+	@ValueSource(strings = ["", "  ", ".", "..", "a/b", "a\\b", "a\u0000b"])
 	fun `rejects unsafe path elements before writing`(name: String) {
 		whenever(source.root()).thenReturn(root)
 		whenever(source.children("root")).thenReturn(listOf(Entry("file", name, false)))

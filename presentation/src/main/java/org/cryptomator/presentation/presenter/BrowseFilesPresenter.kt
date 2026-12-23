@@ -1348,13 +1348,13 @@ class BrowseFilesPresenter @Inject constructor( //
 		try {
 			requestActivityResult(ActivityResultCallbacks.selectedUploadFolder(folder), intent)
 		} catch (e: ActivityNotFoundException) {
-			showError(e)
+			view?.showMessage(R.string.screen_cloud_local_error_no_content_provider)
 		}
 	}
 
 	@Callback
 	fun selectedUploadFolder(result: ActivityResult, folder: CloudFolderModel) {
-		val tree = result.intent().data ?: return
+		val tree = result.intent()?.data ?: return
 		if (tree.scheme != "content" || !DocumentsContract.isTreeUri(tree)) {
 			view?.showError(R.string.screen_file_browser_upload_folder_read_error)
 			return
@@ -1383,6 +1383,7 @@ class BrowseFilesPresenter @Inject constructor( //
 				override fun onFinished() {
 					if (uploadingFolder) {
 						finishFolderUpload()
+						view?.showMessage(R.string.screen_file_browser_folder_uploaded)
 					}
 				}
 			})

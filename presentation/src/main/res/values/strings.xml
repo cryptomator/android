@@ -229,6 +229,7 @@
 	<string name="screen_file_browser_action_create_folder">Create folder</string>
 	<string name="screen_file_browser_action_create_new_text_file">Create text file</string>
 	<string name="screen_file_browser_action_upload_folder">Upload folder</string>
+	<string name="screen_file_browser_folder_uploaded">Folder uploaded</string>
 	<string name="screen_file_browser_upload_folder_read_error">Could not read the entire folder. Check access and wait for the folder to finish loading.</string>
 	<string name="screen_file_browser_upload_folder_invalid_name">The selected folder contains an invalid file or folder name.</string>
 	<string name="screen_file_browser_action_upload_files">Upload files</string>
