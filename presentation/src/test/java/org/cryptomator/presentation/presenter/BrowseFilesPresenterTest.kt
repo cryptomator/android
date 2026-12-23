@@ -134,6 +134,7 @@ class BrowseFilesPresenterTest {
 		downloadFilesUseCase = mock(),
 		deleteNodesUseCase = mock(),
 		uploadFilesUseCase = mock(),
+		uploadFolderUseCase = mock(),
 		renameFileUseCase = mock(),
 		renameFolderUseCase = mock(),
 		assertUnlockedUseCase = assertUnlockedUseCase,
