@@ -92,6 +92,10 @@
 	<string name="screen_file_browser_actions_title">Lisää kansioon %1$s</string>
 	<string name="screen_file_browser_action_create_folder">Luo kansio</string>
 	<string name="screen_file_browser_action_create_new_text_file">Luo tekstitiedosto</string>
+	<string name="screen_file_browser_action_upload_folder">Lataa kansio</string>
+	<string name="screen_file_browser_folder_uploaded">Kansio ladattu holviin</string>
+	<string name="screen_file_browser_upload_folder_read_error">Kansiota ei voitu lukea kokonaan. Tarkista käyttöoikeudet ja odota, että kansio latautuu.</string>
+	<string name="screen_file_browser_upload_folder_invalid_name">Valitussa kansiossa on virheellinen tiedoston tai kansion nimi.</string>
 	<string name="screen_file_browser_action_upload_files">Lataa tiedostoja</string>
 	<string name="screen_file_browser_upload_files_chooser_title">Tiedostot</string>
 	<string name="screen_file_browser_msg_file_exported">Tiedosto viety</string>

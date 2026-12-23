@@ -1,6 +1,7 @@
 package org.cryptomator.presentation.ui.bottomsheet
 
 import android.os.Bundle
+import androidx.core.view.isVisible
 import org.cryptomator.generator.BottomSheet
 import org.cryptomator.presentation.R
 import org.cryptomator.presentation.databinding.DialogBottomSheetVaultActionBinding
@@ -12,6 +13,7 @@ class VaultContentActionBottomSheet : BaseBottomSheet<VaultContentActionBottomSh
 	interface Callback {
 
 		fun onCreateNewFolderClicked()
+		fun onUploadFolderClicked(folder: CloudFolderModel)
 		fun onUploadFilesClicked(folder: CloudFolderModel)
 		fun onCreateNewTextFileClicked()
 	}
@@ -27,6 +29,11 @@ class VaultContentActionBottomSheet : BaseBottomSheet<VaultContentActionBottomSh
 		}
 		binding.uploadFiles.setOnClickListener {
 			callback?.onUploadFilesClicked(folder)
+			dismiss()
+		}
+		binding.uploadFolder.isVisible = folder.vault() != null
+		binding.uploadFolder.setOnClickListener {
+			callback?.onUploadFolderClicked(folder)
 			dismiss()
 		}
 		binding.createNewTextFile.setOnClickListener {

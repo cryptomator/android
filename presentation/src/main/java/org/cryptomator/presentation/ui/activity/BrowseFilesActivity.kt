@@ -487,6 +487,12 @@ class BrowseFilesActivity : BaseActivity<ActivityLayoutBinding>(ActivityLayoutBi
 		showDialog(CreateFolderDialog())
 	}
 
+	override fun onUploadFolderClicked(folder: CloudFolderModel) {
+		guardWriteAccess(LicenseEnforcer.LockedAction.UPLOAD_FILES, folder) {
+			browseFilesPresenter.onUploadFolderClicked(folder)
+		}
+	}
+
 	override fun onUploadFilesClicked(folder: CloudFolderModel) {
 		guardWriteAccess(LicenseEnforcer.LockedAction.UPLOAD_FILES, folder) {
 			browseFilesPresenter.onUploadFilesClicked(folder)

@@ -18,6 +18,7 @@ import org.cryptomator.domain.di.PerView
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
 import org.cryptomator.domain.exception.EmptyDirFileException
 import org.cryptomator.domain.exception.FatalBackendException
+import org.cryptomator.domain.exception.IllegalFileNameException
 import org.cryptomator.domain.exception.NoDirFileException
 import org.cryptomator.domain.exception.SymLinkException
 import org.cryptomator.domain.repository.VaultDocumentListener
@@ -35,6 +36,7 @@ import org.cryptomator.domain.usecases.cloud.DownloadFilesUseCase
 import org.cryptomator.domain.usecases.cloud.DownloadState
 import org.cryptomator.domain.usecases.cloud.EndExternalEditingUseCase
 import org.cryptomator.domain.usecases.cloud.EnsureVaultThumbnailsUseCase
+import org.cryptomator.domain.usecases.cloud.FolderUploadState
 import org.cryptomator.domain.usecases.cloud.GetCloudListRecursiveUseCase
 import org.cryptomator.domain.usecases.cloud.GetCloudListUseCase
 import org.cryptomator.domain.usecases.cloud.ImportMicrosoftWorkaroundCopyUseCase
@@ -51,6 +53,7 @@ import org.cryptomator.domain.usecases.cloud.ResumeVaultUploadsUseCase
 import org.cryptomator.domain.usecases.cloud.StartExternalEditingUseCase
 import org.cryptomator.domain.usecases.cloud.UploadFile
 import org.cryptomator.domain.usecases.cloud.UploadFilesUseCase
+import org.cryptomator.domain.usecases.cloud.UploadFolderUseCase
 import org.cryptomator.domain.usecases.cloud.UploadState
 import org.cryptomator.domain.usecases.vault.AssertUnlockedUseCase
 import org.cryptomator.generator.Callback
@@ -100,6 +103,7 @@ import org.cryptomator.util.file.MimeType
 import org.cryptomator.util.file.MimeTypes
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.util.function.Supplier
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -112,6 +116,7 @@ class BrowseFilesPresenter @Inject constructor( //
 	private val downloadFilesUseCase: DownloadFilesUseCase,  //
 	private val deleteNodesUseCase: DeleteNodesUseCase,  //
 	private val uploadFilesUseCase: UploadFilesUseCase,  //
+	private val uploadFolderUseCase: UploadFolderUseCase, //
 	private val renameFileUseCase: RenameFileUseCase,  //
 	private val renameFolderUseCase: RenameFolderUseCase,  //
 	private val assertUnlockedUseCase: AssertUnlockedUseCase,  //
@@ -1336,6 +1341,60 @@ class BrowseFilesPresenter @Inject constructor( //
 		exportFile(listOf(downloadFile))
 	}
 
+	private var uploadingFolder = false
+
+	fun onUploadFolderClicked(folder: CloudFolderModel) {
+		val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+		try {
+			requestActivityResult(ActivityResultCallbacks.selectedUploadFolder(folder), intent)
+		} catch (e: ActivityNotFoundException) {
+			view?.showMessage(R.string.screen_cloud_local_error_no_content_provider)
+		}
+	}
+
+	@Callback
+	fun selectedUploadFolder(result: ActivityResult, folder: CloudFolderModel) {
+		val tree = result.intent()?.data ?: return
+		if (tree.scheme != "content" || !DocumentsContract.isTreeUri(tree)) {
+			view?.showError(R.string.screen_file_browser_upload_folder_read_error)
+			return
+		}
+		uploadingFolder = true
+		view?.showUploadDialog(0)
+		uploadFolderUseCase.withParent(folder.toCloudNode())
+			.andSource(DocumentTreeUploadSource(context().contentResolver, tree))
+			.run(object : DefaultProgressAwareResultHandler<Void?, FolderUploadState>() {
+				override fun onProgress(progress: Progress<FolderUploadState>) {
+					if (!progress.isOverallComplete) {
+						val state = if (progress.state() == FolderUploadState.CREATING_FOLDER) ProgressStateModel.CREATING_FOLDER else ProgressStateModel.UPLOAD_PENDING
+						view?.showProgress(ProgressModel(state, progress.asPercentage()))
+					}
+				}
+
+				override fun onError(e: Throwable) {
+					finishFolderUpload()
+					when (e) {
+						is IOException, is SecurityException -> view?.showError(R.string.screen_file_browser_upload_folder_read_error)
+						is IllegalFileNameException -> view?.showError(R.string.screen_file_browser_upload_folder_invalid_name)
+						else -> super.onError(e)
+					}
+				}
+
+				override fun onFinished() {
+					if (uploadingFolder) {
+						finishFolderUpload()
+						view?.showMessage(R.string.screen_file_browser_folder_uploaded)
+					}
+				}
+			})
+	}
+
+	private fun finishFolderUpload() {
+		uploadingFolder = false
+		view?.showProgress(ProgressModel.COMPLETED)
+		listVaultFolder(forceRefresh = false)
+	}
+
 	fun onUploadFilesClicked(folder: CloudFolderModel) {
 		uploadLocation = folder
 		var intent = Intent(Intent.ACTION_GET_CONTENT)
@@ -1347,7 +1406,11 @@ class BrowseFilesPresenter @Inject constructor( //
 	}
 
 	fun onUploadCanceled() {
-		uploadFilesUseCase.cancel()
+		if (uploadingFolder) {
+			uploadFolderUseCase.cancel()
+		} else {
+			uploadFilesUseCase.cancel()
+		}
 	}
 
 	@Callback
@@ -1566,6 +1629,7 @@ class BrowseFilesPresenter @Inject constructor( //
 			downloadFilesUseCase,  //
 			deleteNodesUseCase,  //
 			uploadFilesUseCase,  //
+			uploadFolderUseCase, //
 			renameFileUseCase,  //
 			renameFolderUseCase,  //
 			moveFilesUseCase,  //
