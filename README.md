@@ -41,6 +41,14 @@ The Box app additionally needs `boxsdk-<BOX_CLIENT_ID>://boxsdkoauth2redirect` a
 
 Before connecting to Google Drive you have to create a new project in [Google Cloud Platform](https://console.cloud.google.com) with Google Drive API, credentials including Google Drive scopes (read, write, delete,..) and the fingerprint of the key you use to build the app.
 
+### Experimental flavor (Proton Drive)
+
+```
+./gradlew assembleExperimentalDebug
+```
+
+The `experimental` flavor adds an experimental Proton Drive provider. It requires Android 10 (minSdk 29) and uses the application ID suffix `.experimental`, so it can be installed next to a regular Cryptomator build. It ships Proton's SDK and crypto libraries, which are GPL-3.0 according to their published POMs, and it is not part of any store build. OneDrive and Google Drive do not work in this flavor.
+
 ### Reproducible Build Cryptomator Lite
 
 Use the Docker image to verify the build of the 'lite' flavor:

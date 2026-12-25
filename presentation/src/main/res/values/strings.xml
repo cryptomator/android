@@ -117,6 +117,7 @@
 	<string name="cloud_names_sharepoint" translatable="false">SharePoint</string>
 	<string name="cloud_names_pcloud" translatable="false">pCloud</string>
 	<string name="cloud_names_box" translatable="false">Box</string>
+	<string name="cloud_names_proton_drive" translatable="false">Proton Drive (Experimental)</string>
 	<string name="cloud_names_webdav" translatable="false">WebDAV</string>
 	<string name="cloud_names_s3" translatable="false">S3</string>
 	<string name="cloud_names_local_storage">Local storage</string>
@@ -350,6 +351,22 @@
 	<string name="screen_s3_settings_storj_hint">Create S3 credentials in the Storj console to get the access key and secret key.</string>
 	<string name="screen_s3_settings_vultr_hint">You find the endpoint name in the hostname of your Object Storage, in front of .vultrobjects.com.</string>
 
+	<!-- ## screen: proton drive login -->
+	<string name="screen_proton_drive_login_title" translatable="false">@string/cloud_names_proton_drive</string>
+	<string name="screen_proton_drive_login_third_party_disclaimer" translatable="false">This is a third-party application not officially supported by Proton.</string>
+	<string name="screen_proton_drive_login_experimental_hint">Experimental feature. It may stop working without notice. Keep a backup of your vaults.</string>
+	<string name="screen_proton_drive_login_username_label">Email or username</string>
+	<string name="screen_proton_drive_login_password_label" translatable="false">@string/screen_webdav_settings_password_label</string>
+	<string name="screen_proton_drive_login_two_factor_code_label">Two-factor code</string>
+	<string name="screen_proton_drive_login_mailbox_password_label">Mailbox password</string>
+	<string name="screen_proton_drive_login_done_button_text">Log in</string>
+	<string name="screen_proton_drive_login_msg_username_not_empty">Username can\'t be empty</string>
+	<string name="screen_proton_drive_login_msg_password_not_empty">Password can\'t be empty</string>
+	<string name="screen_proton_drive_login_msg_two_factor_required">Enter the code from your authenticator app.</string>
+	<string name="screen_proton_drive_login_msg_mailbox_password_required">Enter your mailbox password.</string>
+	<string name="screen_proton_drive_login_msg_human_verification">Proton requires human verification. Please sign in once at proton.me in a browser, then retry.</string>
+	<string name="screen_proton_drive_login_msg_security_key_unsupported">Accounts that use only a security key for two-factor authentication are not supported.</string>
+
 	<!-- ## screen: enter vault name -->
 	<string name="screen_enter_vault_name_title" translatable="false">@string/screen_vault_list_action_create_new_vault</string>
 	<string name="screen_enter_vault_name_msg_name_empty">Vault name can\'t be empty.</string>
@@ -452,6 +469,7 @@
 	<string name="screen_cloud_settings_provider_connections">%1$s connections</string>
 	<string name="screen_cloud_settings_pcloud_connections">pCloud connections</string>
 	<string name="screen_cloud_settings_box_connections">Box connections</string>
+	<string name="screen_cloud_settings_proton_drive_connections">Proton Drive connections</string>
 	<string name="screen_cloud_settings_s3_connections">S3 connections</string>
 	<string name="screen_cloud_settings_local_storage_locations">Local storage locations</string>
 	<string name="screen_cloud_settings_log_in_to">Log in to</string>

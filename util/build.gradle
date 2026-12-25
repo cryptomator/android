@@ -53,6 +53,10 @@ android {
 		accrescent {
 			dimension "version"
 		}
+
+		experimental {
+			dimension "version"
+		}
 	}
 	packagingOptions {
 		jniLibs {

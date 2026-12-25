@@ -12,6 +12,7 @@ import org.cryptomator.presentation.model.CloudModel
 import org.cryptomator.presentation.model.LocalStorageModel
 import org.cryptomator.presentation.model.OnedriveCloudModel
 import org.cryptomator.presentation.model.PCloudModel
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.SharepointCloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
@@ -71,6 +72,9 @@ internal constructor(context: Context) : RecyclerViewBaseAdapter<CloudModel, Clo
 				is BoxCloudModel -> {
 					bindBoxCloudModel(cloudModel)
 				}
+				is ProtonDriveCloudModel -> {
+					bindProtonDriveCloudModel(cloudModel)
+				}
 				is S3CloudModel -> {
 					bindS3loudModel(cloudModel)
 				}
@@ -107,6 +111,11 @@ internal constructor(context: Context) : RecyclerViewBaseAdapter<CloudModel, Clo
 		}
 
 		private fun bindBoxCloudModel(cloudModel: BoxCloudModel) {
+			binding.llCloudConnectionContent.cloudText.text = cloudModel.username()
+			binding.llCloudConnectionContent.cloudSubText.visibility = View.GONE
+		}
+
+		private fun bindProtonDriveCloudModel(cloudModel: ProtonDriveCloudModel) {
 			binding.llCloudConnectionContent.cloudText.text = cloudModel.username()
 			binding.llCloudConnectionContent.cloudSubText.visibility = View.GONE
 		}

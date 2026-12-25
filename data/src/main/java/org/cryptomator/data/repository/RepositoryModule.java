@@ -5,6 +5,7 @@ import org.cryptomator.domain.repository.BoxRepository;
 import org.cryptomator.domain.repository.CloudContentRepository;
 import org.cryptomator.domain.repository.CloudRepository;
 import org.cryptomator.domain.repository.HubRepository;
+import org.cryptomator.domain.repository.ProtonDriveRepository;
 import org.cryptomator.domain.repository.SharepointRepository;
 import org.cryptomator.domain.repository.UpdateCheckRepository;
 import org.cryptomator.domain.repository.VaultDocumentRepository;
@@ -58,6 +59,12 @@ public class RepositoryModule {
 	@Provides
 	public BoxRepository provideBoxRepository(BoxRepositoryImpl boxRepository) {
 		return boxRepository;
+	}
+
+	@Singleton
+	@Provides
+	public ProtonDriveRepository provideProtonDriveRepository(ProtonDriveRepositoryImpl protonDriveRepository) {
+		return protonDriveRepository;
 	}
 
 	@Singleton

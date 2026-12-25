@@ -52,6 +52,13 @@ enum class CloudTypeModel(builder: Builder) {
 			.withVaultSelectedImageResource(R.drawable.box_vault_selected) //
 			.withMultiInstances(R.string.screen_cloud_settings_box_connections)
 	),  //
+	PROTON_DRIVE(
+		Builder("PROTON_DRIVE", R.string.cloud_names_proton_drive) //
+			.withCloudImageResource(R.drawable.proton_drive) //
+			.withVaultImageResource(R.drawable.proton_drive_vault) //
+			.withVaultSelectedImageResource(R.drawable.proton_drive_vault_selected) //
+			.withMultiInstances(R.string.screen_cloud_settings_proton_drive_connections)
+	),  //
 	WEBDAV(
 		Builder("WEBDAV", R.string.cloud_names_webdav) //
 			.withCloudImageResource(R.drawable.webdav) //
