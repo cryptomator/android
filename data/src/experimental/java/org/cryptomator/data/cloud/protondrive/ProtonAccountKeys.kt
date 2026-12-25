@@ -69,10 +69,15 @@ internal class ProtonAccountKeys(
 
 	/**
 	 * Hands a copy of the unlocked primary key to [block] and zeroes the copy afterwards, so the SDK can't change the kept key.
+	 *
+	 * Fails if the key that [Address.primaryKeyIndex] declares as primary could not be unlocked, instead of handing out another key, so the
+	 * SDK never signs with a key other than the declared primary.
 	 */
 	override suspend fun <T> getAddressPrimaryPrivateKey(addressId: String, block: (ByteArray) -> T): T {
-		val keys = unlockedAddress(addressId).keys
-		val primary = keys.firstOrNull { it.isPrimary } ?: keys.firstOrNull() ?: throw FatalBackendException("Proton address has no unlocked key")
+		val unlocked = unlockedAddress(addressId)
+		val primaryKeyId = unlocked.address.keys.getOrNull(unlocked.address.primaryKeyIndex)?.keyId
+		val primary = unlocked.keys.firstOrNull { it.isPrimary && it.id == primaryKeyId } //
+			?: throw FatalBackendException("Primary key of Proton address could not be unlocked")
 		val copy = primary.bytes.copyOf()
 		return try {
 			block(copy)

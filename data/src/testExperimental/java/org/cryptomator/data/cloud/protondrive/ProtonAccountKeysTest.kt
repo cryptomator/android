@@ -9,6 +9,7 @@ import org.cryptomator.data.cloud.protondrive.auth.ProtonPublicKey
 import org.cryptomator.data.cloud.protondrive.auth.ProtonUnlockedKey
 import org.cryptomator.data.cloud.protondrive.auth.ProtonUser
 import org.cryptomator.data.cloud.protondrive.auth.ProtonUserKeyRing
+import org.cryptomator.domain.exception.FatalBackendException
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -95,6 +96,15 @@ class ProtonAccountKeysTest {
 	}
 
 	@Test
+	fun testPrimaryKeyRequestFailsIfOnlyASecondaryKeyUnlocked() {
+		unlocker.locked = setOf("primaryKey")
+		inTest.load()
+
+		assertThrows(FatalBackendException::class.java) { runBlocking { inTest.getAddressPrimaryPrivateKey("first") { String(it) } } }
+		assertThat(runBlocking { inTest.getAddressPrivateKeys("first") { keys -> keys.map { String(it) } } }, `is`(listOf("unlocked-verifyOnlyKey")))
+	}
+
+	@Test
 	fun testAllUnlockedKeysReachTheBlock() {
 		inTest.load()
 
@@ -145,6 +155,7 @@ class ProtonAccountKeysTest {
 	private class FakeUnlocker : ProtonKeyUnlocker {
 
 		var failing = false
+		var locked = emptySet<String>()
 		var userKeyRingClosed = false
 		val handedOut = ArrayList<ByteArray>()
 
@@ -160,7 +171,7 @@ class ProtonAccountKeysTest {
 		}
 
 		override fun unlockAddressKeys(keys: List<ProtonApiKey>, userKeys: ProtonUserKeyRing, passphrase: ByteArray): List<ProtonUnlockedKey> {
-			return keys.filter { it.isActive }.map { key ->
+			return keys.filter { it.isActive && it.id !in locked }.map { key ->
 				ProtonUnlockedKey(key.id!!, key.isPrimary, "unlocked-${key.id}".toByteArray()).also { handedOut.add(it.bytes) }
 			}
 		}
