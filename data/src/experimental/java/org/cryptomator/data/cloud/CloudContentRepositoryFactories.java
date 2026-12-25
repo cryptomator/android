@@ -6,6 +6,7 @@ import org.cryptomator.data.cloud.dropbox.DropboxCloudContentRepositoryFactory;
 import org.cryptomator.data.cloud.local.LocalStorageContentRepositoryFactory;
 import org.cryptomator.data.cloud.microsoftgraph.MicrosoftGraphCloudContentRepositoryFactory;
 import org.cryptomator.data.cloud.pcloud.PCloudContentRepositoryFactory;
+import org.cryptomator.data.cloud.protondrive.ProtonDriveCloudContentRepositoryFactory;
 import org.cryptomator.data.cloud.s3.S3CloudContentRepositoryFactory;
 import org.cryptomator.data.cloud.webdav.WebDavCloudContentRepositoryFactory;
 import org.cryptomator.data.repository.CloudContentRepositoryFactory;
@@ -28,6 +29,7 @@ public class CloudContentRepositoryFactories implements Iterable<CloudContentRep
 			MicrosoftGraphCloudContentRepositoryFactory microsoftGraphFactory, //
 			PCloudContentRepositoryFactory pCloudFactory, //
 			BoxCloudContentRepositoryFactory boxFactory, //
+			ProtonDriveCloudContentRepositoryFactory protonDriveFactory, //
 			S3CloudContentRepositoryFactory s3Factory, //
 			CryptoCloudContentRepositoryFactory cryptoFactory, //
 			LocalStorageContentRepositoryFactory localStorageFactory, //
@@ -37,6 +39,7 @@ public class CloudContentRepositoryFactories implements Iterable<CloudContentRep
 				microsoftGraphFactory, //
 				pCloudFactory, //
 				boxFactory, //
+				protonDriveFactory, //
 				s3Factory, //
 				cryptoFactory, //
 				localStorageFactory, //
