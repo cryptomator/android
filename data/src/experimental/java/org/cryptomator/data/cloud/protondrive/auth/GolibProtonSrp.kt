@@ -3,6 +3,7 @@ package org.cryptomator.data.cloud.protondrive.auth
 import com.proton.gopenpgp.srp.Srp
 
 // Protocol reference: the MIT-licensed ProtonMail/go-proton-api (manager_auth.go for the proofs, salt_types.go for the key passphrase).
+// License notice: presentation/src/experimental/assets/third_party_notices/go-proton-api-LICENSE.txt.
 
 /**
  * [ProtonSrp] on top of the SRP package of Proton's native crypto library (golib). Not unit tested, because the library can't be loaded

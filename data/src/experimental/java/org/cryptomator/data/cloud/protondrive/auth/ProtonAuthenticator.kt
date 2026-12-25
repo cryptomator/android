@@ -15,6 +15,7 @@ import java.security.MessageDigest
 import java.util.Base64
 
 // Protocol reference: the MIT-licensed ProtonMail/go-proton-api (manager_auth.go, manager_auth_types.go, salt_types.go, keyring.go).
+// License notice: presentation/src/experimental/assets/third_party_notices/go-proton-api-LICENSE.txt.
 
 /**
  * The result of a login. The caller owns [keyPassphrase] and zeroes it once it is stored.

@@ -1,6 +1,7 @@
 package org.cryptomator.data.cloud.protondrive.auth
 
 // Protocol reference: the MIT-licensed ProtonMail/go-proton-api (manager_auth.go, salt_types.go).
+// License notice: presentation/src/experimental/assets/third_party_notices/go-proton-api-LICENSE.txt.
 
 /**
  * The SRP computations of Proton's login. [GolibProtonSrp] implements them with Proton's native crypto library, which can't run in JVM

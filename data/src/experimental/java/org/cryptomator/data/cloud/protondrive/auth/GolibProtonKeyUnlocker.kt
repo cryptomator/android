@@ -5,7 +5,9 @@ import com.proton.gopenpgp.crypto.Key
 import com.proton.gopenpgp.crypto.KeyRing
 import timber.log.Timber
 
-// Protocol reference: the MIT-licensed ProtonMail/go-proton-api (keyring.go: Key.Unlock and Keys.Unlock; keys.go).
+// Ported from the MIT-licensed ProtonMail/go-proton-api (keyring.go: Key.Unlock and Keys.Unlock; keys.go).
+// Copyright (c) 2020 James Houlahan, Copyright (c) 2022 Proton AG. The full license notice ships in the experimental APK as
+// presentation/src/experimental/assets/third_party_notices/go-proton-api-LICENSE.txt.
 
 /**
  * [ProtonKeyUnlocker] on top of the OpenPGP package of Proton's native crypto library (golib). Not unit tested, because the library can't

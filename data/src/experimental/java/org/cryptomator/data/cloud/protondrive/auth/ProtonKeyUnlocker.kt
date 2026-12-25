@@ -1,6 +1,7 @@
 package org.cryptomator.data.cloud.protondrive.auth
 
 // Protocol reference: the MIT-licensed ProtonMail/go-proton-api (keyring.go, keys.go).
+// License notice: presentation/src/experimental/assets/third_party_notices/go-proton-api-LICENSE.txt.
 
 /**
  * Unlocks the user's OpenPGP keys. [GolibProtonKeyUnlocker] implements it with Proton's native crypto library, which can't run in JVM
