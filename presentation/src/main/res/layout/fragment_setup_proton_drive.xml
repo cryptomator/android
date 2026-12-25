@@ -36,6 +36,7 @@
 				android:imeOptions="flagNoPersonalizedLearning"
 				android:inputType="textEmailAddress"
 				android:maxLines="1"
+				android:saveEnabled="false"
 				android:singleLine="true" />
 
 		</com.google.android.material.textfield.TextInputLayout>
@@ -52,6 +53,7 @@
 				android:imeOptions="flagNoPersonalizedLearning"
 				android:inputType="textPassword"
 				android:maxLines="1"
+				android:saveEnabled="false"
 				android:singleLine="true" />
 
 		</com.google.android.material.textfield.TextInputLayout>
@@ -70,6 +72,7 @@
 				android:imeOptions="flagNoPersonalizedLearning"
 				android:inputType="number"
 				android:maxLines="1"
+				android:saveEnabled="false"
 				android:singleLine="true" />
 
 		</com.google.android.material.textfield.TextInputLayout>
@@ -88,6 +91,7 @@
 				android:imeOptions="flagNoPersonalizedLearning"
 				android:inputType="textPassword"
 				android:maxLines="1"
+				android:saveEnabled="false"
 				android:singleLine="true" />
 
 		</com.google.android.material.textfield.TextInputLayout>

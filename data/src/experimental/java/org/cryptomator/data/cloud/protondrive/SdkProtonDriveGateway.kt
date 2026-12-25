@@ -38,7 +38,7 @@ import timber.log.Timber
 /**
  * [ProtonDriveGateway] on top of the native Proton Drive SDK. Not unit tested, because the SDK can't be loaded in JVM tests.
  */
-internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, private val httpClient: ProtonSdkHttpClient) : ProtonDriveGateway, AutoCloseable {
+internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, private val httpClient: ProtonSdkHttpClient) : ProtonDriveGateway {
 
 	private val transfers = Semaphore(ProtonDriveLimits.MAX_CONCURRENT_TRANSFERS)
 

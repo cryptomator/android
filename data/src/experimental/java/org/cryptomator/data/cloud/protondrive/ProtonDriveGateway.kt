@@ -6,9 +6,9 @@ import java.util.Date
 
 /**
  * The blocking view of Proton Drive the repository works with. [SdkProtonDriveGateway] implements it with the native SDK, which can't run
- * in JVM unit tests, so tests use a mock instead.
+ * in JVM unit tests, so tests use a mock instead. Closing it releases the SDK client.
  */
-internal interface ProtonDriveGateway {
+internal interface ProtonDriveGateway : AutoCloseable {
 
 	fun myFilesFolder(): ProtonNodeInfo
 

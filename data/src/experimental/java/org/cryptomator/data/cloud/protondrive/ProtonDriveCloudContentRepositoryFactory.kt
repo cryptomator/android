@@ -23,4 +23,11 @@ class ProtonDriveCloudContentRepositoryFactory @Inject constructor(private val c
 		val protonDriveCloud = cloud as ProtonDriveCloud
 		return ProtonDriveCloudContentRepository(protonDriveCloud, { clientProvider.gatewayFor(protonDriveCloud) }, context)
 	}
+
+	/**
+	 * Closes the connection's client, which zeroes its unlocked keys. The Proton session isn't revoked.
+	 */
+	override fun cloudDeleted(cloud: Cloud) {
+		clientProvider.invalidate(cloud as ProtonDriveCloud)
+	}
 }

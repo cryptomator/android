@@ -31,4 +31,11 @@ class ProtonDriveCloudContentRepositoryFactoryTest {
 
 		verify(clientProvider, never()).gatewayFor(any())
 	}
+
+	@Test
+	fun testDeletedCloudClosesItsClient() {
+		inTest.cloudDeleted(cloud)
+
+		verify(clientProvider).invalidate(cloud)
+	}
 }

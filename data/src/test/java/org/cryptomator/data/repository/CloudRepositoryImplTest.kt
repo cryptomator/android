@@ -22,6 +22,7 @@ import org.mockito.kotlin.whenever
 class CloudRepositoryImplTest {
 
 	private val cloudDao = mock<CloudDao>()
+	private val dispatchingCloudContentRepository = mock<DispatchingCloudContentRepository>()
 
 	private lateinit var inTest: CloudRepositoryImpl
 
@@ -30,7 +31,7 @@ class CloudRepositoryImplTest {
 		whenever(cloudDao.store(any())).thenAnswer { it.arguments[0] }
 		whenever(cloudDao.storeKeepingAccessToken(any())).thenCallRealMethod()
 		whenever(cloudDao.load(7L)).thenReturn(storedBoxEntity())
-		inTest = CloudRepositoryImpl(CloudEntityMapper(), mock<CryptoCloudFactory>(), cloudDao, mock<DispatchingCloudContentRepository>())
+		inTest = CloudRepositoryImpl(CloudEntityMapper(), mock<CryptoCloudFactory>(), cloudDao, dispatchingCloudContentRepository)
 	}
 
 	@Test
@@ -65,6 +66,16 @@ class CloudRepositoryImplTest {
 		inTest.store(PCloud.aPCloud().withId(8L).withAccessToken("pCloudToken").withUrl("api.pcloud.com").withUsername("user@example.com").build())
 
 		assertThat(storedEntity().accessToken, `is`("pCloudToken"))
+	}
+
+	@Test
+	fun testDeletingCloudReleasesIt() {
+		val cloud = ProtonDriveCloud.aProtonDriveCloud().withId(9L).withUserId("userId").withUsername("user@proton.me").build()
+
+		inTest.delete(cloud)
+
+		verify(cloudDao).delete(any())
+		verify(dispatchingCloudContentRepository).removeDeletedCloud(cloud)
 	}
 
 	private fun storedEntity(): CloudEntity {

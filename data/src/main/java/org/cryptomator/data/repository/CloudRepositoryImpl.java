@@ -82,7 +82,7 @@ class CloudRepositoryImpl implements CloudRepository {
 			throw new IllegalArgumentException("Can not delete non persistent cloud");
 		}
 		cloudDao.delete(mapper.toEntity(cloud));
-		dispatchingCloudContentRepository.removeCloudContentRepositoryFor(cloud);
+		dispatchingCloudContentRepository.removeDeletedCloud(cloud);
 	}
 
 	@Override
