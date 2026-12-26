@@ -21,6 +21,7 @@ import org.cryptomator.domain.exception.authentication.WebDavNotSupportedExcepti
 import org.cryptomator.domain.exception.authentication.WebDavServerNotFoundException
 import org.cryptomator.domain.exception.authentication.WrongCredentialsException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -215,6 +216,10 @@ internal class WebDavCloudContentRepository(private val cloud: WebDavCloud, conn
 					throw NoSuchCloudFileException(file.name)
 				}
 			}
+		}
+
+		override fun openReader(file: WebDavFile): CloudFileReader {
+			return webDavImpl.openReader(file)
 		}
 
 		@Throws(BackendException::class)

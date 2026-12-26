@@ -22,6 +22,7 @@ import org.cryptomator.domain.usecases.ProgressAwareResultHandler
 import org.cryptomator.domain.usecases.ResultHandler
 import org.cryptomator.domain.usecases.cloud.DownloadState
 import org.cryptomator.domain.usecases.cloud.EndExternalEditingUseCase
+import org.cryptomator.domain.usecases.cloud.FindVaultFileStreamUseCase
 import org.cryptomator.domain.usecases.cloud.ImportMicrosoftWorkaroundCopyUseCase
 import org.cryptomator.domain.usecases.cloud.ListVaultFolderUseCase
 import org.cryptomator.domain.usecases.cloud.OpenVaultFilesUseCase
@@ -45,6 +46,7 @@ import org.cryptomator.util.SharedPreferencesHandler
 import org.cryptomator.util.file.MimeTypes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -67,6 +69,7 @@ import org.mockito.kotlin.whenever
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.Optional
 
 class BrowseFilesPresenterTest {
 
@@ -92,6 +95,8 @@ class BrowseFilesPresenterTest {
 	private val document: Uri = mock()
 	private val openVaultFilesUseCase: OpenVaultFilesUseCase = mock()
 	private val openVaultFiles: OpenVaultFilesUseCase.Launcher = mock()
+	private val findVaultFileStreamUseCase: FindVaultFileStreamUseCase = mock()
+	private val findVaultFileStream: FindVaultFileStreamUseCase.Launcher = mock()
 	private val startExternalEditingUseCase: StartExternalEditingUseCase = mock()
 	private val progressStateModelMapper: ProgressStateModelMapper = mock()
 	private val exceptionMappings: ExceptionHandlers = mock()
@@ -122,6 +127,7 @@ class BrowseFilesPresenterTest {
 		whenever(import.andHashWhenOpened(any())).thenReturn(import)
 		whenever(import.andDocument(any())).thenReturn(import)
 		whenever(openVaultFilesUseCase.withFiles(any())).thenReturn(openVaultFiles)
+		whenever(findVaultFileStreamUseCase.withFile(any())).thenReturn(findVaultFileStream)
 		whenever(progressStateModelMapper.toModel(any<DownloadState>())).thenReturn(ProgressStateModel.DELETION)
 		whenever(view.context()).thenReturn(activity)
 	}
@@ -147,6 +153,7 @@ class BrowseFilesPresenterTest {
 		prepareDownloadFilesUseCase = mock(),
 		resumeVaultUploadsUseCase = mock(),
 		openVaultFilesUseCase = openVaultFilesUseCase,
+		findVaultFileStreamUseCase = findVaultFileStreamUseCase,
 		startExternalEditingUseCase = startExternalEditingUseCase,
 		endExternalEditingUseCase = endExternalEditingUseCase,
 		prepareMicrosoftWorkaroundCopyUseCase = prepareMicrosoftWorkaroundCopyUseCase,
@@ -209,6 +216,33 @@ class BrowseFilesPresenterTest {
 
 		listener.onChanged(VaultPath(vault, "a"))
 		assertEquals(2, listings.size)
+	}
+
+	@Test
+	fun `a video that can be streamed is opened for reading only without being downloaded`() {
+		val find = clickVideo()
+
+		withDocumentIds { Mockito.mockConstruction(Intent::class.java).use { intents ->
+			find.onSuccess(Optional.of("1:4"))
+
+			verify(intents.constructed().single()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+		} }
+		assertNotNull(inTest.uriToOpenedFile)
+		verify(openVaultFilesUseCase, never()).withFiles(any())
+		verify(startExternalEditingUseCase, never()).withDocumentId(any())
+	}
+
+	@Test
+	fun `a video that can't be streamed is downloaded`() {
+		clickVideo().onSuccess(Optional.empty())
+
+		verify(openVaultFiles).run(any())
+	}
+
+	private fun clickVideo(): ResultHandler<Optional<String>> {
+		whenever(mimeTypes.isAudioOrVideo("film.mp4")).thenReturn(true)
+		inTest.onFileClicked(file("film.mp4"))
+		return argumentCaptor<ResultHandler<Optional<String>>>().apply { verify(findVaultFileStream).run(capture()) }.firstValue
 	}
 
 	@Test

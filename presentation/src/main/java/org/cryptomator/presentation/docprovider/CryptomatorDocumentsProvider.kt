@@ -16,11 +16,13 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract.*
 import android.provider.DocumentsProvider
 import androidx.room.InvalidationTracker
 import org.cryptomator.data.db.entities.DocumentMetadataEntity
 import org.cryptomator.data.documents.DocumentMetadataCache
+import org.cryptomator.data.documents.DocumentStreams
 import org.cryptomator.domain.Vault
 import org.cryptomator.domain.VaultPath
 import org.cryptomator.domain.exception.BackendException
@@ -40,6 +42,7 @@ import org.cryptomator.util.SharedPreferencesHandler
 import org.cryptomator.util.named
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.util.function.Consumer
 import timber.log.Timber
 
@@ -72,6 +75,7 @@ class CryptomatorDocumentsProvider : DocumentsProvider() {
 
 	private val metadataCache by lazy { appComponent.documentMetadataCache() }
 	private val contentCache by lazy { appComponent.documentContentCache() }
+	private val streams by lazy { appComponent.documentStreams() }
 	private val thumbnailStore by lazy { appComponent.thumbnailStore() }
 	private val thumbnailGenerator by lazy { appComponent.thumbnailGenerator() }
 	private val preferences by lazy { SharedPreferencesHandler(context!!) }
@@ -386,6 +390,9 @@ class CryptomatorDocumentsProvider : DocumentsProvider() {
 		}
 		try {
 			if (!writing) {
+				if (pinnedFile == null) {
+					openStream(path, signal)?.let { return it }
+				}
 				val localFile = pinnedFile ?: whileUnlocked(path.vault, ::authenticationRequired) { contentCache.file(path, signal) }
 				try {
 					// kept in use until the reader closes the file, so that a writer gets a copy of its own meanwhile, see
@@ -411,6 +418,25 @@ class CryptomatorDocumentsProvider : DocumentsProvider() {
 				throw e
 			}
 			throw FileNotFoundException("Opening $documentId failed").apply { initCause(e) }
+		}
+	}
+
+	/**
+	 * Opens [path] to be read from the cloud while it is played, or returns null if it has to be downloaded, see
+	 * [DocumentStreams.open]. Each stream gets a thread of its own, since a read waits for the cloud. Unlike a file that is
+	 * just kept open, see [requireUnlocked], reading a stream counts as using the vault, which would otherwise lock during
+	 * playback.
+	 */
+	private fun openStream(path: VaultPath, signal: CancellationSignal?): ParcelFileDescriptor? {
+		val stream = whileUnlocked(path.vault, ::authenticationRequired) { streams.open(path, signal) } ?: return null
+		val thread = HandlerThread("DocumentStream").apply { start() }
+		val callback = StreamCallback(stream, used = ::vaultsUsed, released = { thread.quitSafely() })
+		try {
+			return context!!.getSystemService(StorageManager::class.java).openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, callback, Handler(thread.looper))
+		} catch (e: IOException) {
+			LOG.w(e, "Streaming isn't possible, downloading instead")
+			callback.onRelease()
+			return null
 		}
 	}
 
@@ -590,6 +616,14 @@ class CryptomatorDocumentsProvider : DocumentsProvider() {
 		@JvmStatic
 		fun forgetResumedUploads() {
 			appComponent.documentContentCache().forgetResumedUploads()
+		}
+
+		/**
+		 * Ends the streams of the vaults that were locked. Called whenever a vault was locked or unlocked.
+		 */
+		@JvmStatic
+		fun closeStreamsOfLockedVaults() {
+			appComponent.documentStreams().closeLocked()
 		}
 
 		/**

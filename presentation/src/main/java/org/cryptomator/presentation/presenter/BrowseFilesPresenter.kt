@@ -35,6 +35,7 @@ import org.cryptomator.domain.usecases.cloud.DownloadFilesUseCase
 import org.cryptomator.domain.usecases.cloud.DownloadState
 import org.cryptomator.domain.usecases.cloud.EndExternalEditingUseCase
 import org.cryptomator.domain.usecases.cloud.EnsureVaultThumbnailsUseCase
+import org.cryptomator.domain.usecases.cloud.FindVaultFileStreamUseCase
 import org.cryptomator.domain.usecases.cloud.GetCloudListRecursiveUseCase
 import org.cryptomator.domain.usecases.cloud.GetCloudListUseCase
 import org.cryptomator.domain.usecases.cloud.ImportMicrosoftWorkaroundCopyUseCase
@@ -100,6 +101,7 @@ import org.cryptomator.util.file.MimeType
 import org.cryptomator.util.file.MimeTypes
 import java.io.File
 import java.io.FileNotFoundException
+import java.util.Optional
 import java.util.function.Supplier
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -128,6 +130,7 @@ class BrowseFilesPresenter @Inject constructor( //
 	private val prepareDownloadFilesUseCase: PrepareDownloadFilesUseCase, //
 	private val resumeVaultUploadsUseCase: ResumeVaultUploadsUseCase, //
 	private val openVaultFilesUseCase: OpenVaultFilesUseCase, //
+	private val findVaultFileStreamUseCase: FindVaultFileStreamUseCase, //
 	private val startExternalEditingUseCase: StartExternalEditingUseCase, //
 	private val endExternalEditingUseCase: EndExternalEditingUseCase, //
 	private val listVaultFolderUseCase: ListVaultFolderUseCase, //
@@ -1014,7 +1017,39 @@ class BrowseFilesPresenter @Inject constructor( //
 	}
 
 	fun onFileClicked(cloudFile: CloudFileModel) {
-		readFilesWithProgress(listOf(cloudFile), Intent.ACTION_VIEW)
+		if (mimeTypes.isAudioOrVideo(cloudFile.name)) {
+			streamOrReadFile(cloudFile)
+		} else {
+			readFilesWithProgress(listOf(cloudFile), Intent.ACTION_VIEW)
+		}
+	}
+
+	/**
+	 * A player that streams the file may only read it: opening it for writing would download it first. So it has no base to
+	 * pin either, see [viewExternalFile].
+	 */
+	private fun streamOrReadFile(cloudFile: CloudFileModel) {
+		view?.showProgress(listOf(cloudFile), ProgressModel(progressStateModelMapper.toModel(DownloadState.download(cloudFile.toCloudNode())), 0))
+		findVaultFileStreamUseCase //
+			.withFile(cloudFile.toCloudNode()) //
+			.run(object : DefaultResultHandler<Optional<String>>() {
+				override fun onSuccess(documentId: Optional<String>) {
+					if (!documentId.isPresent) {
+						readFilesWithProgress(listOf(cloudFile), Intent.ACTION_VIEW)
+						return
+					}
+					view?.hideProgress(listOf(cloudFile))
+					if (!externalEditingSteps.isRunning && uriToOpenedFile == null) {
+						val uri = documentUri(documentId.get())
+						launchEditor(cloudFile, uri, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+					}
+				}
+
+				override fun onError(e: Throwable) {
+					view?.hideProgress(listOf(cloudFile))
+					super.onError(e)
+				}
+			})
 	}
 
 	fun onShareNodesClicked(nodes: List<CloudNodeModel<*>?>) {
@@ -1572,7 +1607,8 @@ class BrowseFilesPresenter @Inject constructor( //
 			moveFoldersUseCase, //
 			getDecryptedCloudForVaultUseCase, //
 			prepareDownloadFilesUseCase, //
-			openVaultFilesUseCase
+			openVaultFilesUseCase, //
+			findVaultFileStreamUseCase
 		)
 		// listVaultFolderUseCase, ensureVaultThumbnailsUseCase and resumeVaultUploadsUseCase are left running when
 		// navigating, since unsubscribing would skip the onFinished their SerialRequests waits for.

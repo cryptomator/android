@@ -5,6 +5,7 @@ import org.cryptomator.domain.CloudFile
 import org.cryptomator.domain.CloudFolder
 import org.cryptomator.domain.CloudNode
 import org.cryptomator.domain.exception.BackendException
+import org.cryptomator.domain.exception.PartialReadNotSupportedException
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -98,6 +99,14 @@ interface CloudContentRepository<CloudType : Cloud, NodeType : CloudNode, DirTyp
 
 	@Throws(BackendException::class)
 	fun read(file: FileType, data: OutputStream, progressAware: ProgressAware<DownloadState>)
+
+	/**
+	 * Opens [file] to read parts of it. Whether the cloud supports that may only turn out when the first part is read.
+	 */
+	@Throws(BackendException::class)
+	fun openReader(file: FileType): CloudFileReader {
+		throw PartialReadNotSupportedException("${javaClass.simpleName} only reads whole files")
+	}
 
 	@Throws(BackendException::class)
 	fun delete(node: NodeType)

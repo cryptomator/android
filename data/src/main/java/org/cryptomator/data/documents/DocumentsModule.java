@@ -42,6 +42,12 @@ public class DocumentsModule {
 
 	@Singleton
 	@Provides
+	public DocumentStreams provideDocumentStreams(DocumentMetadataCache metadataCache, DocumentContentCache contentCache, CloudTaskScheduler scheduler, DispatchingCloudContentRepository contentRepository) {
+		return new DocumentStreams(metadataCache, contentCache, scheduler, contentRepository);
+	}
+
+	@Singleton
+	@Provides
 	public ThumbnailStore provideThumbnailStore(DocumentMetadataDao metadataDao, CachedFileDao cachedFileDao, Context context) {
 		return new ThumbnailStore(new File(context.getNoBackupFilesDir(), ThumbnailStore.DIRECTORY_NAME), metadataDao, cachedFileDao, copyDirectory(context));
 	}

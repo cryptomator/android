@@ -27,4 +27,8 @@ class MimeTypes @Inject constructor(private val mimeTypeMap: MimeTypeMap) {
 	fun isImage(filename: String): Boolean {
 		return fromFilename(filename)?.mediatype == "image"
 	}
+
+	fun isAudioOrVideo(filename: String): Boolean {
+		return fromFilename(filename)?.mediatype.let { it == "audio" || it == "video" }
+	}
 }

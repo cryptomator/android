@@ -1,5 +1,6 @@
 package org.cryptomator.data.cloud.webdav.network
 
+import org.cryptomator.data.cloud.HttpRangeReader
 import org.cryptomator.data.cloud.webdav.WebDavFolder
 import org.cryptomator.data.cloud.webdav.WebDavNode
 import org.cryptomator.domain.CloudFolder
@@ -46,6 +47,11 @@ class ConnectionHandlerHandlerImpl @Inject internal constructor(httpClient: WebD
 	@Throws(BackendException::class)
 	fun readFile(url: String): InputStream {
 		return webDavClient.readFile(url)
+	}
+
+	@Throws(BackendException::class)
+	internal fun readRange(url: String, first: Long, last: Long): HttpRangeReader.Response {
+		return webDavClient.readRange(url, first, last)
 	}
 
 	@Throws(BackendException::class)

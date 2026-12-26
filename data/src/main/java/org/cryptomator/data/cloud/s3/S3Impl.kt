@@ -1,6 +1,7 @@
 package org.cryptomator.data.cloud.s3
 
 import android.content.Context
+import org.cryptomator.data.cloud.HttpRangeReader
 import org.cryptomator.data.cloud.s3.S3CloudApiExceptions.isAccessProblem
 import org.cryptomator.data.util.CopyStream
 import org.cryptomator.data.util.TransferredBytesAwareInputStream
@@ -14,6 +15,7 @@ import org.cryptomator.domain.exception.NoSuchBucketException
 import org.cryptomator.domain.exception.NoSuchCloudFileException
 import org.cryptomator.domain.exception.ParentFolderIsNullException
 import org.cryptomator.domain.exception.authentication.WrongCredentialsException
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -305,6 +307,17 @@ internal class S3Impl(private val cloud: S3Cloud, private val client: MinioClien
 			throw handleApiError(e, file.path)
 		}
 		progressAware.onProgress(Progress.completed(DownloadState.download(file)))
+	}
+
+	fun openReader(file: S3File): CloudFileReader {
+		return HttpRangeReader { first, last ->
+			val args = GetObjectArgs.builder().bucket(cloud.s3Bucket()).`object`(file.key).offset(first).length(last - first + 1).build()
+			try {
+				client.getObject(args).let { HttpRangeReader.Response(it.headers(), it) }
+			} catch (e: ErrorResponseException) {
+				throw handleApiError(e, file.path)
+			}
+		}
 	}
 
 	@Throws(IOException::class, BackendException::class)

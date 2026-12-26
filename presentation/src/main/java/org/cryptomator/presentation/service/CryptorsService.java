@@ -150,6 +150,7 @@ public class CryptorsService extends Service {
 			CryptomatorDocumentsProvider.evictCopies();
 		}
 		CryptomatorDocumentsProvider.forgetResumedUploads();
+		CryptomatorDocumentsProvider.closeStreamsOfLockedVaults();
 		notification.setUnlockedCount(unlocked);
 		notification.update();
 		signalVaultsUnlockedAndInBackgroundIfRequired();

@@ -6,6 +6,7 @@ import org.cryptomator.domain.CloudFolder
 import org.cryptomator.domain.CloudNode
 import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -184,6 +185,24 @@ abstract class InterceptingCloudContentRepository<CloudType : Cloud, NodeType : 
 		} catch (e: RuntimeException) {
 			throwWrappedIfRequired(e)
 			throw e
+		}
+	}
+
+	@Throws(BackendException::class)
+	override fun openReader(file: FileType): CloudFileReader {
+		val reader = delegate.openReader(file)
+		return object : CloudFileReader by reader {
+			override fun read(position: Long, length: Int): ByteArray {
+				try {
+					return reader.read(position, length)
+				} catch (e: BackendException) {
+					throwWrappedIfRequired(e)
+					throw e
+				} catch (e: RuntimeException) {
+					throwWrappedIfRequired(e)
+					throw e
+				}
+			}
 		}
 	}
 
