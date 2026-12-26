@@ -14,6 +14,7 @@ import org.cryptomator.domain.exception.NoSuchBucketException
 import org.cryptomator.domain.exception.authentication.LocalNetworkPermissionMissingException
 import org.cryptomator.domain.exception.authentication.WrongCredentialsException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -165,6 +166,10 @@ internal class S3CloudContentRepository(private val cloud: S3Cloud, client: Mini
 			} catch (e: IOException) {
 				throw FatalBackendException(e)
 			}
+		}
+
+		override fun openReader(file: S3File): CloudFileReader {
+			return cloud.openReader(file)
 		}
 
 		@Throws(BackendException::class)

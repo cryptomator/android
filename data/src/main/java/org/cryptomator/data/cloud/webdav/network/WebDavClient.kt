@@ -1,5 +1,6 @@
 package org.cryptomator.data.cloud.webdav.network
 
+import org.cryptomator.data.cloud.HttpRangeReader
 import org.cryptomator.data.cloud.webdav.WebDavFolder
 import org.cryptomator.data.cloud.webdav.WebDavNode
 import org.cryptomator.domain.CloudFolder
@@ -10,6 +11,7 @@ import org.cryptomator.domain.exception.FatalBackendException
 import org.cryptomator.domain.exception.ForbiddenException
 import org.cryptomator.domain.exception.NotFoundException
 import org.cryptomator.domain.exception.ParentFolderDoesNotExistException
+import org.cryptomator.domain.exception.PartialReadNotSupportedException
 import org.cryptomator.domain.exception.TypeMismatchException
 import org.cryptomator.domain.exception.UnauthorizedException
 import org.xmlpull.v1.XmlPullParserException
@@ -147,6 +149,41 @@ internal class WebDavClient(private val httpClient: WebDavCompatibleHttpClient) 
 		} finally {
 			if (response != null && !success) {
 				response.close()
+			}
+		}
+	}
+
+	/**
+	 * Requests the bytes from [first] to [last], both inclusive.
+	 */
+	@Throws(BackendException::class)
+	fun readRange(url: String, first: Long, last: Long): HttpRangeReader.Response {
+		val builder = Request.Builder() //
+			.get() //
+			.url(url) //
+			.header("Range", "bytes=$first-$last") //
+			.header("Accept-Encoding", "identity")
+		var response: Response? = null
+		var success = false
+		try {
+			response = httpClient.execute(builder)
+			when (response.code) {
+				HttpURLConnection.HTTP_PARTIAL -> {
+					val body = response.body.byteStream()
+					success = true
+					return HttpRangeReader.Response(response.headers, body)
+				}
+				HttpURLConnection.HTTP_OK, 416 -> throw PartialReadNotSupportedException("Range request answered with " + response.code)
+				HttpURLConnection.HTTP_UNAUTHORIZED -> throw UnauthorizedException()
+				HttpURLConnection.HTTP_FORBIDDEN -> throw ForbiddenException()
+				HttpURLConnection.HTTP_NOT_FOUND -> throw NotFoundException()
+				else -> throw FatalBackendException("Response code isn't 206: " + response.code)
+			}
+		} catch (e: IOException) {
+			throw FatalBackendException(e)
+		} finally {
+			if (!success) {
+				response?.close()
 			}
 		}
 	}

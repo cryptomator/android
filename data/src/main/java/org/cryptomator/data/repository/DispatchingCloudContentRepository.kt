@@ -11,6 +11,7 @@ import org.cryptomator.domain.CloudNode
 import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.exception.authentication.AuthenticationException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -168,6 +169,27 @@ class DispatchingCloudContentRepository @Inject constructor(
 		try {
 			file.cloud?.let { networkConnectionCheck.assertConnectionIsPresent(it) } ?: throw IllegalStateException("Parent's cloud shouldn't be null")
 			delegateFor(file).read(file, data, progressAware)
+		} catch (e: AuthenticationException) {
+			delegates.remove(file.cloud)
+			throw e
+		}
+	}
+
+	@Throws(BackendException::class)
+	override fun openReader(file: CloudFile): CloudFileReader {
+		try {
+			file.cloud?.let { networkConnectionCheck.assertConnectionIsPresent(it) } ?: throw IllegalStateException("Parent's cloud shouldn't be null")
+			val reader = delegateFor(file).openReader(file)
+			return object : CloudFileReader by reader {
+				override fun read(position: Long, length: Int): ByteArray {
+					try {
+						return reader.read(position, length)
+					} catch (e: AuthenticationException) {
+						delegates.remove(file.cloud)
+						throw e
+					}
+				}
+			}
 		} catch (e: AuthenticationException) {
 			delegates.remove(file.cloud)
 			throw e

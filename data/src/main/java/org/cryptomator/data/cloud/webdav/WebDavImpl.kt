@@ -1,6 +1,7 @@
 package org.cryptomator.data.cloud.webdav
 
 import android.content.Context
+import org.cryptomator.data.cloud.HttpRangeReader
 import org.cryptomator.data.cloud.webdav.network.ConnectionHandlerHandlerImpl
 import org.cryptomator.data.cloud.webdav.network.DataSourceBasedRequestBody
 import org.cryptomator.data.cloud.webdav.network.ServerNotWebdavCompatibleException
@@ -13,10 +14,12 @@ import org.cryptomator.domain.WebDavCloud
 import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
 import org.cryptomator.domain.exception.FatalBackendException
+import org.cryptomator.domain.exception.NoSuchCloudFileException
 import org.cryptomator.domain.exception.NotFoundException
 import org.cryptomator.domain.exception.ParentFolderDoesNotExistException
 import org.cryptomator.domain.exception.ParentFolderIsNullException
 import org.cryptomator.domain.exception.authentication.WebDavNotSupportedException
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -175,6 +178,17 @@ internal class WebDavImpl(private val cloud: WebDavCloud, private val connection
 			}.use { out -> CopyStream.copyStreamToStream(inputStream, out) }
 		}
 		progressAware.onProgress(Progress.completed(DownloadState.download(file)))
+	}
+
+	fun openReader(file: CloudFile): CloudFileReader {
+		val url = absoluteUriFrom(file.path)
+		return HttpRangeReader { first, last ->
+			try {
+				connectionHandler.readRange(url, first, last)
+			} catch (e: NotFoundException) {
+				throw NoSuchCloudFileException(file.name)
+			}
+		}
 	}
 
 	@Throws(BackendException::class)
