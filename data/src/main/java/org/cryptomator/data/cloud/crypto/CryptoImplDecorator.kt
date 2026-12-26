@@ -16,6 +16,7 @@ import org.cryptomator.domain.exception.FatalBackendException
 import org.cryptomator.domain.exception.NoDirFileException
 import org.cryptomator.domain.exception.ParentFolderIsNullException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.DownloadFileReplacingProgressAware
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.UploadFileReplacingProgressAware
@@ -356,6 +357,14 @@ abstract class CryptoImplDecorator(
 		} catch (e: IOException) {
 			throw FatalBackendException(e)
 		}
+	}
+
+	/**
+	 * Reads the header right away, so it fails if the cloud can't read parts of the file.
+	 */
+	@Throws(BackendException::class)
+	fun openReader(cryptoFile: CryptoFile): CloudFileReader {
+		return DecryptingCloudFileReader(cloudContentRepository.openReader(cryptoFile.cloudFile), cryptor)
 	}
 
 	@Throws(BackendException::class, IOException::class)

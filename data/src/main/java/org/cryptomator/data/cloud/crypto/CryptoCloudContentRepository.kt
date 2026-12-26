@@ -10,6 +10,7 @@ import org.cryptomator.domain.exception.BackendException
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
 import org.cryptomator.domain.exception.FatalBackendException
 import org.cryptomator.domain.repository.CloudContentRepository
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.domain.usecases.cloud.DownloadState
@@ -97,6 +98,11 @@ internal class CryptoCloudContentRepository(context: Context, cloudContentReposi
 	@Throws(BackendException::class)
 	override fun read(file: CryptoFile, data: OutputStream, progressAware: ProgressAware<DownloadState>) {
 		cryptoImpl.read(file, data, progressAware)
+	}
+
+	@Throws(BackendException::class)
+	override fun openReader(file: CryptoFile): CloudFileReader {
+		return cryptoImpl.openReader(file)
 	}
 
 	@Throws(BackendException::class)
