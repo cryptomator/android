@@ -46,6 +46,7 @@ class VaultDocumentRepositoryImpl @Inject constructor(
 	private val context: Context,
 	private val lazyMetadataCache: Lazy<DocumentMetadataCache>,
 	private val lazyContentCache: Lazy<DocumentContentCache>,
+	private val lazyStreams: Lazy<DocumentStreams>,
 	private val lazyThumbnailStore: Lazy<ThumbnailStore>,
 	private val lazyThumbnailGenerator: Lazy<ThumbnailGenerator>,
 	private val events: VaultDocumentEvents,
@@ -177,6 +178,14 @@ class VaultDocumentRepositoryImpl @Inject constructor(
 		val node = metadataCache.requireKnownDocument(path)
 		contentCache.prepare(VaultPath(path.vault, node.path), progressAware)
 		metadataCache.documentId(node)
+	}
+
+	override fun streamable(path: VaultPath): String? = cacheExceptions {
+		val node = metadataCache.requireKnownDocument(path)
+		lazyStreams.get().open(VaultPath(path.vault, node.path))?.let {
+			it.close()
+			metadataCache.documentId(node)
+		}
 	}
 
 	override fun startExternalEditing(documentId: String) {

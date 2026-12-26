@@ -18,6 +18,7 @@ import org.cryptomator.domain.exception.CancellationException
 import org.cryptomator.domain.exception.FatalBackendException
 import org.cryptomator.domain.exception.IllegalFileNameException
 import org.cryptomator.domain.exception.NoSuchCloudFileException
+import org.cryptomator.domain.repository.CloudFileReader
 import org.cryptomator.domain.repository.CloudRepository
 import org.cryptomator.domain.repository.VaultDocumentChangeResult
 import org.cryptomator.domain.usecases.ProgressAware
@@ -27,6 +28,7 @@ import org.cryptomator.domain.usecases.cloud.UploadState
 import org.cryptomator.util.Optional
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
@@ -64,15 +66,26 @@ class VaultDocumentRepositoryImplTest {
 	private val thumbnailGenerator: ThumbnailGenerator = mock()
 	private val events = VaultDocumentEvents()
 	private val cloudRepository: CloudRepository = mock()
+	private val streams: DocumentStreams = mock()
 	private val background = ArrayDeque<Runnable>()
 	private val cryptoCloud: CryptoCloud = mock { on { vault } doReturn vault }
-	private val inTest = VaultDocumentRepositoryImpl(context, { cachesCreated++; metadataCache }, { cachesCreated++; contentCache }, { thumbnailStore }, { thumbnailGenerator }, events, cloudRepository, CloudTaskScheduler({ background.addLast(it) }, { it.run() }, { it.run() }))
+	private val inTest = VaultDocumentRepositoryImpl(context, { cachesCreated++; metadataCache }, { cachesCreated++; contentCache }, { streams }, { thumbnailStore }, { thumbnailGenerator }, events, cloudRepository, CloudTaskScheduler({ background.addLast(it) }, { it.run() }, { it.run() }))
 
 	init {
 		whenever(metadataCache.requireKnownDocument(any())).thenAnswer { entity(it.getArgument<VaultPath>(0).path) }
 		whenever(metadataCache.documentId(any<DocumentMetadataEntity>())).thenAnswer { "1:${it.getArgument<DocumentMetadataEntity>(0).id}" }
 		whenever(metadataCache.ensureFolder(any())).thenAnswer { it.getArgument<VaultPath>(0) }
 		whenever(metadataCache.listNow(any())).thenAnswer { it.getArgument<VaultPath>(0) }
+	}
+
+	@Test
+	fun `a file is streamable if its stream opens, which is closed again`() {
+		val stream: CloudFileReader = mock()
+		assertNull(inTest.streamable(VaultPath(vault, "a.mp4")))
+
+		whenever(streams.open(VaultPath(vault, "a.mp4"))).thenReturn(stream)
+		assertNotNull(inTest.streamable(VaultPath(vault, "a.mp4")))
+		verify(stream).close()
 	}
 
 	@Test

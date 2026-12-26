@@ -92,6 +92,15 @@ interface VaultDocumentRepository {
 	fun open(path: VaultPath, progressAware: ProgressAware<DownloadState>): String
 
 	/**
+	 * Whether the documents provider reads the file at [path] from the cloud while another app plays it, so that it needn't
+	 * be downloaded with [open] first.
+	 *
+	 * @return the documentId of the file in the documents provider, or `null` if it has to be downloaded
+	 */
+	@Throws(BackendException::class)
+	fun streamable(path: VaultPath): String?
+
+	/**
 	 * Called right before another app gets the file opened with [open] to edit it. Until [endExternalEditing], the
 	 * opened version stays the base of the file's saves, so that a save becomes a conflict copy if the file changed in the
 	 * cloud meanwhile. A save while the vault is locked is kept and uploaded after the next unlock.
