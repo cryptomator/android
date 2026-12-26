@@ -7,6 +7,7 @@ import org.cryptomator.data.db.CryptomatorDatabase;
 import org.cryptomator.data.db.DatabaseModule;
 import org.cryptomator.data.documents.DocumentContentCache;
 import org.cryptomator.data.documents.DocumentMetadataCache;
+import org.cryptomator.data.documents.DocumentStreams;
 import org.cryptomator.data.documents.DocumentsModule;
 import org.cryptomator.data.documents.ThumbnailGenerator;
 import org.cryptomator.data.documents.ThumbnailStore;
@@ -68,6 +69,8 @@ public interface ApplicationComponent {
 	DocumentMetadataCache documentMetadataCache();
 
 	DocumentContentCache documentContentCache();
+
+	DocumentStreams documentStreams();
 
 	ThumbnailStore thumbnailStore();
 

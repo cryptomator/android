@@ -81,7 +81,7 @@ class DocumentsModuleTest {
 	@Test
 	fun `only the module creates the caches`() {
 		val projectDir = File(System.getProperty("user.dir")!!).parentFile!!
-		val constructorCall = Regex("""(?<![\w.])(CloudTaskScheduler|DocumentMetadataCache|DocumentContentCache|ThumbnailStore|ThumbnailGenerator)\(""")
+		val constructorCall = Regex("""(?<![\w.])(CloudTaskScheduler|DocumentMetadataCache|DocumentContentCache|DocumentStreams|ThumbnailStore|ThumbnailGenerator)\(""")
 		val callers = listOf("data", "domain", "presentation", "util") //
 			.flatMap { File(projectDir, "$it/src").listFiles()!!.filterNot { sourceSet -> sourceSet.name.startsWith("test") || sourceSet.name.startsWith("androidTest") } } //
 			.flatMap { sourceSet -> sourceSet.walk().filter { it.extension == "kt" || it.extension == "java" } } //
