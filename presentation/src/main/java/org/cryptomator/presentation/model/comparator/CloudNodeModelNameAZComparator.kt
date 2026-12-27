@@ -12,7 +12,7 @@ class CloudNodeModelNameAZComparator : Comparator<CloudNodeModel<*>> {
 		} else if (o1 is CloudFileModel && o2 is CloudFolderModel) {
 			1
 		} else {
-			return o1.name.compareTo(o2.name, true)
+			return NaturalNameComparator.compare(o1.name, o2.name)
 		}
 	}
 }
