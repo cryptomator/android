@@ -37,6 +37,7 @@ internal object ProtonDriveHttpClient {
 			.connectTimeout(NetworkTimeout.CONNECTION.timeout, NetworkTimeout.CONNECTION.unit) //
 			.readTimeout(NetworkTimeout.READ.timeout, NetworkTimeout.READ.unit) //
 			.writeTimeout(NetworkTimeout.WRITE.timeout, NetworkTimeout.WRITE.unit) //
+			.addInterceptor(ProtonPerformanceLog.httpInterceptor(isApiUrl)) //
 			.addInterceptor(UserAgentInterceptor()) //
 			.addInterceptor(appVersionInterceptor()) //
 			.addNetworkInterceptor(sessionHeaderBoundary(isApiUrl)) //

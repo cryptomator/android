@@ -18,7 +18,15 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import me.proton.drive.sdk.entity.Address
 
@@ -37,6 +45,7 @@ class ProtonAccountKeysTest {
 	private val api = mock<ProtonAccountApi>()
 	private val unlocker = FakeUnlocker()
 	private val passphrase = byteArrayOf(7, 7, 7)
+	private var now = 1_000_000L
 
 	private lateinit var inTest: ProtonAccountKeys
 
@@ -58,7 +67,8 @@ class ProtonAccountKeysTest {
 				ProtonAddress("deleting", "gone@proton.me", 2, 3, emptyList())
 			)
 		)
-		inTest = ProtonAccountKeys(api, sessions, unlocker, passphrase)
+		whenever(api.publicKeys(any(), eq("other@example.com"))).thenReturn(listOf(ProtonPublicKey(3, "armoredPublicKey")))
+		inTest = ProtonAccountKeys(api, sessions, unlocker, passphrase) { now }
 	}
 
 	@Test
@@ -115,12 +125,132 @@ class ProtonAccountKeysTest {
 
 	@Test
 	fun testPublicKeysAreConverted() {
-		whenever(api.publicKeys(any(), eq("other@example.com"))).thenReturn(listOf(ProtonPublicKey(3, "armoredPublicKey")))
 		inTest.load()
 
 		val keys = runBlocking { inTest.getAddressPublicKeys("other@example.com") }
 
 		assertThat(keys.map { String(it) }, `is`(listOf("public-armoredPublicKey")))
+	}
+
+	@Test
+	fun testRepeatedPublicKeyRequestsFetchOnce() {
+		inTest.load()
+
+		repeat(3) { assertThat(publicKeys("other@example.com"), `is`(listOf("public-armoredPublicKey"))) }
+
+		verify(api, times(1)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testCachedPublicKeysAreHandedOutAsCopies() {
+		inTest.load()
+
+		runBlocking { inTest.getAddressPublicKeys("other@example.com") }.forEach { it.fill(0) }
+
+		assertThat(publicKeys("other@example.com"), `is`(listOf("public-armoredPublicKey")))
+		verify(api, times(1)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testPublicKeysAreFetchedAgainAfterTenMinutes() {
+		inTest.load()
+		publicKeys("other@example.com")
+
+		now += ProtonAccountKeys.PUBLIC_KEYS_TTL_MILLIS - 1
+		publicKeys("other@example.com")
+		verify(api, times(1)).publicKeys(any(), any())
+
+		now += 1
+		publicKeys("other@example.com")
+		verify(api, times(2)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testPublicKeysAreFetchedAgainIfTheClockWentBack() {
+		inTest.load()
+		publicKeys("other@example.com")
+
+		now -= 1
+		publicKeys("other@example.com")
+
+		verify(api, times(2)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testPublicKeyCacheIgnoresTheCaseOfTheAddress() {
+		whenever(api.publicKeys(any(), eq("Other@Example.COM"))).thenReturn(listOf(ProtonPublicKey(3, "armoredPublicKey")))
+		inTest.load()
+
+		publicKeys("Other@Example.COM")
+		publicKeys("other@example.com")
+
+		verify(api, times(1)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testFailedPublicKeyFetchIsNotCached() {
+		whenever(api.publicKeys(any(), eq("other@example.com"))) //
+			.thenThrow(IOException("offline")) //
+			.thenReturn(listOf(ProtonPublicKey(3, "armoredPublicKey")))
+		inTest.load()
+
+		assertThrows(IOException::class.java) { publicKeys("other@example.com") }
+
+		assertThat(publicKeys("other@example.com"), `is`(listOf("public-armoredPublicKey")))
+		verify(api, times(2)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testConcurrentPublicKeyRequestsForTheSameAddressFetchOnce() {
+		whenever(api.publicKeys(any(), eq("other@example.com"))).thenAnswer {
+			Thread.sleep(200)
+			listOf(ProtonPublicKey(3, "armoredPublicKey"))
+		}
+		inTest.load()
+
+		val results = runBlocking { (1..8).map { async(Dispatchers.Default) { inTest.getAddressPublicKeys("other@example.com") } }.awaitAll() }
+
+		results.forEach { keys -> assertThat(keys.map { String(it) }, `is`(listOf("public-armoredPublicKey"))) }
+		verify(api, times(1)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testCloseClearsThePublicKeyCache() {
+		inTest.load()
+		publicKeys("other@example.com")
+
+		inTest.close()
+
+		assertThat(unlocker.publicKeysHandedOut.isNotEmpty(), `is`(true))
+		unlocker.publicKeysHandedOut.forEach { key -> assertThat(key.all { it == 0.toByte() }, `is`(true)) }
+		publicKeys("other@example.com")
+		verify(api, times(2)).publicKeys(any(), any())
+	}
+
+	@Test
+	fun testPublicKeyFetchThatEndsAfterCloseReturnsValidKeysAndZeroesItsOwn() {
+		val fetchStarted = CountDownLatch(1)
+		val releaseFetch = CountDownLatch(1)
+		whenever(api.publicKeys(any(), eq("other@example.com"))).thenAnswer {
+			fetchStarted.countDown()
+			releaseFetch.await(5, TimeUnit.SECONDS)
+			listOf(ProtonPublicKey(3, "armoredPublicKey"))
+		}
+		inTest.load()
+
+		val keys = runBlocking {
+			val fetch = async(Dispatchers.Default) { inTest.getAddressPublicKeys("other@example.com") }
+			assertThat(fetchStarted.await(5, TimeUnit.SECONDS), `is`(true))
+			inTest.close()
+			releaseFetch.countDown()
+			fetch.await()
+		}
+
+		assertThat(keys.map { String(it) }, `is`(listOf("public-armoredPublicKey")))
+		assertThat(unlocker.publicKeysHandedOut.isNotEmpty(), `is`(true))
+		unlocker.publicKeysHandedOut.forEach { key -> assertThat(key.all { it == 0.toByte() }, `is`(true)) }
+		publicKeys("other@example.com")
+		verify(api, times(2)).publicKeys(any(), any())
 	}
 
 	@Test
@@ -148,6 +278,10 @@ class ProtonAccountKeysTest {
 		assertThat(passphrase.all { it == 0.toByte() }, `is`(true))
 	}
 
+	private fun publicKeys(emailAddress: String): List<String> {
+		return runBlocking { inTest.getAddressPublicKeys(emailAddress) }.map { String(it) }
+	}
+
 	private fun key(id: String, primary: Boolean, flags: Int, active: Boolean = true): ProtonApiKey {
 		return ProtonApiKey(id, "armored-$id", "token", "signature", if (primary) 1 else 0, if (active) 1 else 0, flags)
 	}
@@ -158,6 +292,7 @@ class ProtonAccountKeysTest {
 		var locked = emptySet<String>()
 		var userKeyRingClosed = false
 		val handedOut = ArrayList<ByteArray>()
+		val publicKeysHandedOut = ArrayList<ByteArray>()
 
 		override fun unlockUserKeys(keys: List<ProtonApiKey>, passphrase: ByteArray): ProtonUserKeyRing {
 			if (failing) {
@@ -177,7 +312,7 @@ class ProtonAccountKeysTest {
 		}
 
 		override fun publicKeyBytes(armored: String): ByteArray {
-			return "public-$armored".toByteArray()
+			return "public-$armored".toByteArray().also { publicKeysHandedOut.add(it) }
 		}
 	}
 }

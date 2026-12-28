@@ -101,7 +101,7 @@ class ProtonDriveClientProvider internal constructor(private val connect: (Proto
 						)
 					)
 				}
-				return Client(SdkProtonDriveGateway(client, sdkHttpClient), keys, clientScope)
+				return Client(TimingProtonDriveGateway(SdkProtonDriveGateway(client, sdkHttpClient)), keys, clientScope)
 			} catch (e: ProtonKeyUnlockException) {
 				close(keys, scope)
 				throw WrongCredentialsException(cloud) // the stored passphrase no longer fits, for example after a password change
