@@ -360,8 +360,11 @@
 	<string name="screen_proton_drive_login_done_button_text">Log in</string>
 	<string name="screen_proton_drive_login_msg_username_not_empty">Username can\'t be empty</string>
 	<string name="screen_proton_drive_login_msg_password_not_empty">Password can\'t be empty</string>
+	<string name="screen_proton_drive_login_mailbox_password_hint">Only needed if your Proton account uses two-password mode.</string>
 	<string name="screen_proton_drive_login_msg_two_factor_required">Enter the code from your authenticator app.</string>
+	<string name="screen_proton_drive_login_msg_two_factor_rejected">The two-factor code was not accepted or was already used. Wait for a new code in your authenticator app and enter it.</string>
 	<string name="screen_proton_drive_login_msg_mailbox_password_required">Enter your mailbox password.</string>
+	<string name="screen_proton_drive_login_msg_mailbox_password_and_new_two_factor_code_required">Enter your mailbox password and a new two-factor code. The previous code has already been used.</string>
 	<string name="screen_proton_drive_login_msg_human_verification">Proton requires human verification. Please sign in once at proton.me in a browser, then retry.</string>
 	<string name="screen_proton_drive_login_msg_security_key_unsupported">Accounts that use only a security key for two-factor authentication are not supported.</string>
 

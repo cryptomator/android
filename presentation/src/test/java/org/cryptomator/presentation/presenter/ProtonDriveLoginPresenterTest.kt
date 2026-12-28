@@ -76,6 +76,7 @@ class ProtonDriveLoginPresenterTest {
 		assertThat(shownToastText, `is`<CharSequence>("message ${R.string.screen_proton_drive_login_msg_password_not_empty}"))
 		verify(authenticateProtonDriveUseCase, never()).withCredentials(any())
 		verify(reauthenticateProtonDriveUseCase, never()).withCloud(any())
+		verify(view, never()).clearTwoFactorCode()
 	}
 
 	@Test
@@ -122,13 +123,23 @@ class ProtonDriveLoginPresenterTest {
 				verify(view).showTwoFactorCodeField()
 				verify(view).showError(R.string.screen_proton_drive_login_msg_two_factor_required)
 			}
+			ProtonDriveLoginException.Reason.TWO_FACTOR_CODE_REJECTED -> {
+				verify(view).showTwoFactorCodeField()
+				verify(view).showError(R.string.screen_proton_drive_login_msg_two_factor_rejected)
+			}
 			ProtonDriveLoginException.Reason.MAILBOX_PASSWORD_REQUIRED -> {
 				verify(view).showMailboxPasswordField()
 				verify(view).showError(R.string.screen_proton_drive_login_msg_mailbox_password_required)
 			}
+			ProtonDriveLoginException.Reason.MAILBOX_PASSWORD_AND_NEW_TWO_FACTOR_CODE_REQUIRED -> {
+				verify(view).showTwoFactorCodeField()
+				verify(view).showMailboxPasswordField()
+				verify(view).showError(R.string.screen_proton_drive_login_msg_mailbox_password_and_new_two_factor_code_required)
+			}
 			ProtonDriveLoginException.Reason.HUMAN_VERIFICATION_REQUIRED -> verify(view).showError(R.string.screen_proton_drive_login_msg_human_verification)
 			ProtonDriveLoginException.Reason.SECURITY_KEY_UNSUPPORTED -> verify(view).showError(R.string.screen_proton_drive_login_msg_security_key_unsupported)
 		}
+		verify(view).clearTwoFactorCode()
 		verify(exceptionHandlers, never()).handle(any(), any())
 	}
 
@@ -138,6 +149,7 @@ class ProtonDriveLoginPresenterTest {
 
 		loginResultHandler().onError(error)
 
+		verify(view).clearTwoFactorCode()
 		verify(exceptionHandlers).handle(view, error)
 		verify(view, never()).showTwoFactorCodeField()
 		verify(view, never()).showMailboxPasswordField()

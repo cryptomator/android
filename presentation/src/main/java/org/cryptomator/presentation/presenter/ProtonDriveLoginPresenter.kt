@@ -58,6 +58,8 @@ class ProtonDriveLoginPresenter @Inject internal constructor( //
 
 		override fun onError(e: Throwable) {
 			view?.showProgress(ProgressModel.COMPLETED)
+			// every attempt is a complete new login, so a code that was sent may be used up already
+			view?.clearTwoFactorCode()
 			val loginException = ExceptionUtil.extract(e, ProtonDriveLoginException::class.java)
 			if (loginException.isPresent) {
 				showLoginProblem(loginException.get().reason())
@@ -73,9 +75,18 @@ class ProtonDriveLoginPresenter @Inject internal constructor( //
 				view?.showTwoFactorCodeField()
 				view?.showError(R.string.screen_proton_drive_login_msg_two_factor_required)
 			}
+			ProtonDriveLoginException.Reason.TWO_FACTOR_CODE_REJECTED -> {
+				view?.showTwoFactorCodeField()
+				view?.showError(R.string.screen_proton_drive_login_msg_two_factor_rejected)
+			}
 			ProtonDriveLoginException.Reason.MAILBOX_PASSWORD_REQUIRED -> {
 				view?.showMailboxPasswordField()
 				view?.showError(R.string.screen_proton_drive_login_msg_mailbox_password_required)
+			}
+			ProtonDriveLoginException.Reason.MAILBOX_PASSWORD_AND_NEW_TWO_FACTOR_CODE_REQUIRED -> {
+				view?.showTwoFactorCodeField()
+				view?.showMailboxPasswordField()
+				view?.showError(R.string.screen_proton_drive_login_msg_mailbox_password_and_new_two_factor_code_required)
 			}
 			ProtonDriveLoginException.Reason.HUMAN_VERIFICATION_REQUIRED -> view?.showError(R.string.screen_proton_drive_login_msg_human_verification)
 			ProtonDriveLoginException.Reason.SECURITY_KEY_UNSUPPORTED -> view?.showError(R.string.screen_proton_drive_login_msg_security_key_unsupported)

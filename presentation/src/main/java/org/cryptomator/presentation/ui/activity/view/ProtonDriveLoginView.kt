@@ -5,4 +5,6 @@ interface ProtonDriveLoginView : View {
 	fun showTwoFactorCodeField()
 
 	fun showMailboxPasswordField()
+
+	fun clearTwoFactorCode()
 }

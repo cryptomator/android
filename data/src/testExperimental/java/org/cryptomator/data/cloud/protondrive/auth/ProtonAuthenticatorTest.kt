@@ -97,13 +97,49 @@ class ProtonAuthenticatorTest {
 	}
 
 	@Test
-	fun testWrongTotpCodeIsWrongCredentials() {
+	fun testRejectedTotpCodeAsksForANewCode() {
 		givenAuth(passwordMode = ProtonAuth.ONE_PASSWORD_MODE, twoFactor = ProtonTwoFactorInfo.TOTP)
 		doThrow(ProtonApiException(422, 8002, null)).whenever(api).twoFactor(any(), any())
 
-		assertThrows(WrongCredentialsException::class.java) { inTest.login(credentials(twoFactorCode = "000000")) }
+		val e = assertThrows(ProtonDriveLoginException::class.java) { inTest.login(credentials(twoFactorCode = "000000")) }
 
+		assertThat(e.reason(), `is`(Reason.TWO_FACTOR_CODE_REJECTED))
 		verify(api).logoutQuietly(any())
+		verify(api, never()).user(any())
+	}
+
+	@Test
+	fun testHumanVerificationOfTheTotpCodeIsReported() {
+		givenAuth(passwordMode = ProtonAuth.ONE_PASSWORD_MODE, twoFactor = ProtonTwoFactorInfo.TOTP)
+		doThrow(ProtonApiException(422, ProtonApiException.HUMAN_VERIFICATION_REQUIRED, null)).whenever(api).twoFactor(any(), any())
+
+		val e = assertThrows(ProtonDriveLoginException::class.java) { inTest.login(credentials(twoFactorCode = "123456")) }
+
+		assertThat(e.reason(), `is`(Reason.HUMAN_VERIFICATION_REQUIRED))
+		verify(api).logoutQuietly(any())
+	}
+
+	@Test
+	fun testTwoPasswordLoginWithoutMailboxPasswordAfterAnAcceptedTotpCodeAsksForANewCode() {
+		givenAuth(passwordMode = ProtonAuth.TWO_PASSWORD_MODE, twoFactor = ProtonTwoFactorInfo.TOTP)
+
+		val e = assertThrows(ProtonDriveLoginException::class.java) { inTest.login(credentials(twoFactorCode = "123456")) }
+
+		assertThat(e.reason(), `is`(Reason.MAILBOX_PASSWORD_AND_NEW_TWO_FACTOR_CODE_REQUIRED))
+		verify(api).twoFactor(any(), eq("123456"))
+		verify(api).logoutQuietly(argThat { uid == "uid" })
+		verify(api, never()).user(any())
+	}
+
+	@Test
+	fun testTwoPasswordLoginWithTotpCodeAndMailboxPassword() {
+		givenAuth(passwordMode = ProtonAuth.TWO_PASSWORD_MODE, twoFactor = ProtonTwoFactorInfo.TOTP)
+
+		val result = inTest.login(credentials(twoFactorCode = "123456", mailboxPassword = "mailbox"))
+
+		assertThat(String(result.keyPassphrase), `is`("passphrase(mailbox,$KEY_SALT)"))
+		verify(api).twoFactor(any(), eq("123456"))
+		verify(api, never()).logoutQuietly(any())
 	}
 
 	@Test

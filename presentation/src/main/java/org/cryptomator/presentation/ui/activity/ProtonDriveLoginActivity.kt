@@ -35,6 +35,10 @@ class ProtonDriveLoginActivity : BaseActivity<ActivityLayoutBinding>(ActivityLay
 		protonDriveLoginFragment().showMailboxPasswordField()
 	}
 
+	override fun clearTwoFactorCode() {
+		protonDriveLoginFragment().clearTwoFactorCode()
+	}
+
 	private fun protonDriveLoginFragment(): ProtonDriveLoginFragment = getCurrentFragment(R.id.fragment_container) as ProtonDriveLoginFragment
 
 }

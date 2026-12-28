@@ -54,6 +54,10 @@ class ProtonDriveLoginFragment : BaseFragment<FragmentSetupProtonDriveBinding>(F
 		binding.mailboxPasswordEditText.requestFocus()
 	}
 
+	fun clearTwoFactorCode() {
+		binding.twoFactorCodeEditText.text?.clear()
+	}
+
 	private fun updateOptionalFields() {
 		binding.twoFactorCodeLayout.visibility = if (twoFactorCodeShown) View.VISIBLE else View.GONE
 		binding.mailboxPasswordLayout.visibility = if (mailboxPasswordShown) View.VISIBLE else View.GONE
