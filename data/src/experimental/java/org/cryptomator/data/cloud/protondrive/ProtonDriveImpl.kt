@@ -25,6 +25,7 @@ import timber.log.Timber
  *
  * Lookups trust the path cache. It is kept fresh by Proton's events, read at most once per [ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS]
  * of monotonic time when the repository is used; there is no timer and no recursive traversal. [metadata] and [write] re-read the single node they act on.
+ * A name that isn't cached in a folder the cache knows completely (see [ProtonDriveIdCache.isKnownAbsent]) is trusted to be absent the same way.
  *
  * Operations run in parallel. Reading the events is exclusive, so an operation that starts while they are read waits for them to be
  * applied. A node Proton returned is only cached if the cache didn't change while it was asked for (see [ProtonDriveIdCache.generation]).
@@ -104,7 +105,7 @@ internal class ProtonDriveImpl(
 			children[node.path] = child
 			result.add(node)
 		}
-		idCache.replaceChildren(folder.path, children, generation)
+		idCache.replaceChildren(folder.path, folderInfo.uid, children, generation)
 		return result
 	}
 
@@ -115,7 +116,7 @@ internal class ProtonDriveImpl(
 		val parentUid = existingOrCreatedFolderInfo(parent).uid
 		val generation = idCache.generation()
 		val created = gateway.createFolder(parentUid, folder.name)
-		idCache.add(folder.path, created, generation)
+		idCache.addCreatedFolder(folder.path, created, generation)
 		return ProtonDriveCloudNodeFactory.folder(parent, folder.name)
 	}
 
@@ -163,7 +164,7 @@ internal class ProtonDriveImpl(
 			if (existingFile != null) {
 				gateway.uploadRevision(existingFile, size, modified, inputStream, progress)
 			} else {
-				gateway.upload(parentInfo.uid, file.name, size, modified, inputStream, progress)
+				gateway.upload(parentInfo, file.name, size, modified, inputStream, progress)
 			}
 		}
 		progressAware.onProgress(Progress.completed(UploadState.upload(file)))
@@ -211,12 +212,12 @@ internal class ProtonDriveImpl(
 
 	private fun nodeInfo(node: ProtonDriveNode): ProtonNodeInfo? {
 		val parent = node.parent ?: return rootInfo()
-		val info = idCache[node.path] ?: loadNodeInfo(node, parent) ?: return null
-		return info.takeIf { it.isFolder == node.isFolder && !it.isTrashed }
+		val info = idCache[node.path] ?: if (idCache.isKnownAbsent(node.path)) null else loadNodeInfo(node, parent)
+		return info?.takeIf { it.isFolder == node.isFolder && !it.isTrashed }
 	}
 
 	/**
-	 * Looks the node up in its parent folder, caching its siblings on the way.
+	 * Looks the node up in its parent folder, caching its siblings on the way and marking the parent complete.
 	 */
 	private fun loadNodeInfo(node: ProtonDriveNode, parent: ProtonDriveFolder): ProtonNodeInfo? {
 		val parentInfo = nodeInfo(parent) ?: return null
@@ -229,7 +230,7 @@ internal class ProtonDriveImpl(
 				result = child
 			}
 		}
-		idCache.addAll(siblings, generation)
+		idCache.replaceChildren(parent.path, parentInfo.uid, siblings, generation)
 		return result
 	}
 
@@ -277,6 +278,7 @@ internal class ProtonDriveImpl(
 				idCache.clear()
 			} else {
 				events.changedNodeUids.forEach { idCache.removeUid(it) }
+				events.changedParentUids.forEach { idCache.forgetFolder(it) }
 			}
 			eventCursor = events.cursor ?: eventCursor
 		} catch (e: AuthenticationException) {

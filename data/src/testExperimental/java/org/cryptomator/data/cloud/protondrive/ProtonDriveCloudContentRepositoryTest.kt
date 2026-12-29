@@ -1,7 +1,6 @@
 package org.cryptomator.data.cloud.protondrive
 
 import android.content.Context
-import android.util.LruCache
 import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.exception.CloudNodeAlreadyExistsException
 import org.cryptomator.domain.exception.NetworkConnectionException
@@ -11,12 +10,10 @@ import org.cryptomator.domain.usecases.cloud.DataSource
 import org.cryptomator.util.Optional
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.MatcherAssert.assertThat
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.MockedConstruction
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
@@ -46,22 +43,15 @@ class ProtonDriveCloudContentRepositoryTest {
 	@Volatile
 	private var now = 0L
 
-	private lateinit var lruCaches: MockedConstruction<LruCache<*, *>>
 	private lateinit var inTest: ProtonDriveCloudContentRepository
 	private lateinit var root: ProtonDriveFolder
 
 	@BeforeEach
 	fun setup() {
-		lruCaches = mapBackedLruCaches()
 		whenever(gateway.myFilesFolder()).thenReturn(ROOT)
 		whenever(gateway.events(any(), anyOrNull())).thenReturn(ProtonDriveEvents(CURSOR, emptySet(), false))
 		inTest = ProtonDriveCloudContentRepository(cloud, { gateway }, mock<Context>(), { now })
 		root = inTest.root(cloud)
-	}
-
-	@AfterEach
-	fun tearDown() {
-		lruCaches.close()
 	}
 
 	@Test
@@ -114,7 +104,7 @@ class ProtonDriveCloudContentRepositoryTest {
 	@Test
 	fun testWritingANewFileUploadsIt() {
 		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList())
-		whenever(gateway.upload(eq(ROOT_UID), eq("file"), eq(3L), anyOrNull(), any(), any())).thenReturn(file("fileUid", ROOT_UID, "file"))
+		whenever(gateway.upload(argThat { uid == ROOT_UID }, eq("file"), eq(3L), anyOrNull(), any(), any())).thenReturn(file("fileUid", ROOT_UID, "file"))
 
 		val written = inTest.write(inTest.file(root, "file"), dataSource(), ProgressAware.NO_OP_PROGRESS_AWARE_UPLOAD, false, 3L)
 
@@ -279,8 +269,9 @@ class ProtonDriveCloudContentRepositoryTest {
 		releaseListing.countDown()
 
 		assertThat(listing.get(), `is`(listOf("a")))
+		// answered from the complete listing that was read after the event
 		assertThat(inTest.exists(inTest.folder(root, "a")), `is`(false))
-		verify(gateway, times(3)).children(ROOT_UID)
+		verify(gateway, times(2)).children(ROOT_UID)
 	}
 
 	@Test
@@ -325,6 +316,171 @@ class ProtonDriveCloudContentRepositoryTest {
 		val thrown = assertThrows(WrongCredentialsException::class.java) { inTest.list(root) }
 
 		assertSame(failure, thrown)
+	}
+
+	@Test
+	fun testNewFileInAListedFolderIsUploadedWithoutListingAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(listOf(file("fUid", ROOT_UID, "f")))
+		whenever(gateway.upload(argThat { uid == ROOT_UID }, eq("new"), eq(3L), anyOrNull(), any(), any())).thenReturn(file("newUid", ROOT_UID, "new"))
+		inTest.list(root)
+
+		inTest.write(inTest.file(root, "new"), dataSource(), ProgressAware.NO_OP_PROGRESS_AWARE_UPLOAD, false, 3L)
+
+		verify(gateway, times(1)).children(ROOT_UID)
+		verify(gateway).upload(argThat { uid == ROOT_UID }, eq("new"), eq(3L), anyOrNull(), any(), any())
+	}
+
+	@Test
+	fun testNewFileInACreatedFolderIsUploadedWithoutListing() {
+		whenever(gateway.createFolder(ROOT_UID, "dir")).thenReturn(folder("dirUid", ROOT_UID, "dir"))
+		whenever(gateway.upload(argThat { uid == "dirUid" }, eq("new"), eq(3L), anyOrNull(), any(), any())).thenReturn(file("newUid", "dirUid", "new"))
+		val dir = inTest.create(inTest.folder(root, "dir"))
+
+		val written = inTest.write(inTest.file(dir, "new"), dataSource(), ProgressAware.NO_OP_PROGRESS_AWARE_UPLOAD, false, 3L)
+
+		assertThat(written.path, `is`("/dir/new"))
+		assertThat(inTest.exists(inTest.file(dir, "new")), `is`(true))
+		assertThat(inTest.exists(inTest.file(dir, "other")), `is`(false))
+		verify(gateway, never()).children(any())
+	}
+
+	@Test
+	fun testMoveIntoAListedFolderDoesNotListItAgain() {
+		val source = file("aUid", ROOT_UID, "a")
+		whenever(gateway.children(ROOT_UID)).thenReturn(listOf(source))
+		whenever(gateway.move(any(), eq(ROOT_UID), eq("b"))).thenReturn(file("aUid", ROOT_UID, "b"))
+		inTest.list(root)
+
+		inTest.move(inTest.file(root, "a"), inTest.file(root, "b"))
+
+		verify(gateway, times(1)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testEventInAListedFolderListsItAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList())
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(ProtonDriveEvents("nextCursor", setOf("otherUid"), false, setOf(ROOT_UID)))
+		inTest.list(root)
+		assertThat(inTest.exists(inTest.file(root, "x")), `is`(false))
+		verify(gateway, times(1)).children(ROOT_UID)
+
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		inTest.exists(inTest.file(root, "x"))
+
+		verify(gateway, times(2)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testClearedCacheListsAgainForAMissingName() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList())
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(ProtonDriveEvents("nextCursor", emptySet(), true))
+		inTest.list(root)
+
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		inTest.exists(inTest.file(root, "x"))
+
+		verify(gateway, times(2)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testEvictedChildListsItsFolderAgainForAMissingName() {
+		val children = (0..ProtonDriveIdCache.MAX_ENTRIES).map { file("uid$it", ROOT_UID, "f$it") }
+		whenever(gateway.children(ROOT_UID)).thenReturn(children)
+		inTest.list(root)
+
+		inTest.exists(inTest.file(root, "x"))
+
+		verify(gateway, times(2)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testFolderCreatedWhileTheCacheChangedIsLookedUpAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList(), listOf(folder("dirUid", ROOT_UID, "dir")))
+		val createEntered = CountDownLatch(1)
+		val releaseCreate = CountDownLatch(1)
+		whenever(gateway.createFolder(ROOT_UID, "dir")).thenAnswer {
+			createEntered.countDown()
+			assertThat(releaseCreate.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+			folder("dirUid", ROOT_UID, "dir")
+		}
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(eventInAnotherFolder())
+		inTest.list(root)
+
+		val creating = start { inTest.create(inTest.folder(root, "dir")) }
+		assertThat(createEntered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+		readEventsWhileTheRootIsComplete()
+		releaseCreate.countDown()
+		creating.get()
+
+		assertThat(inTest.exists(inTest.folder(root, "dir")), `is`(true))
+		verify(gateway, times(2)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testFileUploadedWhileTheCacheChangedIsLookedUpAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList(), listOf(file("newUid", ROOT_UID, "new")))
+		val uploadEntered = CountDownLatch(1)
+		val releaseUpload = CountDownLatch(1)
+		whenever(gateway.upload(argThat { uid == ROOT_UID }, eq("new"), eq(3L), anyOrNull(), any(), any())).thenAnswer {
+			uploadEntered.countDown()
+			assertThat(releaseUpload.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+			file("newUid", ROOT_UID, "new")
+		}
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(eventInAnotherFolder())
+		val data = dataSource()
+		inTest.list(root)
+
+		val writing = start { inTest.write(inTest.file(root, "new"), data, ProgressAware.NO_OP_PROGRESS_AWARE_UPLOAD, false, 3L) }
+		assertThat(uploadEntered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+		readEventsWhileTheRootIsComplete()
+		releaseUpload.countDown()
+		writing.get()
+
+		assertThat(inTest.exists(inTest.file(root, "new")), `is`(true))
+		verify(gateway, times(2)).children(ROOT_UID)
+	}
+
+	@Test
+	fun testNodeMovedWhileTheCacheChangedIsLookedUpAgain() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(listOf(file("aUid", ROOT_UID, "a"), folder("dirUid", ROOT_UID, "dir")))
+		whenever(gateway.children("dirUid")).thenReturn(emptyList(), listOf(file("aUid", "dirUid", "b")))
+		val moveEntered = CountDownLatch(1)
+		val releaseMove = CountDownLatch(1)
+		whenever(gateway.move(any(), eq("dirUid"), eq("b"))).thenAnswer {
+			moveEntered.countDown()
+			assertThat(releaseMove.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+			file("aUid", "dirUid", "b")
+		}
+		whenever(gateway.events(SCOPE, CURSOR)).thenReturn(eventInAnotherFolder())
+		inTest.list(root)
+		val dir = inTest.folder(root, "dir")
+		inTest.list(dir)
+
+		val moving = start { inTest.move(inTest.file(root, "a"), inTest.file(dir, "b")) }
+		assertThat(moveEntered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), `is`(true))
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		// the target folder is still complete, so a missing name in it is answered without listing it
+		assertThat(inTest.exists(inTest.file(dir, "x")), `is`(false))
+		verify(gateway, times(1)).children("dirUid")
+		releaseMove.countDown()
+		moving.get()
+
+		assertThat(inTest.exists(inTest.file(dir, "b")), `is`(true))
+		verify(gateway, times(2)).children("dirUid")
+	}
+
+	/**
+	 * An event in a folder that isn't involved. It advances the cache generation, but keeps the complete marks of the other folders.
+	 */
+	private fun eventInAnotherFolder(): ProtonDriveEvents {
+		return ProtonDriveEvents("nextCursor", emptySet(), false, setOf("otherUid"))
+	}
+
+	private fun readEventsWhileTheRootIsComplete() {
+		now += ProtonDriveLimits.EVENT_SYNC_INTERVAL_MILLIS
+		// the root is still complete, so a missing name in it is answered without listing it
+		assertThat(inTest.exists(inTest.file(root, "x")), `is`(false))
+		verify(gateway, times(1)).children(ROOT_UID)
 	}
 
 	private fun <T> start(block: () -> T): Started<T> {

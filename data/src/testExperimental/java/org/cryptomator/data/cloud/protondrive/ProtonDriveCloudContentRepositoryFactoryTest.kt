@@ -25,9 +25,7 @@ class ProtonDriveCloudContentRepositoryFactoryTest {
 
 	@Test
 	fun testCreatingARepositoryDoesNotConnect() {
-		mapBackedLruCaches().use {
-			inTest.cloudContentRepositoryFor(cloud)
-		}
+		inTest.cloudContentRepositoryFor(cloud)
 
 		verify(clientProvider, never()).gatewayFor(any())
 	}

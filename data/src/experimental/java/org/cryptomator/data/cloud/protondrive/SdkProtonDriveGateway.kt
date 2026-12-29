@@ -96,7 +96,7 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 		return call {
 			val moveItem = NodeMoveItem(nodeUid = NodeUid(item.uid), currentParentUid = NodeUid(currentParentUid), currentName = item.name, targetName = targetName)
 			client.moveNodes(listOf(moveItem), NodeUid(targetParentUid)).throwFailures()
-			requireNode(NodeUid(item.uid), targetName)
+			ProtonWrittenNodes.moved(item, targetParentUid, targetName)
 		}
 	}
 
@@ -106,36 +106,38 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 		}
 	}
 
-	override fun upload(parentUid: String, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {
+	override fun upload(parent: ProtonNodeInfo, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {
+		val modificationTime = modified ?: Date()
 		return call {
 			val scope = this
 			transfers.withPermit {
 				val request = FileUploaderRequest( //
-					parentFolderUid = NodeUid(parentUid), //
+					parentFolderUid = NodeUid(parent.uid), //
 					name = name, //
 					mediaType = MEDIA_TYPE, //
 					fileSize = size, //
-					lastModificationTime = offsetDateTime(modified), //
+					lastModificationTime = offsetDateTime(modificationTime), //
 					overrideExistingDraftByOtherClient = false
 				)
 				val result = client.uploader(request).use { uploader -> uploadFrom(scope, uploader, data, progress) }
-				requireNode(result.nodeUid, name)
+				ProtonWrittenNodes.uploaded(parent, name, size, modificationTime, result.nodeUid.value, result.revisionUid.value)
 			}
 		}
 	}
 
 	override fun uploadRevision(file: ProtonNodeInfo, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {
 		val activeRevisionUid = file.activeRevisionUid ?: throw FatalBackendException("File has no active revision")
+		val modificationTime = modified ?: Date()
 		return call {
 			val scope = this
 			transfers.withPermit {
 				val request = FileRevisionUploaderRequest( //
 					currentActiveRevisionUid = RevisionUid(activeRevisionUid), //
-					lastModificationTime = offsetDateTime(modified), //
+					lastModificationTime = offsetDateTime(modificationTime), //
 					size = size
 				)
 				val result = client.uploader(request).use { uploader -> uploadFrom(scope, uploader, data, progress) }
-				requireNode(result.nodeUid, file.name)
+				ProtonWrittenNodes.revisionUploaded(file, size, modificationTime, result.revisionUid.value)
 			}
 		}
 	}
@@ -179,21 +181,29 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 			val changedNodeUids = HashSet<String>()
 			var lastEventId = cursor
 			var count = 0
+			val changedParentUids = HashSet<String>()
 			var resetRequired = false
 			val completed = withTimeoutOrNull(ProtonDriveLimits.EVENTS_TIMEOUT_MILLIS) {
 				client.enumerateEvents(ScopeId(scopeId), cursor?.let { DriveEventId(it) }).take(ProtonDriveLimits.MAX_EVENTS_PER_SYNC).collect { event ->
 					count++
 					lastEventId = event.id.value
 					when (event) {
-						is DriveEvent.NodeUpdated -> changedNodeUids.add(event.nodeUid.value)
-						is DriveEvent.NodeDeleted -> changedNodeUids.add(event.nodeUid.value)
+						// a node without a parent, like the root, is in no folder
+						is DriveEvent.NodeUpdated -> {
+							changedNodeUids.add(event.nodeUid.value)
+							event.parentNodeUid?.let { changedParentUids.add(it.value) }
+						}
+						is DriveEvent.NodeDeleted -> {
+							changedNodeUids.add(event.nodeUid.value)
+							event.parentNodeUid?.let { changedParentUids.add(it.value) }
+						}
 						is DriveEvent.ContinuityLost, is DriveEvent.ScopeAccessLost -> resetRequired = true
 						else -> Unit
 					}
 				}
 				true
 			}
-			ProtonDriveEvents(lastEventId, changedNodeUids, resetRequired || completed == null || count >= ProtonDriveLimits.MAX_EVENTS_PER_SYNC)
+			ProtonDriveEvents(lastEventId, changedNodeUids, resetRequired || completed == null || count >= ProtonDriveLimits.MAX_EVENTS_PER_SYNC, changedParentUids)
 		}
 	}
 
@@ -211,11 +221,6 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 			httpClient.authenticationFailure()?.let { throw it }
 			throw e
 		}
-	}
-
-	private suspend fun requireNode(uid: NodeUid, name: String): ProtonNodeInfo {
-		val node = client.getNode(uid) ?: throw FatalBackendException("Proton Drive returned no node")
-		return toInfo(node, name)
 	}
 
 	private suspend fun Flow<NodeResultPair>.throwFailures() {
@@ -249,8 +254,8 @@ internal class SdkProtonDriveGateway(private val client: ProtonDriveClient, priv
 		)
 	}
 
-	private fun offsetDateTime(date: Date?): OffsetDateTime {
-		return OffsetDateTime.ofInstant((date ?: Date()).toInstant(), ZoneOffset.UTC)
+	private fun offsetDateTime(date: Date): OffsetDateTime {
+		return OffsetDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC)
 	}
 
 	companion object {

@@ -101,8 +101,8 @@ internal class TimingProtonDriveGateway(private val delegate: ProtonDriveGateway
 		ProtonPerformanceLog.measure("trash") { delegate.trash(uid) }
 	}
 
-	override fun upload(parentUid: String, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {
-		return ProtonPerformanceLog.measure("upload", { "$size bytes" }) { delegate.upload(parentUid, name, size, modified, data, progress) }
+	override fun upload(parent: ProtonNodeInfo, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {
+		return ProtonPerformanceLog.measure("upload", { "$size bytes" }) { delegate.upload(parent, name, size, modified, data, progress) }
 	}
 
 	override fun uploadRevision(file: ProtonNodeInfo, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo {

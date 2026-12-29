@@ -31,7 +31,7 @@ internal interface ProtonDriveGateway : AutoCloseable {
 	 */
 	fun trash(uid: String)
 
-	fun upload(parentUid: String, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo
+	fun upload(parent: ProtonNodeInfo, name: String, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo
 
 	fun uploadRevision(file: ProtonNodeInfo, size: Long, modified: Date?, data: InputStream, progress: (Long) -> Unit): ProtonNodeInfo
 
@@ -57,8 +57,9 @@ internal class ProtonNodeInfo(
 
 /**
  * @param resetRequired whether the changes are incomplete, so that nothing cached can be trusted anymore
+ * @param changedParentUids the folders the changed nodes are in, whose children therefore changed
  */
-internal class ProtonDriveEvents(val cursor: String?, val changedNodeUids: Set<String>, val resetRequired: Boolean)
+internal class ProtonDriveEvents(val cursor: String?, val changedNodeUids: Set<String>, val resetRequired: Boolean, val changedParentUids: Set<String> = emptySet())
 
 internal fun interface ProtonDriveGatewayProvider {
 
