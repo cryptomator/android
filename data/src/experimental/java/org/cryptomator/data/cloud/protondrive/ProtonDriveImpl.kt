@@ -157,7 +157,7 @@ internal class ProtonDriveImpl(
 		val generation = idCache.generation()
 		val modified = data.modifiedDate(context).orElse(null)
 		progressAware.onProgress(Progress.started(UploadState.upload(file)))
-		val progress = { transferred: Long ->
+		val progress = ProtonProgressThrottle(size, clock) { transferred ->
 			progressAware.onProgress(Progress.progress(UploadState.upload(file)).between(0).and(size).withValue(transferred))
 		}
 		val uploadedFile = (data.open(context) ?: throw FatalBackendException("InputStream shouldn't be null")).use { inputStream ->
@@ -167,6 +167,7 @@ internal class ProtonDriveImpl(
 				gateway.upload(parentInfo, file.name, size, modified, inputStream, progress)
 			}
 		}
+		progress.flush()
 		progressAware.onProgress(Progress.completed(UploadState.upload(file)))
 		idCache.add(file.path, uploadedFile, generation)
 		return ProtonDriveCloudNodeFactory.file(file.parent, uploadedFile)
@@ -177,11 +178,14 @@ internal class ProtonDriveImpl(
 		syncWithEvents()
 		progressAware.onProgress(Progress.started(DownloadState.download(file)))
 		val nodeInfo = requireNodeInfo(file)
-		data.use { out ->
-			gateway.download(nodeInfo, out) { transferred ->
-				progressAware.onProgress(Progress.progress(DownloadState.download(file)).between(0).and(file.size ?: nodeInfo.size ?: Long.MAX_VALUE).withValue(transferred))
-			}
+		val total = file.size ?: nodeInfo.size ?: Long.MAX_VALUE
+		val progress = ProtonProgressThrottle(total, clock) { transferred ->
+			progressAware.onProgress(Progress.progress(DownloadState.download(file)).between(0).and(total).withValue(transferred))
 		}
+		data.use { out ->
+			gateway.download(nodeInfo, out, progress)
+		}
+		progress.flush()
 		progressAware.onProgress(Progress.completed(DownloadState.download(file)))
 	}
 

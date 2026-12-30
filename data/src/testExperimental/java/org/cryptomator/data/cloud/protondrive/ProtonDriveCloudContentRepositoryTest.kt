@@ -7,6 +7,7 @@ import org.cryptomator.domain.exception.NetworkConnectionException
 import org.cryptomator.domain.exception.authentication.WrongCredentialsException
 import org.cryptomator.domain.usecases.ProgressAware
 import org.cryptomator.domain.usecases.cloud.DataSource
+import org.cryptomator.domain.usecases.cloud.UploadState
 import org.cryptomator.util.Optional
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.MatcherAssert.assertThat
@@ -110,6 +111,22 @@ class ProtonDriveCloudContentRepositoryTest {
 
 		assertThat(written.path, `is`("/file"))
 		verify(gateway, never()).uploadRevision(any(), any(), anyOrNull(), any(), any())
+	}
+
+	@Test
+	fun testRepeatedUploadProgressIsOnlyForwardedWhenThePercentageChanges() {
+		whenever(gateway.children(ROOT_UID)).thenReturn(emptyList())
+		whenever(gateway.upload(argThat { uid == ROOT_UID }, eq("file"), eq(3L), anyOrNull(), any(), any())).thenAnswer {
+			val progress = it.getArgument<(Long) -> Unit>(5)
+			repeat(1_000) { progress(1L) }
+			progress(3L)
+			file("fileUid", ROOT_UID, "file")
+		}
+		val reported = ArrayList<String>()
+
+		inTest.write(inTest.file(root, "file"), dataSource(), ProgressAware<UploadState> { reported.add(if (it.isCompleteAndHasState) "complete" else "${it.asPercentage()}%") }, false, 3L)
+
+		assertThat(reported, `is`(listOf("0%", "33%", "100%", "complete")))
 	}
 
 	@Test

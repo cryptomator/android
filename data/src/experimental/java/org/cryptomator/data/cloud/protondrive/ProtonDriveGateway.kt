@@ -70,6 +70,7 @@ internal object ProtonDriveLimits {
 
 	const val BLOCK_TRANSFER_PARALLELISM = 2
 	const val MAX_CONCURRENT_TRANSFERS = 2
+	const val PROGRESS_INTERVAL_MILLIS = 100L
 	const val NODE_BATCH_SIZE = 100
 	const val EVENT_SYNC_INTERVAL_MILLIS = 30_000L
 	const val MAX_EVENTS_PER_SYNC = 500

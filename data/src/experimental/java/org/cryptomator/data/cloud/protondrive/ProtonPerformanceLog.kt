@@ -3,6 +3,7 @@ package org.cryptomator.data.cloud.protondrive
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.Date
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -16,7 +17,10 @@ import timber.log.Timber
  * Only timings, counts, sizes, HTTP methods, status codes and path templates are logged. Path segments that look like ids are replaced by
  * `{id}`, query strings and storage paths are left out, and no file names, node ids, tokens or keys are logged.
  *
- * The HTTP time attributed to a gateway operation is the difference of global counters, so it is approximate when operations overlap.
+ * The HTTP counters are global: the interceptor runs on shared OkHttp threads and can't tell which operation a request belongs to. An
+ * operation's HTTP request count and time are therefore the difference of those counters, which only holds while it is the sole running
+ * operation. When another operation overlaps it, the summary includes HTTP work that isn't the operation's own, so it is marked as
+ * approximate.
  */
 internal object ProtonPerformanceLog {
 
@@ -24,6 +28,9 @@ internal object ProtonPerformanceLog {
 
 	private val httpRequests = AtomicLong()
 	private val httpNanos = AtomicLong()
+
+	// one flag per running operation, each flipped to true as soon as another operation overlaps it; guarded by the set's monitor
+	private val runningOperations = HashSet<AtomicBoolean>()
 
 	fun httpInterceptor(isApiUrl: (HttpUrl) -> Boolean): Interceptor {
 		return Interceptor { chain ->
@@ -53,6 +60,14 @@ internal object ProtonPerformanceLog {
 	}
 
 	fun <T> measure(operation: String, details: (T) -> String = { "" }, block: () -> T): T {
+		val overlapped = AtomicBoolean(false)
+		synchronized(runningOperations) {
+			if (runningOperations.isNotEmpty()) {
+				overlapped.set(true)
+				runningOperations.forEach { it.set(true) }
+			}
+			runningOperations.add(overlapped)
+		}
 		val requestsBefore = httpRequests.get()
 		val httpNanosBefore = httpNanos.get()
 		val start = System.nanoTime()
@@ -67,8 +82,23 @@ internal object ProtonPerformanceLog {
 			val totalMs = (System.nanoTime() - start) / 1_000_000
 			val requests = httpRequests.get() - requestsBefore
 			val httpMs = (httpNanos.get() - httpNanosBefore) / 1_000_000
-			Timber.tag(TAG).d("op %s %s in %d ms (http: %d requests, ~%d ms; other ~%d ms)%s", operation, outcome, totalMs, requests, httpMs, (totalMs - httpMs).coerceAtLeast(0), if (detail.isEmpty()) "" else ", $detail")
+			synchronized(runningOperations) { runningOperations.remove(overlapped) }
+			Timber.tag(TAG).d("%s", summary(operation, outcome, totalMs, requests, httpMs, overlapped.get(), detail))
 		}
+	}
+
+	/**
+	 * Builds the operation summary line. When [approximate], the HTTP figures are flagged, because another operation overlapped this one
+	 * and the global HTTP counters then mix in its requests.
+	 */
+	internal fun summary(operation: String, outcome: String, totalMs: Long, requests: Long, httpMs: Long, approximate: Boolean, detail: String): String {
+		val otherMs = (totalMs - httpMs).coerceAtLeast(0)
+		val http = if (approximate) {
+			"http: ~%d requests, ~%d ms, approximate: other operations overlapped".format(requests, httpMs)
+		} else {
+			"http: %d requests, ~%d ms".format(requests, httpMs)
+		}
+		return "op %s %s in %d ms (%s; other ~%d ms)%s".format(operation, outcome, totalMs, http, otherMs, if (detail.isEmpty()) "" else ", $detail")
 	}
 }
 
