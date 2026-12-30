@@ -214,6 +214,18 @@ class DispatchingCloudContentRepository @Inject constructor(
 		}
 	}
 
+	/**
+	 * Like [removeCloudContentRepositoryFor] and lets the factories of a deleted cloud release what they keep for it.
+	 */
+	fun removeDeletedCloud(cloud: Cloud) {
+		removeCloudContentRepositoryFor(cloud)
+		for (cloudContentRepositoryFactory in cloudContentRepositoryFactories) {
+			if (cloudContentRepositoryFactory.supports(cloud)) {
+				cloudContentRepositoryFactory.cloudDeleted(cloud)
+			}
+		}
+	}
+
 	fun updateCloudContentRepositoryFor(cloud: Cloud) {
 		if (delegates.containsKey(cloud)) {
 			val repository = createCloudContentRepositoryFor(cloud)

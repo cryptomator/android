@@ -9,6 +9,7 @@ import org.cryptomator.domain.GoogleDriveCloud;
 import org.cryptomator.domain.LocalStorageCloud;
 import org.cryptomator.domain.OnedriveCloud;
 import org.cryptomator.domain.PCloud;
+import org.cryptomator.domain.ProtonDriveCloud;
 import org.cryptomator.domain.S3Cloud;
 import org.cryptomator.domain.S3Provider;
 import org.cryptomator.domain.SharepointCloud;
@@ -24,6 +25,7 @@ import static org.cryptomator.domain.GoogleDriveCloud.aGoogleDriveCloud;
 import static org.cryptomator.domain.LocalStorageCloud.aLocalStorage;
 import static org.cryptomator.domain.OnedriveCloud.aOnedriveCloud;
 import static org.cryptomator.domain.PCloud.aPCloud;
+import static org.cryptomator.domain.ProtonDriveCloud.aProtonDriveCloud;
 import static org.cryptomator.domain.S3Cloud.aS3Cloud;
 import static org.cryptomator.domain.SharepointCloud.aSharepointCloud;
 import static org.cryptomator.domain.WebDavCloud.aWebDavCloudCloud;
@@ -78,6 +80,12 @@ public class CloudEntityMapper extends EntityMapper<CloudEntity, Cloud> {
 						.build();
 			case BOX:
 				return aBoxCloud() //
+						.withId(entity.getId()) //
+						.withUserId(entity.getUrl()) //
+						.withUsername(entity.getUsername()) //
+						.build();
+			case PROTON_DRIVE:
+				return aProtonDriveCloud() //
 						.withId(entity.getId()) //
 						.withUserId(entity.getUrl()) //
 						.withUsername(entity.getUsername()) //
@@ -142,6 +150,10 @@ public class CloudEntityMapper extends EntityMapper<CloudEntity, Cloud> {
 			case BOX:
 				result.setUrl(((BoxCloud) domainObject).userId());
 				result.setUsername(((BoxCloud) domainObject).username());
+				break;
+			case PROTON_DRIVE:
+				result.setUrl(((ProtonDriveCloud) domainObject).userId());
+				result.setUsername(((ProtonDriveCloud) domainObject).username());
 				break;
 			case S3:
 				result.setUrl(((S3Cloud) domainObject).s3Endpoint());

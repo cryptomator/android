@@ -96,6 +96,9 @@ class SettingsPresenter @Inject internal constructor(
 			"playstoreiap" -> {
 				"Google Play IAP"
 			}
+			"experimental" -> {
+				"Experimental"
+			}
 			else -> "Google Play"
 		}
 		return StringBuilder().append("## ").append(context().getString(R.string.error_report_subject)).append("\n\n") //

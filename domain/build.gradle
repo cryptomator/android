@@ -55,6 +55,10 @@ android {
 		accrescent {
 			dimension "version"
 		}
+
+		experimental {
+			dimension "version"
+		}
 	}
 
 	lint {

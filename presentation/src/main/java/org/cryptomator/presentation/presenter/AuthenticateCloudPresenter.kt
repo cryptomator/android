@@ -41,6 +41,7 @@ import org.cryptomator.presentation.model.CloudTypeModel
 import org.cryptomator.presentation.model.LocalStorageModel
 import org.cryptomator.presentation.model.ProgressModel
 import org.cryptomator.presentation.model.ProgressStateModel
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
 import org.cryptomator.presentation.model.mappers.CloudModelMapper
@@ -81,6 +82,7 @@ class AuthenticateCloudPresenter @Inject constructor( //
 		MicrosoftGraphAuthStrategy(),  //
 		PCloudAuthStrategy(), //
 		BoxAuthStrategy(), //
+		ProtonDriveAuthStrategy(), //
 		WebDAVAuthStrategy(),  //
 		S3AuthStrategy(), //
 		LocalStorageAuthStrategy() //
@@ -442,6 +444,49 @@ class AuthenticateCloudPresenter @Inject constructor( //
 					}
 				}
 			})
+	}
+
+	private inner class ProtonDriveAuthStrategy : AuthStrategy {
+
+		private var authenticationStarted = false
+
+		override fun supports(cloud: CloudModel): Boolean {
+			return cloud.cloudType() == CloudTypeModel.PROTON_DRIVE
+		}
+
+		override fun resumed(intent: AuthenticateCloudIntent) {
+			if (!authenticationStarted) {
+				startAuthentication(intent.cloud())
+				Toast.makeText(
+					context(),
+					String.format(getString(R.string.error_authentication_failed_re_authenticate), intent.cloud().username()),
+					Toast.LENGTH_LONG
+				).show()
+			}
+		}
+
+		private fun startAuthentication(cloud: CloudModel) {
+			authenticationStarted = true
+			showProgress(ProgressModel(ProgressStateModel.AUTHENTICATION))
+			view?.skipTransition()
+			requestActivityResult( //
+				ActivityResultCallbacks.protonDriveReAuthenticationFinished(cloud), //
+				Intents.protonDriveLoginIntent().withProtonDriveCloud(cloud as ProtonDriveCloudModel)
+			)
+		}
+	}
+
+	/**
+	 * The login screen logs in again itself and returns the stored cloud.
+	 */
+	@Callback(dispatchResultOkOnly = false)
+	fun protonDriveReAuthenticationFinished(activityResult: ActivityResult, cloud: CloudModel) {
+		val authenticatedCloud = activityResult.takeIf { it.isResultOk }?.intent()?.getSerializableExtra(CloudConnectionListPresenter.SELECTED_CLOUD) as? Cloud
+		if (authenticatedCloud == null) {
+			failAuthentication(cloud.name())
+			return
+		}
+		finishWithResult(cloudModelMapper.toModel(authenticatedCloud))
 	}
 
 	private inner class WebDAVAuthStrategy : AuthStrategy {

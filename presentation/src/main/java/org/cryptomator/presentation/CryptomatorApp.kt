@@ -71,6 +71,7 @@ class CryptomatorApp : Application(), HasComponent<ApplicationComponent> {
 			"lite" -> "F-Droid Main Repo Edition"
 			"accrescent" -> "Accrescent Edition"
 			"playstoreiap" -> "IAP Google Play Edition"
+			"experimental" -> "Experimental Edition"
 			else -> "Google Play Edition"
 		}
 		Timber.tag("App").i(

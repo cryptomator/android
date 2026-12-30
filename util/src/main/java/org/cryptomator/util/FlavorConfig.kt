@@ -17,7 +17,10 @@ object FlavorConfig {
 	/** The Accrescent store edition. */
 	val isAccrescentFlavor: Boolean = BuildConfig.FLAVOR == "accrescent"
 
+	/** The experimental edition, built from source only. The only flavor with the Proton Drive provider. */
+	val isExperimentalFlavor: Boolean = BuildConfig.FLAVOR == "experimental"
+
 	/** Flavors that exclude Google Drive (no Google Play Services available). */
-	val excludesGoogleDrive: Boolean = BuildConfig.FLAVOR == "fdroid" || BuildConfig.FLAVOR == "accrescent"
+	val excludesGoogleDrive: Boolean = BuildConfig.FLAVOR == "fdroid" || BuildConfig.FLAVOR == "accrescent" || BuildConfig.FLAVOR == "experimental"
 
 }

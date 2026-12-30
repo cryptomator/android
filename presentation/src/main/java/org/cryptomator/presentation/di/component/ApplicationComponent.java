@@ -19,6 +19,7 @@ import org.cryptomator.domain.repository.BoxRepository;
 import org.cryptomator.domain.repository.CloudContentRepository;
 import org.cryptomator.domain.repository.CloudRepository;
 import org.cryptomator.domain.repository.HubRepository;
+import org.cryptomator.domain.repository.ProtonDriveRepository;
 import org.cryptomator.domain.repository.SharepointRepository;
 import org.cryptomator.domain.repository.UpdateCheckRepository;
 import org.cryptomator.domain.repository.VaultDocumentRepository;
@@ -56,6 +57,8 @@ public interface ApplicationComponent {
 	SharepointRepository sharepointRepository();
 
 	BoxRepository boxRepository();
+
+	ProtonDriveRepository protonDriveRepository();
 
 	UpdateCheckRepository updateCheckRepository();
 

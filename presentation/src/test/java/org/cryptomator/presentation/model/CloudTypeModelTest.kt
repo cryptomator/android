@@ -114,6 +114,7 @@ class CloudTypeModelTest {
 		assertEquals("string ${R.string.screen_cloud_settings_sharepoint_connections}", CloudTypeModel.SHAREPOINT.connectionsTitle(context))
 		assertEquals("string ${R.string.screen_cloud_settings_pcloud_connections}", CloudTypeModel.PCLOUD.connectionsTitle(context))
 		assertEquals("string ${R.string.screen_cloud_settings_box_connections}", CloudTypeModel.BOX.connectionsTitle(context))
+		assertEquals("string ${R.string.screen_cloud_settings_proton_drive_connections}", CloudTypeModel.PROTON_DRIVE.connectionsTitle(context))
 		assertEquals("string ${R.string.screen_cloud_settings_webdav_connections}", CloudTypeModel.WEBDAV.connectionsTitle(context))
 		assertEquals("string ${R.string.screen_cloud_settings_s3_connections}", CloudTypeModel.S3.connectionsTitle(context))
 		assertEquals("string ${R.string.screen_cloud_settings_local_storage_locations}", CloudTypeModel.LOCAL.connectionsTitle(context))

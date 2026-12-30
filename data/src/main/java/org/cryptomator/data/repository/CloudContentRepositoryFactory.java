@@ -19,4 +19,12 @@ public interface CloudContentRepositoryFactory {
 	 */
 	CloudContentRepository cloudContentRepositoryFor(Cloud cloud);
 
+	/**
+	 * Releases what the factory keeps in memory for a cloud that was deleted. Does nothing by default.
+	 *
+	 * @param cloud the deleted {@link Cloud}
+	 */
+	default void cloudDeleted(Cloud cloud) {
+	}
+
 }

@@ -5,6 +5,7 @@ import org.cryptomator.domain.Cloud
 import org.cryptomator.domain.LocalStorageCloud
 import org.cryptomator.domain.OnedriveCloud
 import org.cryptomator.domain.PCloud
+import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.S3Cloud
 import org.cryptomator.domain.SharepointCloud
 import org.cryptomator.domain.WebDavCloud
@@ -24,6 +25,7 @@ import org.cryptomator.presentation.model.CloudTypeModel
 import org.cryptomator.presentation.model.LocalStorageModel
 import org.cryptomator.presentation.model.OnedriveCloudModel
 import org.cryptomator.presentation.model.PCloudModel
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.SharepointCloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
@@ -121,6 +123,7 @@ class CloudSettingsPresenter @Inject constructor( //
 					it.add(aSharepointCloud())
 					it.add(aPCloud())
 					it.add(aBoxCloud())
+					it.add(aProtonDriveCloud())
 					it.add(aWebdavCloud())
 					it.addAll(webDavProviderClouds(clouds))
 					it.add(aS3Cloud())
@@ -128,6 +131,7 @@ class CloudSettingsPresenter @Inject constructor( //
 					it.add(aLocalCloud())
 				}
 				.filter { cloud -> !(FlavorConfig.isLiteFlavor && excludeApiCloudsInLite(cloud.cloudType())) } //
+				.filter { cloud -> FlavorConfig.isExperimentalFlavor || cloud.cloudType() != CloudTypeModel.PROTON_DRIVE } //
 			view?.render(cloudModel)
 		}
 
@@ -169,6 +173,10 @@ class CloudSettingsPresenter @Inject constructor( //
 
 		private fun aBoxCloud(): BoxCloudModel {
 			return BoxCloudModel(BoxCloud.aBoxCloud().build())
+		}
+
+		private fun aProtonDriveCloud(): ProtonDriveCloudModel {
+			return ProtonDriveCloudModel(ProtonDriveCloud.aProtonDriveCloud().build())
 		}
 
 		private fun aWebdavCloud(): WebDavCloudModel {

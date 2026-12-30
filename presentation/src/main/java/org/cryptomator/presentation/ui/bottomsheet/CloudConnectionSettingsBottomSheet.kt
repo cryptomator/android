@@ -10,6 +10,7 @@ import org.cryptomator.presentation.model.CloudModel
 import org.cryptomator.presentation.model.LocalStorageModel
 import org.cryptomator.presentation.model.OnedriveCloudModel
 import org.cryptomator.presentation.model.PCloudModel
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.SharepointCloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
@@ -32,6 +33,7 @@ class CloudConnectionSettingsBottomSheet : BaseBottomSheet<CloudConnectionSettin
 			is WebDavCloudModel -> bindViewForWebDAV(cloudModel)
 			is PCloudModel -> bindViewForPCloud(cloudModel)
 			is BoxCloudModel -> bindViewForBox(cloudModel)
+			is ProtonDriveCloudModel -> bindViewForProtonDrive(cloudModel)
 			is S3CloudModel -> bindViewForS3(cloudModel)
 			is LocalStorageModel -> bindViewForLocal(cloudModel)
 			else -> throw IllegalStateException("Cloud model is not binded in the view")
@@ -81,6 +83,11 @@ class CloudConnectionSettingsBottomSheet : BaseBottomSheet<CloudConnectionSettin
 	}
 
 	private fun bindViewForBox(cloudModel: BoxCloudModel) {
+		binding.changeCloud.visibility = View.GONE
+		binding.tvCloudName.text = cloudModel.username()
+	}
+
+	private fun bindViewForProtonDrive(cloudModel: ProtonDriveCloudModel) {
 		binding.changeCloud.visibility = View.GONE
 		binding.tvCloudName.text = cloudModel.username()
 	}

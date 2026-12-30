@@ -119,6 +119,15 @@ android {
 		accrescent {
 			dimension "version"
 		}
+
+		experimental {
+			dimension "version"
+			minSdkVersion 29
+			applicationIdSuffix ".experimental"
+			ndk {
+				abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+			}
+		}
 	}
 
 	sourceSets {
@@ -145,6 +154,10 @@ android {
 		accrescent {
 			java.srcDirs = ['src/main/java/', 'src/apiKey/java/', 'src/accrescent/java/', 'src/fdroidLiteAccrescent/java/', 'src/nonplaystoreiap/java/', 'src/noPlayReview/java/']
 		}
+
+		experimental {
+			java.srcDirs = ['src/main/java/', 'src/apiKey/java/', 'src/fdroidLiteAccrescent/java/', 'src/nonplaystoreiap/java/', 'src/noPlayReview/java/']
+		}
 	}
 
 	packagingOptions {
@@ -169,7 +182,7 @@ android {
 
 dependencies {
 	def dependencies = rootProject.ext.dependencies
-	def cloudFlavors = ['playstore', 'playstoreiap', 'apkstore', 'fdroid', 'accrescent']
+	def cloudFlavors = ['playstore', 'playstoreiap', 'apkstore', 'fdroid', 'accrescent', 'experimental']
 	def googleFlavors = ['playstore', 'playstoreiap', 'apkstore']
 	def playFlavors = ['playstore', 'playstoreiap']
 	def addToFlavors = { flavors, dep, Closure config = null ->

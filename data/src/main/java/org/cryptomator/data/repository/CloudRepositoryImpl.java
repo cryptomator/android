@@ -67,8 +67,8 @@ class CloudRepositoryImpl implements CloudRepository {
 		}
 
 		CloudEntity entity = mapper.toEntity(cloud);
-		// Box tokens are rotated on every refresh and written by its token store only
-		CloudEntity storedEntity = cloud.type() == CloudType.BOX ? cloudDao.storeKeepingAccessToken(entity) : cloudDao.store(entity);
+		// Box tokens and Proton Drive sessions are rotated on refresh and written by their stores only
+		CloudEntity storedEntity = cloud.type() == CloudType.BOX || cloud.type() == CloudType.PROTON_DRIVE ? cloudDao.storeKeepingAccessToken(entity) : cloudDao.store(entity);
 		Cloud storedCloud = mapper.fromEntity(storedEntity);
 
 		dispatchingCloudContentRepository.updateCloudContentRepositoryFor(storedCloud);
@@ -82,7 +82,7 @@ class CloudRepositoryImpl implements CloudRepository {
 			throw new IllegalArgumentException("Can not delete non persistent cloud");
 		}
 		cloudDao.delete(mapper.toEntity(cloud));
-		dispatchingCloudContentRepository.removeCloudContentRepositoryFor(cloud);
+		dispatchingCloudContentRepository.removeDeletedCloud(cloud);
 	}
 
 	@Override

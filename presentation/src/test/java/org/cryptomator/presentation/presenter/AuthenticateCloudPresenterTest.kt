@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.S3Cloud
 import org.cryptomator.domain.S3Provider
 import org.cryptomator.domain.WebDavCloud
@@ -22,10 +23,12 @@ import org.cryptomator.domain.usecases.cloud.ReauthenticateBoxUseCase
 import org.cryptomator.presentation.R
 import org.cryptomator.presentation.exception.ExceptionHandlers
 import org.cryptomator.presentation.intent.AuthenticateCloudIntent
+import org.cryptomator.presentation.model.ProtonDriveCloudModel
 import org.cryptomator.presentation.model.S3CloudModel
 import org.cryptomator.presentation.model.WebDavCloudModel
 import org.cryptomator.presentation.model.mappers.CloudModelMapper
 import org.cryptomator.presentation.ui.activity.view.AuthenticateCloudView
+import org.cryptomator.presentation.workflow.ActivityResult
 import org.cryptomator.presentation.workflow.AddExistingVaultWorkflow
 import org.cryptomator.presentation.workflow.CreateNewVaultWorkflow
 import org.cryptomator.presentation.workflow.PermissionsResult
@@ -162,6 +165,34 @@ class AuthenticateCloudPresenterTest {
 				verify(view, never()).finish()
 			}
 		}
+	}
+
+	@Test
+	fun testWrongCredentialsOfAProtonDriveCloudOpenTheLoginScreen() {
+		val protonDriveCloud = ProtonDriveCloud.aProtonDriveCloud().withId(3L).withUserId("userId").withUsername("user@proton.me").build()
+		val protonDriveCloudModel = ProtonDriveCloudModel(protonDriveCloud)
+		whenever(intent.cloud()).thenReturn(protonDriveCloudModel)
+		whenever(intent.error()).thenReturn(WrongCredentialsException(protonDriveCloud))
+
+		Mockito.mockStatic(Toast::class.java).use { toast ->
+			toast.`when`<Toast> { Toast.makeText(anyOrNull(), any<CharSequence>(), any()) }.thenReturn(mock<Toast>())
+			Mockito.mockConstruction(Intent::class.java).use { intents ->
+				inTest.resumed()
+
+				val login = intents.constructed().single()
+				verify(login).putExtra("protonDriveCloud", protonDriveCloudModel as Serializable)
+				verify(view, never()).finish()
+			}
+		}
+	}
+
+	@Test
+	fun testCanceledProtonDriveLoginFailsTheAuthentication() {
+		val protonDriveCloud = ProtonDriveCloud.aProtonDriveCloud().withId(3L).withUserId("userId").withUsername("user@proton.me").build()
+
+		inTest.protonDriveReAuthenticationFinished(mock<ActivityResult>(), ProtonDriveCloudModel(protonDriveCloud))
+
+		verify(view).finish()
 	}
 
 	@Test

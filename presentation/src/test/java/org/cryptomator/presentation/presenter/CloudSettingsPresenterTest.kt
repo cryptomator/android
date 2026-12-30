@@ -75,6 +75,13 @@ class CloudSettingsPresenterTest {
 	}
 
 	@Test
+	fun testProtonDriveRowOnlyInTheExperimentalFlavor() {
+		val rendered = renderedCloudTypesFor()
+
+		assertThat(rendered.count { it == CloudTypeModel.PROTON_DRIVE }, `is`(if (FlavorConfig.isExperimentalFlavor) 1 else 0))
+	}
+
+	@Test
 	fun testStoredMultiInstanceCloudsShareOneRow() {
 		val rendered = renderedCloudTypesFor(s3Cloud(1L, null), s3Cloud(2L, null))
 

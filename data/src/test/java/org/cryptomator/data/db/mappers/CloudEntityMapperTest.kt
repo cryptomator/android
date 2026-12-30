@@ -2,6 +2,7 @@ package org.cryptomator.data.db.mappers
 
 import org.cryptomator.domain.BoxCloud
 import org.cryptomator.domain.CloudType
+import org.cryptomator.domain.ProtonDriveCloud
 import org.cryptomator.domain.S3Cloud
 import org.cryptomator.domain.S3Provider
 import org.cryptomator.domain.SharepointCloud
@@ -55,6 +56,24 @@ class CloudEntityMapperTest {
 		assertThat(mapped.id(), `is`(42L))
 		assertThat(mapped.userId(), `is`("userId"))
 		assertThat(mapped.username(), `is`("user@example.com"))
+	}
+
+	@Test
+	fun testProtonDriveCloudSurvivesRoundTripWithoutTokens() {
+		val cloud = ProtonDriveCloud.aProtonDriveCloud() //
+			.withId(42L) //
+			.withUserId("userId") //
+			.withUsername("user@proton.me") //
+			.build()
+
+		val entity = mapper.toEntity(cloud)
+		val mapped = mapper.fromEntity(entity) as ProtonDriveCloud
+
+		assertThat(entity.type, `is`(CloudType.PROTON_DRIVE.name))
+		assertThat(entity.accessToken, `is`(nullValue()))
+		assertThat(mapped.id(), `is`(42L))
+		assertThat(mapped.userId(), `is`("userId"))
+		assertThat(mapped.username(), `is`("user@proton.me"))
 	}
 
 	@Test

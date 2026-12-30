@@ -15,6 +15,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.same
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -55,6 +56,21 @@ class DispatchingCloudContentRepositoryTest {
 		inTest.updateCloudContentRepositoryFor(storedCloud)
 
 		verify(factory, never()).cloudContentRepositoryFor(any())
+	}
+
+	@Test
+	fun testDeletedCloudIsReleasedByItsFactoryOnly() {
+		val otherFactory = mock<CloudContentRepositoryFactory>()
+		whenever(factories.iterator()).thenAnswer { listOf(otherFactory, factory).iterator() }
+		whenever(otherFactory.supports(any())).thenReturn(false)
+		inTest.root(usedCloud)
+
+		inTest.removeDeletedCloud(usedCloud)
+		inTest.resolve(usedCloud, "/vault")
+
+		verify(factory).cloudDeleted(usedCloud)
+		verify(otherFactory, never()).cloudDeleted(any())
+		verify(factory, times(2)).cloudContentRepositoryFor(usedCloud)
 	}
 
 	private fun webDavCloud(password: String): WebDavCloud {
