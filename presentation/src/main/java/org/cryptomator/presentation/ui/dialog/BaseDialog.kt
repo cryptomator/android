@@ -1,6 +1,7 @@
 package org.cryptomator.presentation.ui.dialog
 
 import android.content.Context
+import android.content.DialogInterface
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
@@ -72,6 +73,14 @@ abstract class BaseDialog<Callback, VB : ViewBinding>(val bindingFactory: (Layou
 			dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
 		}
 		setupView()
+	}
+
+	override fun onDismiss(dialog: DialogInterface) {
+		super.onDismiss(dialog)
+		if (waitingForResponse) {
+			waitingForResponse = false
+			enableOrientationChange(true)
+		}
 	}
 
 	protected open fun disableDialogWhenObscured(): Boolean {
