@@ -130,7 +130,7 @@
 	<!-- # screen: file browser -->
 	<string name="screen_file_browser_default_title">Valv</string>
 	<string name="screen_file_browser_add_existing_vault_extra_text">Välj huvudnyckelfil eller valvfil</string>
-	<string name="screen_file_browser_create_new_vault_button_text">Skapa här</string>
+	<string name="screen_file_browser_create_new_vault_button_text">Placera här</string>
 	<string name="screen_file_browser_create_new_vault_extra_text">Valvets namn: %1$s</string>
 	<plurals name="screen_file_browser_subtitle_move">
 		<item quantity="one">Flytta %1$s till</item>
@@ -213,8 +213,8 @@
 	<string name="screen_webdav_settings_opencloud_hint">Skapa en apptoken under Settings &gt; App Tokens och använd den som lösenord. Utrymmets ID visas i informationspanelen för utrymmet.</string>
 	<!-- ## screen: s3 settings -->
 	<string name="screen_s3_settings_display_name_label">Visningsnamn</string>
-	<string name="screen_s3_settings_access_key_label">Access key</string>
-	<string name="screen_s3_settings_secret_key_label">Secret key</string>
+	<string name="screen_s3_settings_access_key_label">Åtkomstnyckel</string>
+	<string name="screen_s3_settings_secret_key_label">Hemlig nyckel</string>
 	<string name="screen_s3_settings_bucket_label">Befintlig behållare</string>
 	<string name="screen_s3_settings_endpoint_label">Slutpunkt</string>
 	<string name="screen_s3_settings_region_label">Region</string>
@@ -430,7 +430,7 @@
 	<string name="dialog_disable_app_obscured_disclaimer_title">Observera</string>
 	<string name="dialog_disable_app_obscured_positive_button">Inaktivera</string>
 	<string name="dialog_app_is_obscured_info_title">Appen skyms</string>
-	<string name="dialog_app_is_obscured_info_hint">En annan app visar något ovanpå Cryptomator, till exempel ett blåljusfilter eller ett nattläge. Av säkerhetsskäl har Cryptomator inaktiverats.\n\n<a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">Så här aktiverar du Cryptomator</a></string>
+	<string name="dialog_app_is_obscured_info_hint">En annan app visar något ovanpå Cryptomator (t.ex. ett blåljusfilter eller en app för nattläge). Av säkerhetsskäl är Cryptomator inaktiverad.\n\n<a href="https://docs.cryptomator.org/en/latest/android/settings/#block-app-when-obscured">Så här aktiverar du Cryptomator</a></string>
 	<string name="dialog_app_is_obscured_info_neutral_button">Stäng</string>
 	<string name="dialog_vaults_removed_during_migration_title">Lägg till valven i molntjänsten %1s igen</string>
 	<string name="dialog_vaults_removed_during_migration_hint">När du uppdaterar till den här versionen måste följande valv tas bort från appen:\n%2s \n\nValven finns kvar i molnet. Vi beklagar besväret. Lägg till valven i appen igen för att fortsätta använda dem.</string>
