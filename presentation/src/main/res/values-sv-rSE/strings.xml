@@ -226,8 +226,8 @@
 	<string name="screen_s3_settings_msg_display_name_not_empty">Visningsnamnet får inte vara tomt</string>
 	<string name="screen_s3_settings_msg_access_key_not_empty">Åtkomstnyckeln får inte vara tom</string>
 	<string name="screen_s3_settings_msg_secret_key_not_empty">Den hemliga nyckeln får inte vara tom</string>
-	<string name="screen_s3_settings_msg_bucket_not_empty">Ange en lagringsbehållare</string>
-	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Ange en slutpunkt eller region</string>
+	<string name="screen_s3_settings_msg_bucket_not_empty">Lagringsbehållaren får inte vara tom</string>
+	<string name="screen_s3_settings_msg_endpoint_and_region_not_empty">Slutpunkten eller regionen får inte vara tom</string>
 	<string name="screen_s3_settings_msg_server_not_empty">Serveradressen får inte vara tom</string>
 	<string name="screen_s3_settings_msg_server_is_invalid">Serveradressen är ogiltig</string>
 	<string name="screen_s3_settings_msg_region_not_empty">Regionen får inte vara tom</string>
@@ -345,8 +345,8 @@
 	<string name="dialog_change_password_old_password_label">Ditt lösenord</string>
 	<string name="dialog_change_password_new_password_label">Nytt lösenord</string>
 	<string name="dialog_change_password">Ändra lösenord</string>
-	<string name="dialog_change_password_msg_old_password_empty">Ange ditt nuvarande lösenord.</string>
-	<string name="dialog_change_password_msg_new_password_empty">Ange ett nytt lösenord.</string>
+	<string name="dialog_change_password_msg_old_password_empty">Det nuvarande lösenordet får inte vara tomt.</string>
+	<string name="dialog_change_password_msg_new_password_empty">Det nya lösenordet får inte vara tomt.</string>
 	<string name="dialog_change_password_msg_password_mismatch">Det nya lösenordet och bekräftelsen stämmer inte överens.</string>
 	<string name="dialog_recovery_key_password_hint">Ange lösenordet för ”%1$s” för att visa valvets återställningsnyckel.</string>
 	<string name="dialog_recovery_key_password_positive_button">Visa</string>
