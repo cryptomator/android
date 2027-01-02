@@ -250,7 +250,7 @@
 	<string name="screen_set_password_title">Ange lösenord</string>
 	<string name="screen_set_password_msg_password_mismatch">Lösenorden stämmer inte överens.</string>
 	<string name="screen_set_password_button_text">Klar</string>
-	<string name="screen_set_password_hint">VIKTIGT! Om du glömmer lösenordet behöver du återställningsnyckeln för att välja ett nytt.</string>
+	<string name="screen_set_password_hint">VIKTIGT! Om du glömmer lösenordet går det inte att återställa dina data.</string>
 	<string name="screen_set_password_retype_password_label">Lösenord igen</string>
 	<string name="screen_set_password_strength_indicator_0">För svagt för att skapa ett valv</string>
 	<string name="screen_set_password_strength_indicator_1">Svagt</string>
@@ -310,6 +310,7 @@
 	<string name="screen_settings_background_unlock_preparation_label_summary">Ladda ner valvkonfigurationen i bakgrunden medan du anger lösenordet eller använder biometrisk autentisering</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files">Håll valven upplåsta</string>
 	<string name="screen_settings_keep_unlocked_while_editing_files_summary">Håll valven upplåsta medan du redigerar filer</string>
+	<string name="screen_settings_cryptomator_variants_summary">Visa varianter av den här appen</string>
 	<!-- ## screen: cloud settings -->
 	<string name="screen_cloud_settings_onedrive_connections">OneDrive-anslutningar</string>
 	<string name="screen_cloud_settings_sharepoint_connections">SharePoint-anslutningar</string>
@@ -350,7 +351,7 @@
 	<string name="dialog_recovery_key_password_hint">Ange lösenordet för ”%1$s” för att visa valvets återställningsnyckel.</string>
 	<string name="dialog_recovery_key_password_positive_button">Visa</string>
 	<string name="dialog_recovery_key_title">Återställningsnyckel</string>
-	<string name="dialog_recovery_key_description">Om du glömmer lösenordet till ”%1$s” behöver du den här återställningsnyckeln:</string>
+	<string name="dialog_recovery_key_description">Återställningsnyckeln är det enda sättet att få åtkomst till ”%1$s” igen om du förlorar lösenordet:</string>
 	<string name="dialog_recovery_key_storage_hint">Förvara nyckeln på en mycket säker plats. Du kan till exempel spara den i en lösenordshanterare eller skriva ut den.</string>
 	<string name="dialog_recovery_key_copy_button">Kopiera</string>
 	<string name="dialog_recovery_key_copied">Återställningsnyckeln har kopierats</string>
